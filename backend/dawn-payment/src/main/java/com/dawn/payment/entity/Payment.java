@@ -1,6 +1,7 @@
 package com.dawn.payment.entity;
 
 import com.dawn.common.entity.AbstractMappedEntity;
+import com.dawn.payment.entity.enums.InstallmentProvider;
 import com.dawn.payment.entity.enums.PaymentMethod;
 import com.dawn.payment.entity.enums.PaymentResultStatus;
 import io.swagger.v3.oas.annotations.Hidden;
@@ -31,6 +32,10 @@ public class Payment extends AbstractMappedEntity {
 
     @Column(name = "installment_months")
     private Integer installmentMonths;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "installment_provider", length = 30)
+    private InstallmentProvider installmentProvider;
 
     @Column(name = "amount", nullable = false, precision = 14, scale = 2)
     private BigDecimal amount;

@@ -58,7 +58,7 @@ public class PaymentController {
             }
 
             try {
-                CreatePaymentResult result = createPaymentUseCase.create(req.orderId(), req.method(), userId);
+                CreatePaymentResult result = createPaymentUseCase.create(req, userId);
                 try {
                     redisTemplate.opsForValue().set(cacheKey, objectMapper.writeValueAsString(result), Duration.ofHours(24));
                 } catch (Exception e) {
@@ -70,7 +70,7 @@ public class PaymentController {
             }
         }
 
-        return createPaymentUseCase.create(req.orderId(), req.method(), userId);
+        return createPaymentUseCase.create(req, userId);
     }
 
     @GetMapping("/callback/{provider}")

@@ -101,6 +101,34 @@ payment:
     version: ${VNPAY_VERSION}
     command: ${VNPAY_COMMAND}
     orderType: ${VNPAY_ORDER_TYPE}
+  installment:
+    webhook-secret: ${INSTALLMENT_WEBHOOK_SECRET:dawn-installment-secret}
+    providers:
+      HD_SAISON:
+        display-name: "HD Saison"
+        portal-url: ${HD_SAISON_PORTAL_URL:http://localhost:9999/mock/hdsaison}
+        terms: [6, 12, 18, 24]
+        min-amount: 3000000
+      SHINHAN:
+        display-name: "Shinhan Finance"
+        portal-url: ${SHINHAN_PORTAL_URL:http://localhost:9999/mock/shinhan}
+        terms: [6, 12, 18]
+        min-amount: 3000000
+      MOMO_PAY_LATER:
+        display-name: "MoMo Pay Later"
+        portal-url: ${MOMO_LATER_URL:http://localhost:9999/mock/momo-later}
+        terms: [3, 6, 12]
+        min-amount: 1000000
+      ZALOPAY_PAY_LATER:
+        display-name: "ZaloPay Pay Later"
+        portal-url: ${ZALOPAY_LATER_URL:http://localhost:9999/mock/zalopay-later}
+        terms: [3, 6, 12]
+        min-amount: 1000000
+      FUNDIIN:
+        display-name: "Fundiin"
+        portal-url: ${FUNDIIN_URL:http://localhost:9999/mock/fundiin}
+        terms: [3, 6]
+        min-amount: 500000
 management:
   endpoints:
     web:

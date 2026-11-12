@@ -1,7 +1,9 @@
 package com.dawn.payment;
 
+import com.dawn.payment.infra.installment.InstallmentProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.ComponentScan;
@@ -23,6 +25,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableJpaAuditing
 @EnableScheduling
 @EnableAsync
+@EnableConfigurationProperties(InstallmentProperties.class)
 public class DawnPaymentApplication {
 
     public static void main(String[] args) {

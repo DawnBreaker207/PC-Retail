@@ -3,6 +3,7 @@ package com.dawn.payment.service;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.message.Message;
+import com.dawn.payment.controller.request.CreatePaymentRequest;
 import com.dawn.payment.dto.CreatePaymentResult;
 import com.dawn.payment.entity.Payment;
 import com.dawn.payment.entity.enums.PaymentMethod;
@@ -29,22 +30,20 @@ public class CreatePaymentService implements CreatePaymentUseCase {
 
     @Override
     @Transactional
-    public CreatePaymentResult create(Long orderId, PaymentMethod method, Long userId) {
-        // legacy clients omit method; default to VNPAY to preserve flow
-        PaymentMethod effectiveMethod = method == null ? PaymentMethod.VNPAY : method;
+    public CreatePaymentResult create(CreatePaymentRequest req, Long userId) {
+        PaymentMethod effectiveMethod = req.method() == null ? PaymentMethod.VNPAY : req.method();
 
-        // Ownership check: prevent paying for another user's order
-        Long ownerId = orderClient.getOrderOwnerId(orderId);
+        Long ownerId = orderClient.getOrderOwnerId(req.orderId());
         if (ownerId != null && !ownerId.equals(userId)) {
-            throw new InvalidRequestException(Message.Order.NOT_FOUND + ": " + orderId);
+            throw new InvalidRequestException(Message.Order.NOT_FOUND + ": " + req.orderId());
         }
 
-        Instant reservedUntil = orderClient.getOrderReservedUntil(orderId);
+        Instant reservedUntil = orderClient.getOrderReservedUntil(req.orderId());
         if (reservedUntil != null && reservedUntil.isBefore(Instant.now())) {
             throw new ConflictException(Message.Order.EXPIRED);
         }
 
-        List<Payment> existing = paymentRepo.findByOrderIdAndMethod(orderId, effectiveMethod);
+        List<Payment> existing = paymentRepo.findByOrderIdAndMethod(req.orderId(), effectiveMethod);
         Payment pending = existing.stream()
                 .filter(p -> p.getStatus() == PaymentResultStatus.PENDING)
                 .findFirst()
@@ -54,14 +53,16 @@ public class CreatePaymentService implements CreatePaymentUseCase {
             return gatewayRegistry.get(effectiveMethod).createPayment(pending);
         }
 
-        BigDecimal amount = orderClient.getOrderTotalAmount(orderId);
+        BigDecimal amount = orderClient.getOrderTotalAmount(req.orderId());
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new InvalidRequestException(Message.Payment.INVALID_ORDER_AMOUNT);
         }
 
         Payment payment = Payment.builder()
-                .orderId(orderId)
+                .orderId(req.orderId())
                 .method(effectiveMethod)
+                .installmentProvider(req.installmentProvider())
+                .installmentMonths(req.installmentMonths())
                 .amount(amount)
                 .status(PaymentResultStatus.PENDING)
                 .userId(userId)
