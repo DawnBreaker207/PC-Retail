@@ -23,6 +23,36 @@
     </a>
   </div>
 
+  @if (suggestedBuilds().length > 0) {
+    <section class="mb-8">
+      <div class="flex items-center gap-2 mb-3">
+        <h2 class="text-sm font-bold text-foreground">AI đề xuất cấu hình phù hợp</h2>
+        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">AI</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        @for (build of suggestedBuilds(); track $index) {
+          <div class="rounded-xl border border-border/80 bg-card p-4 shadow-2xs flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-foreground">{{ build.label || ('Cấu hình ' + ($index + 1)) }}</span>
+              <span class="text-xs font-mono font-bold text-primary">{{ build.totalPrice | currencyFormat }}</span>
+            </div>
+            <ul class="space-y-1 flex-1">
+              @for (slot of (build.slots || []).slice(0, 4); track $index) {
+                <li class="text-[11px] text-muted-foreground flex gap-1.5">
+                  <span class="font-semibold text-foreground/70 w-16 shrink-0">{{ slot.type }}</span>
+                  <span class="truncate">{{ slot.sku?.name || '—' }}</span>
+                </li>
+              }
+            </ul>
+            <a routerLink="/pc-builder/custom" hlmBtn variant="outline" size="sm" class="w-full text-xs mt-1 justify-center cursor-pointer">
+              Tùy chỉnh theo cấu hình này
+            </a>
+          </div>
+        }
+      </div>
+    </section>
+  }
+
   @if (loading()) {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       @for (_ of [1,2,3,4,5,6]; track $index) {

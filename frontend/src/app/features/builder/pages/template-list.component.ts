@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
+import { catchError, of } from 'rxjs';
 import { LucideAngularModule, Wrench, Monitor, PackageOpen, ArrowRight } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmBadgeDirective } from '@shared/ui/badge';
@@ -43,8 +44,22 @@ export class TemplateListComponent {
   templates = signal<BuildTemplate[]>([]);
   loading = signal(true);
 
+  suggestedBuilds = signal<{ label: string; totalPrice: number; slots: { type: string; sku: { name: string; price: number } }[] }[]>([]);
+  suggestionsLoading = signal(true);
+
   constructor() {
     this.loadTemplates();
+    this.loadSuggestions();
+  }
+
+  private loadSuggestions() {
+    this.http
+      .get<any[]>(`${ApiEndpoints.ai.buildSuggestions}?limit=3`)
+      .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        this.suggestedBuilds.set(res || []);
+        this.suggestionsLoading.set(false);
+      });
   }
 
   private loadTemplates() {

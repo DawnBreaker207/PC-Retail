@@ -115,6 +115,9 @@ export const ApiEndpoints = {
     search: `${API}/api/v1/ai/search`,
     trending: `${API}/api/v1/ai/trending`,
     similar: `${API}/api/v1/ai/similar`,
+    recommendations: (id: number) => `${API}/api/v1/ai/recommendations/${id}`,
+    collaborativeRec: (id: number) => `${API}/api/v1/ai/recommendations/collab/${id}`,
+    buildSuggestions: `${API}/api/v1/ai/build-suggestions`,
   },
   warranty: {
     bySubOrder: (subOrderId: number) => `${API}/api/v1/orders/sub-orders/${subOrderId}/warranty`,

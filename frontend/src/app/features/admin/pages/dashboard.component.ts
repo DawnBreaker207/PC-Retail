@@ -254,7 +254,7 @@ export class DashboardComponent {
           id: o.id,
           customerName: o.userId ? `Khách hàng #${o.userId}` : 'Khách vãng lai',
           total: Number(o.totalAmount || 0),
-          status: o.subOrders?.[0]?.status || 'PENDING',
+          status: o.subOrders?.[0]?.status || 'PENDING_PAYMENT',
           createdAt: o.reserveUntil || new Date().toISOString(),
         }));
 

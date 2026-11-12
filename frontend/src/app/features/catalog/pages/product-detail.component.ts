@@ -59,7 +59,7 @@ import {
 import { MockDataService } from '@core/services/mock-data.service';
 import { SeoService } from '@core/services/seo.service';
 import { HttpClient } from '@angular/common/http';
-import { catchError, of } from 'rxjs';
+import { catchError, of, forkJoin } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { Sku, Review } from '@core/models/common.model';
 import { CartStore } from '@features/cart/store/cart.store';
@@ -200,6 +200,7 @@ export class ProductDetailComponent {
   product = signal<Sku | null>(null);
   reviews: Review[] = [];
   relatedProducts: Sku[] = [];
+  collabProducts = signal<Sku[]>([]);
   loading = true;
   quantity = 1;
   selectedIndex = 0;
@@ -233,6 +234,7 @@ export class ProductDetailComponent {
             this.trackView(p);
             this.loadReviews();
             this.loadRelated(slug);
+            if (p.id != null) this.loadCollabRecs(p.id);
           }
           this.loading = false;
         },
@@ -301,6 +303,26 @@ export class ProductDetailComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((r) => (this.relatedProducts = Array.isArray(r) ? r : []));
+  }
+
+  private loadCollabRecs(skuId: number) {
+    this.http
+      .get<number[]>(ApiEndpoints.ai.collaborativeRec(skuId))
+      .pipe(
+        catchError(() => of([] as number[])),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((ids) => {
+        if (!ids || ids.length === 0) return;
+        const skuCalls = ids.slice(0, 6).map((id) =>
+          this.http.get<Sku>(ApiEndpoints.catalog.skuDetail(id)).pipe(catchError(() => of(null))),
+        );
+        forkJoin(skuCalls)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((results) => {
+            this.collabProducts.set(results.filter((s): s is Sku => s !== null));
+          });
+      });
   }
 
   private loadRelatedMock(slug: string) {

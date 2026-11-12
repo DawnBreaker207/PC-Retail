@@ -7,6 +7,7 @@ import { ProductSectionComponent } from '../components/product-section.component
 import { MockDataService } from '@core/services/mock-data.service';
 import { ArticleService } from '@core/services/article.service';
 import { FallbackImageDirective } from '@shared/directives/fallback-image.directive';
+import { TrendingSectionComponent } from '../components/trending-section.component';
 import { BlogPost } from '@core/models/common.model';
 
 @Component({
@@ -17,6 +18,7 @@ import { BlogPost } from '@core/models/common.model';
     FlashSaleSectionComponent,
     CategoryGridComponent,
     ProductSectionComponent,
+    TrendingSectionComponent,
     RouterLink,
     FallbackImageDirective,
   ],
