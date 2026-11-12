@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawn-gateway
+  namespace: pc-retail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dawn-gateway
+  template:
+    metadata:
+      labels:
+        app: dawn-gateway
+    spec:
+      containers:
+      - name: dawn-gateway
+        image: dawn-gateway:local
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -Xss256k"
+        - name: SERVER_PORT
+          value: "8080"
+        - name: AUTH_SERVICE_URL
+          value: "http://dawn-auth:8085"
+        - name: ORDER_SERVICE_URL
+          value: "http://dawn-order:8081"
+        - name: INVENTORY_SERVICE_URL
+          value: "http://dawn-inventory:8082"
+        - name: PAYMENT_SERVICE_URL
+          value: "http://dawn-payment:8083"
+        - name: CATALOG_SERVICE_URL
+          value: "http://dawn-catalog:8084"
+        - name: NOTIFICATION_SERVICE_URL
+          value: "http://dawn-notification:8090"
+        - name: USER_SERVICE_URL
+          value: "http://dawn-user:8086"
+        - name: AI_SERVICE_URL
+          value: "http://dawn-ai:8087"
+        envFrom:
+        - configMapRef:
+            name: dawn-common
+        - secretRef:
+            name: dawn-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "384Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          initialDelaySeconds: 90
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          failureThreshold: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawn-gateway
+  namespace: pc-retail
+spec:
+  selector:
+    app: dawn-gateway
+  type: NodePort
+  ports:
+  - port: 8080
+    targetPort: 8080
+    nodePort: 30080

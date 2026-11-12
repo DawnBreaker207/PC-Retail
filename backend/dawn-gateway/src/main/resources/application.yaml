@@ -61,6 +61,15 @@ spring:
                   args:
                     rate-limiter: "#{@standardRateLimiter}"
                     key-resolver: "#{@userKeyResolver}"
+            - id: dawn-inventory-stores
+              uri: ${INVENTORY_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/v1/stores/**,/api/v1/admin/stores/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@standardRateLimiter}"
+                    key-resolver: "#{@userKeyResolver}"
             - id: dawn-order
               uri: ${ORDER_SERVICE_URL:http://localhost:8081}
               predicates:

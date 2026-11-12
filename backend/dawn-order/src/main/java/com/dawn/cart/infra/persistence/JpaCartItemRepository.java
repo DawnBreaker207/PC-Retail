@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,4 +60,9 @@ public interface JpaCartItemRepository extends JpaRepository<CartItem, Long>, Ca
                               @Param("quantity") int quantity);
 
 //    int updateQuantityWithVersion(Long userId, Long skuId, int quantity, long expectedVersion);
+
+    @Query("SELECT DISTINCT c.userId FROM CartItem c WHERE c.userId IS NOT NULL AND c.addedAt < :cutoff")
+    List<Long> findUserIdsWithCartOlderThan(@Param("cutoff") Instant cutoff);
+
+    int countByUserIdAndAddedAtBefore(Long userId, Instant cutoff);
 }

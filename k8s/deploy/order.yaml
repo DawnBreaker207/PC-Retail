@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawn-order
+  namespace: pc-retail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dawn-order
+  template:
+    metadata:
+      labels:
+        app: dawn-order
+    spec:
+      containers:
+      - name: dawn-order
+        image: dawn-order:local
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8081
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -Xss256k"
+        - name: SERVER_PORT
+          value: "8081"
+        - name: DB_URL
+          value: "jdbc:postgresql://host.docker.internal:5432/dawn_order?options=-c%20TimeZone%3DUTC"
+        - name: CATALOG_SERVICE_URL
+          value: "http://dawn-catalog:8084"
+        - name: INVENTORY_SERVICE_URL
+          value: "http://dawn-inventory:8082"
+        - name: USER_SERVICE_URL
+          value: "http://dawn-user:8086"
+        - name: INVOICE_VAT_RATE
+          value: "0.10"
+        envFrom:
+        - configMapRef:
+            name: dawn-common
+        - secretRef:
+            name: dawn-secrets
+        resources:
+          requests:
+            memory: "384Mi"
+            cpu: "100m"
+          limits:
+            memory: "640Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          initialDelaySeconds: 90
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          failureThreshold: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawn-order
+  namespace: pc-retail
+spec:
+  selector:
+    app: dawn-order
+  ports:
+  - port: 8081
+    targetPort: 8081

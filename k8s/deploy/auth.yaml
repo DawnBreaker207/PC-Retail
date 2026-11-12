@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawn-auth
+  namespace: pc-retail
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dawn-auth
+  template:
+    metadata:
+      labels:
+        app: dawn-auth
+    spec:
+      containers:
+      - name: dawn-auth
+        image: dawn-auth:local
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8085
+        env:
+        - name: JAVA_TOOL_OPTIONS
+          value: "-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -Xss256k"
+        - name: SERVER_PORT
+          value: "8085"
+        - name: DB_URL
+          value: "jdbc:postgresql://host.docker.internal:5432/dawn_auth?options=-c%20TimeZone%3DUTC"
+        envFrom:
+        - configMapRef:
+            name: dawn-common
+        - secretRef:
+            name: dawn-secrets
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "100m"
+          limits:
+            memory: "384Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8085
+          initialDelaySeconds: 90
+          periodSeconds: 20
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8085
+          initialDelaySeconds: 60
+          periodSeconds: 10
+          failureThreshold: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawn-auth
+  namespace: pc-retail
+spec:
+  selector:
+    app: dawn-auth
+  ports:
+  - port: 8085
+    targetPort: 8085

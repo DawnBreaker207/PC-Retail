@@ -3,6 +3,7 @@ package com.dawn.common.feign;
 import feign.RequestInterceptor;
 import feign.RequestTemplate;
 import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -37,6 +38,11 @@ public class InternalFeignInterceptor implements RequestInterceptor {
             if (userRole != null && !userRole.isBlank()) {
                 template.header("X-User-Role", userRole);
             }
+        }
+
+        String correlationId = MDC.get("correlationId");
+        if (correlationId != null && !correlationId.isBlank()) {
+            template.header("X-Request-Id", correlationId);
         }
     }
 }

@@ -110,12 +110,17 @@ public class OrderQueryService implements QueryOrderUseCase {
                             .toList();
                     return new SubOrderDto(
                             s.getId(),
+                            s.getOrderId(),
                             s.getFulfillmentType(),
                             s.getSubtotal(),
                             s.getShippingFee(),
                             s.getDiscountAmount(),
                             s.getFinalAmount(),
                             s.getStatus(),
+                            s.getShippingMethod(),
+                            s.getShipperId(),
+                            s.getDeliveryAttemptedAt(),
+                            s.getCodCollectedAt(),
                             items);
                 })
                 .toList();

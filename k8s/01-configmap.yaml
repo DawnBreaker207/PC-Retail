@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dawn-common
+  namespace: pc-retail
+data:
+  DB_USER: "admin"
+  DB_DRIVER: "org.postgresql.Driver"
+  REDIS_HOST: "host.docker.internal"
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: "host.docker.internal:29092"
+  KAFKA_LOG_TOPIC: "app-logs"
+  OUTBOX_RELAY_ENABLED: "true"
+  SPRING_PROFILES_ACTIVE: "docker"
+  JWT_COOKIE_NAME: "accessToken"
+  JWT_REFRESH_COOKIE_NAME: "refreshToken"
+  JWT_KEY_ID: "pc-retail"
+  JWT_ISSUER: "pc-retail"
+  JWT_EXPIRATION_MS: "900000"
+  JWT_REFRESH_EXPIRATION_MS: "604800000"
+  FRONTEND_URL: "http://localhost:4200"
+  MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://host.docker.internal:9411/api/v2/spans"
+  APP_OTP_DEBUG: "false"

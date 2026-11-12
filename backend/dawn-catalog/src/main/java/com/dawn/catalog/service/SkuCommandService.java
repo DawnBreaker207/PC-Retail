@@ -16,6 +16,8 @@ import com.dawn.common.contract.OrderQueryPort;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.message.Message;
+import com.dawn.pricealert.service.PriceAlertService;
+import com.dawn.preorder.service.PreOrderService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,6 +36,8 @@ public class SkuCommandService implements CreateSkuUseCase {
     private final BrandRepository brandRepository;
     private final CategoryRepository categoryRepository;
     private final OrderQueryPort orderQueryPort;
+    private final PriceAlertService priceAlertService;
+    private final PreOrderService preOrderService;
 
     @Override
     @Transactional
@@ -82,13 +86,23 @@ public class SkuCommandService implements CreateSkuUseCase {
             sku.setSlug(generateSlug(request.name()));
         }
         if (request.description() != null) sku.setDescription(request.description());
+        boolean priceChanged = request.price() != null && !request.price().equals(sku.getPrice());
         if (request.price() != null) sku.setPrice(request.price());
+        SkuStatus oldStatus = sku.getStatus();
         if (request.status() != null) sku.setStatus(request.status());
         if (request.attributes() != null) sku.setAttributes(request.attributes());
         if (request.specs() != null) sku.setSpecs(request.specs());
         if (request.imageUrls() != null) sku.setImageUrls(request.imageUrls());
 
         skuRepository.save(sku);
+
+        if (priceChanged) {
+            priceAlertService.checkAndNotify(sku.getId(), sku.getPrice());
+        }
+        if (request.status() == SkuStatus.ACTIVE && oldStatus == SkuStatus.PRE_ORDER) {
+            preOrderService.notifyWhenAvailable(sku.getId());
+        }
+
         return toDetail(sku);
     }
 
