@@ -24,4 +24,6 @@ public interface SkuRepository extends JpaRepository<Sku, Long>, JpaSpecificatio
     boolean existsByCategoryIdAndDeletedAtIsNull(Long categoryId);
 
     boolean existsByBrandIdAndDeletedAtIsNull(Long brandId);
+
+    List<Sku> findByGroupIdAndDeletedAtIsNull(String groupId);
 }

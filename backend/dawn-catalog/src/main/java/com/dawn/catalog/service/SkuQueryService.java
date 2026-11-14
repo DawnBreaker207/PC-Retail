@@ -46,6 +46,18 @@ public class SkuQueryService implements QuerySkuUseCase {
         return toDetail(sku);
     }
 
+    @Transactional(readOnly = true)
+    public List<SkuSummaryDto> getSiblings(Long id) {
+        Sku current = skuRepository.findByIdAndDeletedAtIsNull(id).orElse(null);
+        if (current == null || current.getGroupId() == null || current.getGroupId().isBlank()) {
+            return List.of();
+        }
+        return skuRepository.findByGroupIdAndDeletedAtIsNull(current.getGroupId()).stream()
+                .filter(s -> s.getStatus() == SkuStatus.ACTIVE)
+                .map(this::toSummary)
+                .toList();
+    }
+
     @Override
     @Transactional(readOnly = true)
     public ResponsePage<SkuSummaryDto> search(
@@ -310,7 +322,9 @@ public class SkuQueryService implements QuerySkuUseCase {
                 sku.getStatus(), sku.getProductType(),
                 sku.getAttributes(), sku.getSpecs(), sku.getImageUrls(),
                 sku.getBrandId(), sku.getCategoryId(),
-                null
+                null,
+                sku.getGroupId(), sku.getBarcode(), sku.getCompareAtPrice(),
+                sku.getWarrantyMonths(), sku.getWeightGrams()
         );
     }
 }
