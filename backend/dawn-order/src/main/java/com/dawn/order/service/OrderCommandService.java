@@ -142,14 +142,14 @@ public class OrderCommandService {
                     order.getTotalAmount());
         }
 
-        eventPublisher.publishEvent(new OrderCreatedEvent(order.getId(), userId));
+        eventPublisher.publishEvent(new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail()));
 
         // Transactional Outbox: same transaction as order; relay publishes to Kafka after commit
         outboxPublisher.publish(
                 "order-events",
                 "ORDER",
                 order.getId(),
-                new OrderCreatedEvent(order.getId(), userId));
+                new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail()));
 
         return orderQueryService.toOrderDto(order);
     }
