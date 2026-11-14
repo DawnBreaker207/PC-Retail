@@ -16,6 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -26,6 +28,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class CreatePaymentServiceTest {
 
     @Mock
@@ -42,6 +45,7 @@ class CreatePaymentServiceTest {
     @BeforeEach
     void setUp() {
         service = new CreatePaymentService(paymentRepo, orderClient, gatewayRegistry);
+        lenient().when(orderClient.getOrderOwnerId(any())).thenReturn(9L);
         lenient().when(gatewayRegistry.get(any())).thenReturn(gateway);
         lenient().when(gateway.createPayment(any())).thenAnswer(inv -> {
             Payment p = inv.getArgument(0);
@@ -97,5 +101,31 @@ class CreatePaymentServiceTest {
 
         assertThat(res).isNotNull();
         verify(paymentRepo).save(argThat(p -> p.getMethod() == PaymentMethod.VNPAY));
+    }
+
+    @Test
+    @DisplayName("White-box Level 3: INSTALLMENT method - lưu đúng provider và kỳ hạn months")
+    void installmentMethod_savesProviderAndMonths() {
+        when(orderClient.getOrderReservedUntil(2L)).thenReturn(Instant.now().plusSeconds(600));
+        when(paymentRepo.findByOrderIdAndMethod(2L, PaymentMethod.INSTALLMENT)).thenReturn(List.of());
+        when(orderClient.getOrderTotalAmount(2L)).thenReturn(BigDecimal.valueOf(15_000_000));
+
+        com.dawn.payment.controller.request.CreatePaymentRequest req =
+                new com.dawn.payment.controller.request.CreatePaymentRequest(
+                        2L,
+                        PaymentMethod.INSTALLMENT,
+                        com.dawn.payment.entity.enums.InstallmentProvider.HD_SAISON,
+                        6
+                );
+
+        CreatePaymentResult res = service.create(req, 9L);
+
+        assertThat(res).isNotNull();
+        verify(paymentRepo).save(argThat(p ->
+                p.getMethod() == PaymentMethod.INSTALLMENT &&
+                p.getInstallmentProvider() == com.dawn.payment.entity.enums.InstallmentProvider.HD_SAISON &&
+                p.getInstallmentMonths() == 6 &&
+                p.getAmount().compareTo(BigDecimal.valueOf(15_000_000)) == 0
+        ));
     }
 }
