@@ -26,13 +26,4 @@ public interface JpaProductEmbeddingRepository extends JpaRepository<ProductEmbe
             @Param("queryVector") String queryVector,  // format: "[0.1, 0.2, ...]"
             @Param("limit") int limit
     );
-
-    @Query(value = """
-            SELECT s.id FROM sku s
-            WHERE s.deleted_at IS NULL
-              AND NOT EXISTS (
-                  SELECT 1 FROM product_embedding pe WHERE pe.sku_id = s.id
-              )
-            """, nativeQuery = true)
-    List<Long> findSkuIdsWithoutEmbedding();
 }
