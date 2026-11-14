@@ -1,0 +1,107 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: pc-retail
+  labels:
+    app: dawn-frontend
+spec:
+  ports:
+  - port: 4000
+    targetPort: 4000
+    name: http
+  selector:
+    app: dawn-frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dawn-frontend
+  namespace: pc-retail
+  labels:
+    app: dawn-frontend
+spec:
+  ports:
+  - port: 4000
+    targetPort: 4000
+    name: http
+  selector:
+    app: dawn-frontend
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dawn-frontend
+  namespace: pc-retail
+  labels:
+    app: dawn-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dawn-frontend
+  template:
+    metadata:
+      labels:
+        app: dawn-frontend
+    spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: dawn-frontend
+        image: dawn-frontend:local
+        imagePullPolicy: Never
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
+        ports:
+        - containerPort: 4000
+          name: http
+        env:
+        - name: PORT
+          value: '4000'
+        - name: NODE_ENV
+          value: production
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 50m
+          limits:
+            memory: 384Mi
+            cpu: 500m
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 4000
+          initialDelaySeconds: 15
+          periodSeconds: 15
+          timeoutSeconds: 5
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 4000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+          timeoutSeconds: 3
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - /bin/sh
+              - -c
+              - sleep 10
+        volumeMounts:
+        - name: tmp-dir
+          mountPath: /tmp
+      dnsConfig:
+        options:
+        - name: ndots
+          value: '2'
+      volumes:
+      - name: tmp-dir
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
