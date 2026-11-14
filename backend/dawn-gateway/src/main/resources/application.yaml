@@ -7,6 +7,11 @@ spring:
     timeout-per-shutdown-phase: 30s
   application:
     name: dawn-gateway
+  threads:
+    virtual:
+      enabled: true
+  main:
+    lazy-initialization: true
   data:
     redis:
       host: ${REDIS_HOST:redis}
@@ -23,7 +28,16 @@ spring:
               filters:
                 - name: RequestRateLimiter
                   args:
-                    rate-limiter: "#{@strictRateLimiter}"
+                    rate-limiter: "#{@authRateLimiter}"
+                    key-resolver: "#{@userKeyResolver}"
+            - id: dawn-auth-login
+              uri: ${AUTH_SERVICE_URL:http://localhost:8085}
+              predicates:
+                - Path=/api/v1/auth/login,/api/v1/auth/login/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@authRateLimiter}"
                     key-resolver: "#{@userKeyResolver}"
             - id: dawn-auth
               uri: ${AUTH_SERVICE_URL:http://localhost:8085}
@@ -64,7 +78,7 @@ spring:
             - id: dawn-inventory-stores
               uri: ${INVENTORY_SERVICE_URL:http://localhost:8082}
               predicates:
-                - Path=/api/v1/stores/**,/api/v1/admin/stores/**
+                - Path=/api/v1/stores/**,/api/v1/stores,/api/v1/admin/stores/**,/api/v1/admin/stores
               filters:
                 - name: RequestRateLimiter
                   args:
@@ -91,7 +105,7 @@ spring:
             - id: dawn-payment
               uri: ${PAYMENT_SERVICE_URL:http://localhost:8083}
               predicates:
-                - Path=/api/v1/payments/**,/api/v1/tax/**
+                - Path=/api/v1/payments/**,/api/v1/tax/**,/api/v1/installment/**,/api/v1/installment
               filters:
                 - name: RequestRateLimiter
                   args:
@@ -101,15 +115,6 @@ spring:
               uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8090}
               predicates:
                 - Path=/api/v1/notifications/**
-              filters:
-                - name: RequestRateLimiter
-                  args:
-                    rate-limiter: "#{@standardRateLimiter}"
-                    key-resolver: "#{@userKeyResolver}"
-            - id: dawn-media
-              uri: ${MEDIA_SERVICE_URL:http://localhost:8091}
-              predicates:
-                - Path=/api/v1/media/**
               filters:
                 - name: RequestRateLimiter
                   args:
