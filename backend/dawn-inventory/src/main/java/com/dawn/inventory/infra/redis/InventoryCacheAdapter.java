@@ -39,7 +39,7 @@ public class InventoryCacheAdapter implements InventoryCachePort {
     }
 
     private String cacheKey(Long warehouseId, Long skuId) {
-        return warehouseId + ":" + skuId;
+        return "{warehouse:" + warehouseId + "}:" + skuId;
     }
 
     @Override
@@ -49,7 +49,7 @@ public class InventoryCacheAdapter implements InventoryCachePort {
 
     @Override
     public List<Long> decrementBatch(List<StockDecrementCommandDto> items) {
-        // KEYS[i] = "{warehouseId}:{skuId}" — Lua prepends KEY_PREFIX internally
+        // KEYS[i] = "{warehouse:warehouseId}:skuId" — Lua prepends KEY_PREFIX internally
         List<String> keys = items.stream()
                 .map(i -> cacheKey(i.warehouseId(), i.skuId()))
                 .toList();
@@ -61,9 +61,13 @@ public class InventoryCacheAdapter implements InventoryCachePort {
         List result = redisTemplate.execute(decrementScript, keys, (Object[]) args);
         if (result == null) return List.of();
 
-        // Result contains composite keys; extract skuId portion
+        // Result contains composite keys; extract skuId portion safely
         return result.stream()
-                .map(id -> Long.parseLong(id.toString().contains(":") ? id.toString().split(":")[1] : id.toString()))
+                .map(id -> {
+                    String s = id.toString();
+                    int lastColon = s.lastIndexOf(':');
+                    return Long.parseLong(lastColon >= 0 ? s.substring(lastColon + 1) : s);
+                })
                 .toList();
     }
 
