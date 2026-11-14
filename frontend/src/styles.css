@@ -101,6 +101,10 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    filter: none !important;
+    box-shadow: none !important;
   }
 }
 
@@ -203,4 +207,47 @@ html.dark {
   --gradient-cyan-deep: #0f4c5c;
   --gradient-pink-deep: #5c0e1e;
   --gradient-green-deep: #043d2c;
+}
+
+/* ==========================================================================
+   Low-End Device Hardware Optimizations (Low CPU/RAM & Mobile Viewports)
+   ========================================================================== */
+
+/* 1. Content Visibility & Intrinsic Size (Pruning layout/paint for off-screen nodes) */
+.cv-auto-slot {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 76px;
+}
+
+.cv-auto-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 340px;
+}
+
+.cv-auto-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 84px;
+}
+
+.cv-auto-table-row {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 48px;
+}
+
+/* 2. CSS Containment (Isolates reflow and repaint boundaries) */
+.contain-card {
+  contain: layout paint;
+}
+
+.contain-paint {
+  contain: paint;
+}
+
+.contain-strict {
+  contain: strict;
+}
+
+/* 3. Global async image decoding fallback for low CPU footprint */
+img {
+  content-visibility: auto;
 }
