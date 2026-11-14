@@ -6,6 +6,7 @@ import com.dawn.common.event.PaymentCompletedEvent;
 import com.dawn.common.event.PaymentFailedEvent;
 import com.dawn.common.message.Message;
 import com.dawn.common.outbox.OutboxPublisher;
+import com.dawn.common.util.AfterCommit;
 import com.dawn.payment.dto.PaymentDto;
 import com.dawn.payment.dto.VnpayQueryResult;
 import com.dawn.payment.entity.Payment;
@@ -68,7 +69,14 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
             payment.setSettledAt(Instant.now());
             paymentRepo.save(payment);
             publishCompleted(payment);
-            orderClient.markOrderPaid(payment.getOrderId());
+            AfterCommit.run(() -> {
+                try {
+                    orderClient.markOrderPaid(payment.getOrderId());
+                } catch (Exception e) {
+                    log.warn("Remote RPC markOrderPaid failed for order={}, Outbox event will ensure eventual delivery: {}",
+                            payment.getOrderId(), e.getMessage());
+                }
+            });
         } else if ("UNKNOWN".equals(result.responseCode())) {
             payment.setStatus(PaymentResultStatus.UNKNOWN);
             paymentRepo.save(payment);
@@ -80,7 +88,14 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
             payment.setStatus(PaymentResultStatus.FAILED);
             paymentRepo.save(payment);
             publishFailed(payment, result.responseCode());
-            orderClient.markOrderPaymentFailed(payment.getOrderId());
+            AfterCommit.run(() -> {
+                try {
+                    orderClient.markOrderPaymentFailed(payment.getOrderId());
+                } catch (Exception e) {
+                    log.warn("Remote RPC markOrderPaymentFailed failed for order={}: {}",
+                            payment.getOrderId(), e.getMessage());
+                }
+            });
         }
 
         return toDto(payment);
