@@ -6,7 +6,7 @@ export const ApiEndpoints = {
   auth: {
     login: `${API}/api/v1/auth/login`,
     register: `${API}/api/v1/auth/register`,
-    refresh: `${API}/api/v1/auth/refresh`,
+    refresh: `${API}/api/v1/auth/refresh-token`,
     logout: `${API}/api/v1/auth/logout`,
     forgotPassword: `${API}/api/v1/auth/forgot-password`,
     resetPassword: `${API}/api/v1/auth/reset-password`,
