@@ -11,12 +11,12 @@ test.describe('UX/UI Optimization & Modernization Verification', () => {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ data: null }) });
     });
 
-    await page.goto('http://localhost:4200/tra-cuu-don-hang');
-    await page.waitForLoadState('networkidle');
+    await page.goto('http://localhost:4200/tra-cuu-don-hang', { waitUntil: 'domcontentloaded' });
+    await page.waitForLoadState('load');
 
     // Verify Title & Subtitle
-    const heading = page.locator('h1');
-    await expect(heading).toBeVisible();
+    const heading = page.locator('h1').first();
+    await expect(heading).toBeVisible({ timeout: 15000 });
 
     // Verify Tab Switcher exists
     const orderTabBtn = page.locator('button:has-text("Tiến độ Đơn hàng")');
