@@ -29,6 +29,12 @@ public class Sku extends AuditableEntity {
     @Column(name = "sku_code", nullable = false, unique = true)
     private String skuCode;
 
+    @Column(name = "group_id", length = 100)
+    private String groupId;
+
+    @Column(length = 50)
+    private String barcode;
+
     @Column(nullable = false, length = 500)
     private String name;
 
@@ -52,6 +58,18 @@ public class Sku extends AuditableEntity {
 
     @Column(nullable = false, precision = 14, scale = 2)
     private BigDecimal price;
+
+    @Column(name = "cost_price", precision = 14, scale = 2)
+    private BigDecimal costPrice;
+
+    @Column(name = "compare_at_price", precision = 14, scale = 2)
+    private BigDecimal compareAtPrice;
+
+    @Column(name = "warranty_months")
+    private Integer warrantyMonths;
+
+    @Column(name = "weight_grams")
+    private Integer weightGrams;
 
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")

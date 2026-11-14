@@ -24,25 +24,33 @@ CREATE INDEX idx_category_parent ON category (parent_id);
 
 CREATE TABLE sku
 (
-    id           BIGSERIAL      PRIMARY KEY,
-    sku_code     VARCHAR(100)   NOT NULL UNIQUE,
-    name         VARCHAR(500)   NOT NULL,
-    slug         VARCHAR(500)   NOT NULL UNIQUE,
-    description  TEXT,
-    brand_id     BIGINT         REFERENCES brand (id),
-    category_id  BIGINT         NOT NULL REFERENCES category (id),
-    product_type VARCHAR(20)    NOT NULL DEFAULT 'PHYSICAL' CHECK (product_type IN ('PHYSICAL', 'SERVICE')),
-    status       VARCHAR(20)    NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'HIDDEN', 'DISCONTINUED')),
-    price        NUMERIC(14, 2) NOT NULL,
-    attributes   JSONB          NOT NULL DEFAULT '{}',
-    specs        JSONB          NOT NULL DEFAULT '{}',
-    image_urls   JSONB          NOT NULL DEFAULT '[]',
-    created_at   TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
-    updated_at   TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
-    deleted_at   TIMESTAMPTZ
+    id               BIGSERIAL      PRIMARY KEY,
+    sku_code         VARCHAR(100)   NOT NULL UNIQUE,
+    group_id         VARCHAR(100),
+    barcode          VARCHAR(50),
+    name             VARCHAR(500)   NOT NULL,
+    slug             VARCHAR(500)   NOT NULL UNIQUE,
+    description      TEXT,
+    brand_id         BIGINT         REFERENCES brand (id),
+    category_id      BIGINT         NOT NULL REFERENCES category (id),
+    product_type     VARCHAR(20)    NOT NULL DEFAULT 'PHYSICAL' CHECK (product_type IN ('PHYSICAL', 'SERVICE')),
+    status           VARCHAR(20)    NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'HIDDEN', 'DISCONTINUED')),
+    price            NUMERIC(14, 2) NOT NULL,
+    cost_price       NUMERIC(14, 2),
+    compare_at_price NUMERIC(14, 2),
+    warranty_months  INT            DEFAULT 12,
+    weight_grams     INT            DEFAULT 0,
+    attributes       JSONB          NOT NULL DEFAULT '{}',
+    specs            JSONB          NOT NULL DEFAULT '{}',
+    image_urls       JSONB          NOT NULL DEFAULT '[]',
+    created_at       TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ    NOT NULL DEFAULT NOW(),
+    deleted_at       TIMESTAMPTZ
 );
 CREATE INDEX idx_sku_brand       ON sku (brand_id);
 CREATE INDEX idx_sku_category    ON sku (category_id);
+CREATE INDEX idx_sku_group_id    ON sku (group_id) WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX idx_sku_barcode     ON sku (barcode) WHERE barcode IS NOT NULL;
 CREATE INDEX idx_sku_status      ON sku (status) WHERE deleted_at IS NULL;
 CREATE INDEX idx_sku_specs_gin   ON sku USING GIN (specs);
 CREATE INDEX idx_sku_attrs_gin   ON sku USING GIN (attributes);
@@ -112,27 +120,35 @@ CREATE TABLE media_assets
 CREATE INDEX idx_media_uploaded_by ON media_assets (uploaded_by, created_at DESC);
 
 -- ========================================================
--- SEED DATA: BRANDS & CATEGORY TREE (TAXONOMY)
+-- SEED DATA: MULTI-TIER CATEGORY TAXONOMY
 -- ========================================================
 
--- 1. Parent Categories
 INSERT INTO category (name, slug, parent_id) VALUES ('Linh kiện máy tính', 'linh-kien-may-tinh', NULL) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Màn hình máy tính', 'man-hinh-may-tinh', NULL) ON CONFLICT (slug) DO NOTHING;
-INSERT INTO category (name, slug, parent_id) VALUES ('Laptop & Máy bộ', 'laptop-may-bo', NULL) ON CONFLICT (slug) DO NOTHING;
-INSERT INTO category (name, slug, parent_id) VALUES ('Gaming Gear & Phụ kiện', 'gaming-gear-phu-kien', NULL) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Laptop & Máy tính', 'laptop-may-bo', NULL) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Gaming Gear & Nội thất', 'gaming-gear-phu-kien', NULL) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Thiết bị mạng & Âm thanh', 'thiet-bi-mang-am-thanh', NULL) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Khác', 'khac', NULL) ON CONFLICT (slug) DO NOTHING;
-
--- 2. Child Categories
 INSERT INTO category (name, slug, parent_id) VALUES ('Bộ vi xử lý', 'cpu-bo-vi-xu-ly', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('CPU Intel', 'cpu-intel', (SELECT id FROM category WHERE slug = 'cpu-bo-vi-xu-ly')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('CPU AMD', 'cpu-amd', (SELECT id FROM category WHERE slug = 'cpu-bo-vi-xu-ly')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Bo mạch chủ', 'mainboard-bo-mach-chu', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Mainboard Intel', 'mainboard-intel', (SELECT id FROM category WHERE slug = 'mainboard-bo-mach-chu')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Mainboard AMD', 'mainboard-amd', (SELECT id FROM category WHERE slug = 'mainboard-bo-mach-chu')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Card màn hình', 'vga-card-man-hinh', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('VGA NVIDIA GeForce', 'vga-nvidia', (SELECT id FROM category WHERE slug = 'vga-card-man-hinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('VGA AMD Radeon', 'vga-amd', (SELECT id FROM category WHERE slug = 'vga-card-man-hinh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('RAM', 'ram', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
-INSERT INTO category (name, slug, parent_id) VALUES ('Ổ cứng SSD', 'o-cung-ssd', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
-INSERT INTO category (name, slug, parent_id) VALUES ('Ổ cứng HDD', 'o-cung-hdd', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('RAM Desktop', 'ram-desktop', (SELECT id FROM category WHERE slug = 'ram')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('RAM Laptop', 'ram-laptop', (SELECT id FROM category WHERE slug = 'ram')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Ổ cứng', 'o-cung', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Ổ cứng SSD', 'o-cung-ssd', (SELECT id FROM category WHERE slug = 'o-cung')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Ổ cứng HDD', 'o-cung-hdd', (SELECT id FROM category WHERE slug = 'o-cung')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Nguồn máy tính', 'nguon-may-tinh-psu', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Vỏ máy tính', 'vo-may-tinh-case', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Tản nhiệt', 'tan-nhiet', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Tản nhiệt khí & AIO', 'tan-nhiet-khi-aio', (SELECT id FROM category WHERE slug = 'tan-nhiet')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Tản nhiệt nước Custom', 'tan-nhiet-nuoc-custom', (SELECT id FROM category WHERE slug = 'tan-nhiet')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Quạt máy tính', 'quat-may-tinh', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Phụ kiện PC', 'phu-kien-pc', (SELECT id FROM category WHERE slug = 'linh-kien-may-tinh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Màn hình', 'man-hinh', (SELECT id FROM category WHERE slug = 'man-hinh-may-tinh')) ON CONFLICT (slug) DO NOTHING;
@@ -141,15 +157,20 @@ INSERT INTO category (name, slug, parent_id) VALUES ('Phụ kiện màn hình', 
 INSERT INTO category (name, slug, parent_id) VALUES ('Laptop Gaming', 'laptop-gaming', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Laptop Phổ Thông', 'laptop-pho-thong', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Laptop', 'laptop', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Macbook', 'macbook', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Máy tính Apple', 'may-tinh-apple', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Máy bộ hãng', 'may-bo-hang', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Máy chơi game Console', 'console-game', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Máy chơi game cầm tay', 'may-choi-game-cam-tay', (SELECT id FROM category WHERE slug = 'laptop-may-bo')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Bàn phím', 'ban-phim', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Chuột', 'chuot', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Tấm lót chuột', 'tam-lot-chuot', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Tai nghe gaming', 'tai-nghe-gaming', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Bàn gaming', 'ban-gaming', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Ghế', 'ghe', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Ghế gaming', 'ghe-gaming', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Tay cầm', 'tay-cam', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Keycap & Switch', 'keycap-switch', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Phụ kiện Gear', 'phu-kien-gear', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Gaming Gear', 'gaming-gear', (SELECT id FROM category WHERE slug = 'gaming-gear-phu-kien')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Router', 'router', (SELECT id FROM category WHERE slug = 'thiet-bi-mang-am-thanh')) ON CONFLICT (slug) DO NOTHING;
@@ -160,8 +181,13 @@ INSERT INTO category (name, slug, parent_id) VALUES ('Microphone', 'microphone',
 INSERT INTO category (name, slug, parent_id) VALUES ('Webcam', 'webcam', (SELECT id FROM category WHERE slug = 'thiet-bi-mang-am-thanh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Máy in', 'may-in', (SELECT id FROM category WHERE slug = 'thiet-bi-mang-am-thanh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Máy chiếu', 'may-chieu', (SELECT id FROM category WHERE slug = 'thiet-bi-mang-am-thanh')) ON CONFLICT (slug) DO NOTHING;
+INSERT INTO category (name, slug, parent_id) VALUES ('Balo & Túi chống sốc', 'balo-tui-chong-soc', (SELECT id FROM category WHERE slug = 'thiet-bi-mang-am-thanh')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Phần mềm', 'phan-mem', (SELECT id FROM category WHERE slug = 'khac')) ON CONFLICT (slug) DO NOTHING;
 INSERT INTO category (name, slug, parent_id) VALUES ('Khác', 'san-pham-khac', (SELECT id FROM category WHERE slug = 'khac')) ON CONFLICT (slug) DO NOTHING;
+
+-- ========================================================
+-- SEED DATA: BRANDS
+-- ========================================================
 
 -- 3. Brands
 INSERT INTO brand (name) VALUES
