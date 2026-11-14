@@ -108,40 +108,30 @@
       }
     </div>
 
-    <!-- Pagination -->
-    @if (totalPages > 1) {
-      <div class="flex items-center justify-center gap-1.5 mt-8">
-        <button
-          type="button"
-          hlmBtn
-          variant="outline"
-          size="sm"
-          class="h-9 px-3 rounded-lg text-xs font-medium disabled:opacity-40"
-          [disabled]="filters().page <= 1"
-          (click)="onPageChange(filters().page - 1)"
-          aria-label="Trang trước"
-        >
-          <lucide-icon [img]="ChevronLeftIcon" class="size-3.5 mr-1" />
-          Trước
-        </button>
-
-        <span class="text-xs text-muted dark:text-muted-dark px-3 py-1 font-medium">
-          Trang {{ filters().page }} / {{ totalPages }}
-        </span>
-
-        <button
-          type="button"
-          hlmBtn
-          variant="outline"
-          size="sm"
-          class="h-9 px-3 rounded-lg text-xs font-medium disabled:opacity-40"
-          [disabled]="filters().page >= totalPages"
-          (click)="onPageChange(filters().page + 1)"
-          aria-label="Trang kế"
-        >
-          Sau
-          <lucide-icon [img]="ChevronRightIcon" class="size-3.5 ml-1" />
-        </button>
+    <!-- Infinite Scroll Sentinel & Loading indicator -->
+    @if (hasNext) {
+      <div #scrollSentinel class="py-8 flex flex-col items-center justify-center gap-2">
+        @if (loadingMore()) {
+          <div class="flex items-center gap-2 text-sm text-muted dark:text-muted-dark">
+            <lucide-icon [img]="LoaderIcon" class="size-4 animate-spin text-primary" />
+            <span>Đang tải thêm sản phẩm...</span>
+          </div>
+        } @else {
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            class="h-9 px-4 rounded-xl text-xs font-medium hover:border-primary hover:text-primary transition-colors"
+            (click)="loadMore()"
+          >
+            Tải thêm sản phẩm
+          </button>
+        }
+      </div>
+    } @else if (products.length > 0) {
+      <div class="py-8 text-center text-xs text-muted dark:text-muted-dark">
+        Đã hiển thị tất cả {{ products.length }} sản phẩm
       </div>
     }
   }
