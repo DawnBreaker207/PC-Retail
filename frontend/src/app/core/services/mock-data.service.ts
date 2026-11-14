@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { of, Observable, delay, map, catchError, switchMap } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
-import { Sku, Review, ResponsePage, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
+import { Sku, Review, ResponsePage, CursorPage, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
 import { PRODUCT_TEMPLATES, ProductTemplate } from '@core/mocks/product-template.mock';
 import { MOCK_CATEGORIES, MOCK_BRANDS } from '@core/mocks/category.mock';
 import { MOCK_FLASH_SALE_CAMPAIGN } from '@core/mocks/flash-sale.mock';
@@ -335,6 +335,83 @@ export class MockDataService {
       }),
       catchError(() => of(this.getMockProducts(params, specFilters)))
     );
+  }
+
+  getProductsCursor(
+    params?: Record<string, string>,
+    specFilters?: Record<string, string[]>,
+    cursor?: number | null,
+    size: number = 20
+  ): Observable<CursorPage<Sku>> {
+    let httpParams = new HttpParams();
+    if (params) {
+      for (const [k, v] of Object.entries(params)) {
+        if (v) httpParams = httpParams.set(k, v);
+      }
+    }
+    if (cursor != null) httpParams = httpParams.set('cursor', String(cursor));
+    httpParams = httpParams.set('size', String(size));
+
+    return this.http.get<any>(ApiEndpoints.catalog.skusCursor, { params: httpParams }).pipe(
+      catchError(() => this.http.get<any>(ApiEndpoints.catalog.skus, { params: httpParams })),
+      map(res => {
+        const payload = res?.data ?? res;
+        const rawList = payload?.items || payload?.content || (Array.isArray(payload) ? payload : []);
+        if (rawList.length > 0) {
+          const mapped: Sku[] = rawList.map((raw: any) => ({
+            id: raw.id,
+            name: raw.name,
+            slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : String(raw.id)),
+            price: Number(raw.price || 0),
+            originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
+            imageUrls: raw.imageUrls && raw.imageUrls.length > 0 ? raw.imageUrls : [raw.primaryImageUrl || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80'],
+            brandName: raw.brandName || 'ASUS',
+            status: raw.status || 'ACTIVE',
+            soldCount: raw.soldCount || 0,
+            categoryName: raw.categoryName || 'pc',
+            specs: raw.specs || {},
+            specChips: raw.specChips || [],
+            description: raw.description,
+            stockAvailable: raw.stockAvailable ?? 10,
+            rating: raw.rating ?? 5.0,
+            reviewCount: raw.reviewCount ?? 1,
+          }));
+          const nextCursor = payload?.nextCursor ?? (mapped.length >= size ? mapped[mapped.length - 1].id : null);
+          const hasNext = payload?.hasNext ?? (nextCursor != null);
+          const totalElements = payload?.totalElements ?? mapped.length;
+          return {
+            items: mapped,
+            nextCursor,
+            hasNext,
+            totalElements
+          };
+        }
+        return this.getMockProductsCursor(params, specFilters, cursor, size);
+      }),
+      catchError(() => of(this.getMockProductsCursor(params, specFilters, cursor, size)))
+    );
+  }
+
+  private getMockProductsCursor(
+    params?: Record<string, string>,
+    specFilters?: Record<string, string[]>,
+    cursor?: number | null,
+    size: number = 20
+  ): CursorPage<Sku> {
+    const pageRes = this.getMockProducts(params, specFilters);
+    let all = pageRes.content;
+    if (cursor != null) {
+      all = all.filter(p => p.id < cursor);
+    }
+    const items = all.slice(0, size);
+    const hasNext = all.length > size;
+    const nextCursor = hasNext && items.length > 0 ? items[items.length - 1].id : null;
+    return {
+      items,
+      nextCursor,
+      hasNext,
+      totalElements: pageRes.pagination.totalElements
+    };
   }
 
   private getMockProducts(params?: Record<string, string>, specFilters?: Record<string, string[]>): ResponsePage<Sku> {
