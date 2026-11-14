@@ -1,7 +1,10 @@
 package com.dawn.catalog.search;
 
+import com.dawn.catalog.entity.Sku;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.opensearch.action.bulk.BulkRequest;
+import org.opensearch.action.bulk.BulkResponse;
 import org.opensearch.action.index.IndexRequest;
 import org.opensearch.action.search.SearchRequest;
 import org.opensearch.action.search.SearchResponse;
@@ -74,6 +77,32 @@ public class OpenSearchIndexService {
         } catch (IOException e) {
             log.error("OpenSearch search failed for query '{}'", query, e);
             return List.of();
+        }
+    }
+
+    public int bulkIndex(List<Sku> skus) {
+        if (skus == null || skus.isEmpty()) return 0;
+        try {
+            BulkRequest bulkRequest = new BulkRequest();
+            for (Sku sku : skus) {
+                Map<String, Object> doc = new HashMap<>();
+                doc.put("skuId", sku.getId());
+                doc.put("skuCode", sku.getSkuCode());
+                doc.put("name", sku.getName());
+                doc.put("description", sku.getDescription());
+                doc.put("categoryId", sku.getCategoryId());
+                doc.put("price", sku.getPrice() != null ? sku.getPrice().doubleValue() : 0.0);
+
+                bulkRequest.add(new IndexRequest(INDEX).id(String.valueOf(sku.getId())).source(doc));
+            }
+            BulkResponse response = client.bulk(bulkRequest, RequestOptions.DEFAULT);
+            if (response.hasFailures()) {
+                log.warn("Bulk index had failures: {}", response.buildFailureMessage());
+            }
+            return skus.size();
+        } catch (Exception e) {
+            log.error("Failed to bulk index to OpenSearch", e);
+            return 0;
         }
     }
 }
