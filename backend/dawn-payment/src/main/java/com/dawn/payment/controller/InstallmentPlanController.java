@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 @RestController
-@RequestMapping("/installment")
+@RequestMapping({"/api/v1/installment", "/installment"})
 @RequiredArgsConstructor
 public class InstallmentPlanController {
 
