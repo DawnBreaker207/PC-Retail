@@ -76,6 +76,22 @@ export const ApiEndpoints = {
     callback: (provider: string) => `${API}/api/v1/payments/callback/${provider}`,
     webhook: (provider: string) => `${API}/api/v1/payments/webhook/${provider}`,
     reCheck: (provider: string, id: number) => `${API}/api/v1/payments/re-check/${provider}/${id}`,
+    installmentPlans: `${API}/api/v1/installment/plans`,
+  },
+  stores: {
+    list: (region?: string) => region ? `${API}/api/v1/stores?region=${region}` : `${API}/api/v1/stores`,
+    admin: `${API}/api/v1/admin/stores`,
+    adminDetail: (id: number) => `${API}/api/v1/admin/stores/${id}`,
+  },
+  priceAlerts: {
+    subscribe: (skuId: number) => `${API}/api/v1/skus/${skuId}/price-alerts`,
+    unsubscribe: (skuId: number) => `${API}/api/v1/skus/${skuId}/price-alerts`,
+    myAlerts: `${API}/api/v1/skus/my-price-alerts`,
+  },
+  preOrders: {
+    register: (skuId: number) => `${API}/api/v1/skus/${skuId}/pre-order`,
+    cancel: (skuId: number) => `${API}/api/v1/skus/${skuId}/pre-order`,
+    myPreOrders: `${API}/api/v1/skus/my-pre-orders`,
   },
   tax: {
     calculate: `${API}/api/v1/tax/calculate`,

@@ -111,7 +111,7 @@ export interface SkuRatingSummary {
   oneStarCount: number;
 }
 
-export type PaymentMethod = 'ONLINE' | 'COD';
+export type PaymentMethod = 'ONLINE' | 'COD' | 'INSTALLMENT';
 export type ShippingMethod = 'INTERNAL' | 'CARRIER' | 'STORE_PICKUP';
 
 export interface CheckoutRequest {
@@ -122,6 +122,8 @@ export interface CheckoutRequest {
   taxInfo?: TaxInfo;
   invoiceRequested?: boolean;
   paymentMethod?: PaymentMethod;
+  installmentProvider?: string;
+  installmentMonths?: number;
 }
 
 export interface CheckoutResponse {
@@ -219,6 +221,7 @@ export interface Sku {
   specChips?: SpecChip[];
   description?: string;
   stockAvailable?: number;
+  expectedArrivalDate?: string;
   rating?: number;
   reviewCount?: number;
 }
@@ -473,4 +476,56 @@ export interface FlashSaleItem {
   originalPrice?: number;
   quantityLimit: number;
   soldQuantity?: number;
+}
+
+export interface InstallmentPlanDto {
+  provider: 'HD_SAISON' | 'SHINHAN' | 'MOMO_PAY_LATER' | 'ZALOPAY_PAY_LATER' | 'FUNDIIN' | string;
+  displayName: string;
+  terms: number[];
+  minAmount: number;
+}
+
+export interface StoreDto {
+  id: number;
+  code: string;
+  name: string;
+  address: string;
+  phone: string;
+  regionCode: string;
+  active: boolean;
+}
+
+export interface StoreRequest {
+  code: string;
+  name: string;
+  address: string;
+  phone: string;
+  regionCode: string;
+}
+
+export interface PriceAlertDto {
+  id: number;
+  skuId: number;
+  skuName?: string;
+  skuSlug?: string;
+  skuImageUrl?: string;
+  targetPrice: number;
+  currentPrice?: number;
+  userEmail: string;
+  active?: boolean;
+  status?: 'ACTIVE' | 'TRIGGERED' | 'CANCELLED';
+  createdAt?: string;
+}
+
+export interface PreOrderDto {
+  id: number;
+  skuId: number;
+  skuName?: string;
+  skuSlug?: string;
+  skuImageUrl?: string;
+  quantity: number;
+  userEmail: string;
+  active?: boolean;
+  status?: 'PENDING' | 'NOTIFIED' | 'CANCELLED' | 'FULFILLED';
+  createdAt?: string;
 }

@@ -21,15 +21,34 @@ export class CheckoutService {
     shippingAddress: unknown;
     guestToken: string;
     guestPhone?: string;
-    paymentMethod?: 'ONLINE' | 'COD';
+    paymentMethod?: 'ONLINE' | 'COD' | 'INSTALLMENT';
+    installmentProvider?: string;
+    installmentMonths?: number;
   }) {
     return this.http.post<any>(ApiEndpoints.orders.guestCheckout, data).pipe(
       map(res => (res?.data ?? res) as CheckoutResponse)
     );
   }
 
-  initiatePayment(orderId: number) {
-    return this.http.post<any>(ApiEndpoints.payment.create, { orderId }).pipe(
+  initiatePayment(
+    orderId: number,
+    options?: {
+      method?: 'ONLINE' | 'COD' | 'INSTALLMENT';
+      installmentProvider?: string;
+      installmentMonths?: number;
+    }
+  ) {
+    const payload: Record<string, any> = {
+      orderId,
+      method: options?.method ?? 'ONLINE',
+    };
+    if (options?.installmentProvider) {
+      payload['installmentProvider'] = options.installmentProvider;
+    }
+    if (options?.installmentMonths) {
+      payload['installmentMonths'] = options.installmentMonths;
+    }
+    return this.http.post<any>(ApiEndpoints.payment.create, payload).pipe(
       map(res => (res?.data ?? res) as VnpayInitResponse)
     );
   }

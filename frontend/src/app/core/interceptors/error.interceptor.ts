@@ -1,23 +1,30 @@
 import { HttpInterceptorFn } from '@angular/common/http';
-import { inject } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastService } from '@core/services/toast.service';
 import { catchError, throwError } from 'rxjs';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
+  const platformId = inject(PLATFORM_ID);
+  const isServer = isPlatformServer(platformId);
   const router = inject(Router);
   const toast = inject(ToastService);
 
   return next(req).pipe(
     catchError((error) => {
-      if (error.status === 500) {
-        router.navigate(['/error/500']);
-      } else if (error.status === 403) {
-        router.navigate(['/error/403']);
-      } else if (error.status === 401) {
-        // auth.interceptor lo silent refresh; không toast để tránh báo lỗi oan
-      } else if (error.error?.message) {
-        toast.error(error.error.message);
+      // Trên SSR (Server), không điều hướng toàn trang sang /error/500 khi API gặp sự cố,
+      // mà để trang render shell HTML bình thường cho browser tiến hành hydrate.
+      if (!isServer) {
+        if (error.status === 500) {
+          router.navigate(['/error/500']);
+        } else if (error.status === 403) {
+          router.navigate(['/error/403']);
+        } else if (error.status === 401) {
+          // auth.interceptor lo silent refresh; không toast để tránh báo lỗi oan
+        } else if (error.error?.message) {
+          toast.error(error.error.message);
+        }
       }
       return throwError(() => error);
     }),
