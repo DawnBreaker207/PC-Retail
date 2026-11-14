@@ -73,7 +73,7 @@ public class SkuQueryService implements QuerySkuUseCase {
         KeysetCursor cursor = decodeCursor(after);
 
         Specification<Sku> spec = buildKeysetSpec(cursor, brandId, categoryId, minPrice, maxPrice, searchTerm, sort);
-        List<Sku> batch = skuRepository.findAll(spec, PageRequest.of(0, safeLimit + 1)).getContent();
+        List<Sku> batch = skuRepository.findBy(spec, q -> q.limit(safeLimit + 1).all());
 
         boolean hasMore = batch.size() > safeLimit;
         List<Sku> content = hasMore ? batch.subList(0, safeLimit) : batch;
