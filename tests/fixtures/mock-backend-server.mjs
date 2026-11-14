@@ -40,13 +40,14 @@ function mintToken(id, role) {
   return `${data}.${sig}`;
 }
 
-const sampleProduct = {
-  id: 1,
-  skuCode: 'SKU-001',
-  name: 'Laptop Gaming ASUS ROG Strix SCAR 16',
-  slug: 'laptop-gaming-asus-rog',
-  description: 'Intel i9 14900HX, RTX 4080 12GB, 32GB DDR5, 1TB NVMe, 240Hz Nebula HDR Display',
-  price: 65990000,
+const sampleProducts = Array.from({ length: 35 }, (_, i) => ({
+  id: i + 1,
+  skuCode: `SKU-${String(i + 1).padStart(3, '0')}`,
+  name: i === 0 ? 'Laptop Gaming ASUS ROG Strix SCAR 16' : `Linh kiện cao cấp PC DAWN #${i + 1}`,
+  slug: i === 0 ? 'laptop-gaming-asus-rog' : `linh-kien-pc-dawn-${i + 1}`,
+  description: 'Intel Core & RTX Series, bảo hành chính hãng 36 tháng',
+  price: 25000000 + (i * 1500000),
+  originalPrice: 28000000 + (i * 1500000),
   status: 'ACTIVE',
   productType: 'LAPTOP',
   imageUrls: ['https://images.unsplash.com/photo-1603302576837-37561b2e2302?auto=format&fit=crop&w=600&q=80'],
@@ -59,7 +60,8 @@ const sampleProduct = {
     ram: '32GB DDR5 5600MHz',
     storage: '1TB NVMe Gen4 SSD'
   }
-};
+}));
+const sampleProduct = sampleProducts[0];
 
 let currentStock = 50;
 let cartItems = [{ ...sampleProduct, quantity: 1, skuId: 1, price: 65990000 }];
@@ -541,16 +543,51 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Products
-    if (pathname === '/api/v1/skus' || pathname === '/api/v1/products') {
+    // Products Cursor / Keyset Query
+    if (pathname === '/api/v1/skus/cursor' || ((pathname === '/api/v1/skus' || pathname === '/api/v1/products') && url.searchParams.has('cursor'))) {
+      const cursorParam = url.searchParams.get('cursor');
+      const cursor = cursorParam ? Number(cursorParam) : null;
+      const size = Number(url.searchParams.get('size')) || 10;
+      let filtered = sampleProducts;
+      if (cursor !== null) {
+        filtered = filtered.filter(p => p.id > cursor);
+      }
+      const pageSlice = filtered.slice(0, size);
+      const hasNext = filtered.length > size;
+      const nextCursor = hasNext && pageSlice.length > 0 ? pageSlice[pageSlice.length - 1].id : null;
+
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
+        code: 200,
         data: {
-          content: [sampleProduct],
-          totalElements: 1,
-          totalPages: 1,
-          number: 0,
-          size: 20
+          items: pageSlice,
+          content: pageSlice,
+          nextCursor,
+          hasNext,
+          totalElements: sampleProducts.length
+        }
+      }));
+      return;
+    }
+
+    // Products (Page-based)
+    if (pathname === '/api/v1/skus' || pathname === '/api/v1/products') {
+      const page = Number(url.searchParams.get('page')) || 0;
+      const size = Number(url.searchParams.get('size')) || 20;
+      const start = page * size;
+      const pageSlice = sampleProducts.slice(start, start + size);
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        code: 200,
+        data: {
+          items: pageSlice,
+          content: pageSlice,
+          totalElements: sampleProducts.length,
+          totalPages: Math.ceil(sampleProducts.length / size),
+          number: page,
+          size: size,
+          nextCursor: start + size < sampleProducts.length ? pageSlice[pageSlice.length - 1]?.id ?? null : null,
+          hasNext: start + size < sampleProducts.length
         }
       }));
       return;
