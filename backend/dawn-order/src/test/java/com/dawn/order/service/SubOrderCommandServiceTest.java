@@ -42,13 +42,20 @@ class SubOrderCommandServiceTest {
     GuestRiskPort guestRiskPort;
     @Mock
     RedisService redisService;
+    @Mock
+    org.springframework.context.ApplicationEventPublisher eventPublisher;
+    @Mock
+    com.dawn.order.infra.kafka.NotificationEventPublisher notificationPublisher;
+    @Mock
+    tools.jackson.databind.ObjectMapper objectMapper;
 
     SubOrderCommandService service;
 
     @BeforeEach
     void setUp() {
         service = new SubOrderCommandService(subOrderRepo, orderRepo, orderItemRepo,
-                new SubOrderStateMachine(), inventoryClient, guestRiskPort, redisService);
+                new SubOrderStateMachine(), inventoryClient, guestRiskPort, redisService,
+                eventPublisher, notificationPublisher, objectMapper);
     }
 
     private SubOrder subOrder(SubOrderStatus status) {
