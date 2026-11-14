@@ -15,6 +15,13 @@ export interface ResponsePage<T> {
   pagination: Pagination;
 }
 
+export interface CursorPage<T> {
+  items: T[];
+  nextCursor: number | null;
+  hasNext: boolean;
+  totalElements?: number;
+}
+
 export interface User {
   id: number;
   fullName: string;

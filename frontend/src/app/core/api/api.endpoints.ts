@@ -24,6 +24,7 @@ export const ApiEndpoints = {
   },
   catalog: {
     skus: `${API}/api/v1/skus`,
+    skusCursor: `${API}/api/v1/skus/cursor`,
     skuDetail: (id: number) => `${API}/api/v1/skus/${id}`,
     skuView: (id: number) => `${API}/api/v1/skus/${id}/view`,
     compare: `${API}/api/v1/skus/compare`,
