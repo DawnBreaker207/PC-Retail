@@ -17,9 +17,15 @@ export interface ResponsePage<T> {
 
 export interface CursorPage<T> {
   items: T[];
-  nextCursor: number | null;
+  nextCursor: number | string | null;
   hasNext: boolean;
   totalElements?: number;
+}
+
+export interface CursorResult<T> {
+  data: T[];
+  nextCursor: string | null;
+  hasMore: boolean;
 }
 
 export interface User {
