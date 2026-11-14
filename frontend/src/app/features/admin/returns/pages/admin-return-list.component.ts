@@ -56,7 +56,7 @@ const TYPE_LABEL: Record<string, string> = {
     HlmTableHeadDirective,
     HlmTableCellDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-return-list.component.html',
 })
 export class AdminReturnListComponent {

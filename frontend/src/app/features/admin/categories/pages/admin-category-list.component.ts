@@ -58,7 +58,7 @@ import { CategoryFormComponent } from '../components/category-form.component';
     HlmDialogFooterDirective,
     CategoryFormComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-category-list.component.html',
 })
 export class AdminCategoryListComponent {

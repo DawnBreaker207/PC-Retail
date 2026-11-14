@@ -31,7 +31,7 @@
     >
       <lucide-angular [img]="Warehouse" class="w-4 h-4" />
       <span>Bản đồ kho trực quan</span>
-      <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-primary/10 text-primary">Map</span>
+      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">Map</span>
     </button>
   </div>
 </div>
@@ -111,7 +111,7 @@
           </thead>
           <tbody hlmTableBody>
             @for (item of items(); track item.skuId) {
-              <tr hlmTableRow [class.bg-rose-500/5]="item.availableQuantity < 5">
+              <tr hlmTableRow [class.bg-rose-500/5]="item.availableQuantity < 5" class="cv-auto-table-row">
                 <td hlmTableCell class="font-mono text-xs font-bold text-muted dark:text-muted-dark">
                   #{{ item.skuId }}
                 </td>

@@ -112,7 +112,7 @@ interface LowStockItem {
     },
   ],
   templateUrl: './dashboard.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './dashboard.component.css',
 })
 export class DashboardComponent {

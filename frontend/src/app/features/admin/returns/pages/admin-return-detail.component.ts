@@ -61,7 +61,7 @@ const TYPE_LABEL: Record<string, string> = {
     HlmDialogDescriptionDirective,
     HlmDialogFooterDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-return-detail.component.html',
 })
 export class AdminReturnDetailComponent {

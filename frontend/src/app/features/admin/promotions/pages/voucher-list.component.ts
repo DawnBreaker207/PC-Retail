@@ -88,7 +88,7 @@ const DISCOUNT_LABEL: Record<string, string> = {
     HlmDialogFooterDirective,
     VoucherFormComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voucher-list.component.html',
 })
 export class VoucherListComponent {

@@ -4,11 +4,12 @@ import { filter } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AdminSidebarComponent } from './sidebar/admin-sidebar.component';
 import { AdminNavbarComponent } from './navbar/admin-navbar.component';
+import { CommandPaletteComponent } from '@shared/components/command-palette/command-palette.component';
 
 @Component({
   selector: 'app-admin-layout',
   standalone: true,
-  imports: [RouterOutlet, AdminSidebarComponent, AdminNavbarComponent],
+  imports: [RouterOutlet, AdminSidebarComponent, AdminNavbarComponent, CommandPaletteComponent],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

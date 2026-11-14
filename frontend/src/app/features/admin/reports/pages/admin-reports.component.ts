@@ -39,7 +39,7 @@ import { ApiEndpoints } from '@core/api/api.endpoints';
     HlmTableCellDirective,
     CurrencyFormatPipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="mb-6">
       <h1 class="text-2xl font-bold tracking-tight text-foreground">Báo cáo & Phân tích</h1>

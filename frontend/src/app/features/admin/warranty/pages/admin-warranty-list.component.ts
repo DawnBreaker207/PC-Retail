@@ -75,7 +75,7 @@ import { WarrantyClaim, WarrantyClaimStatus, WarrantyItem } from '@core/models/c
     HlmTooltipDirective,
   ],
   templateUrl: './admin-warranty-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminWarrantyListComponent {
   readonly ShieldCheckIcon = ShieldCheck;

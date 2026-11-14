@@ -86,7 +86,7 @@ const STATUS_STEP_MAP: Record<string, number> = {
     CurrencyFormatPipe,
     StatusFormatPipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-order-detail.component.html',
 })
 export class AdminOrderDetailComponent {

@@ -56,7 +56,7 @@ interface DiffField {
     HlmTableHeadDirective,
     HlmTableCellDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './audit-log-list.component.html',
 })
 export class AuditLogListComponent {

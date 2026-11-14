@@ -98,7 +98,7 @@ interface InventoryTransaction {
     HlmDialogFooterDirective,
     LucideAngularModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './inventory-list.component.html',
 })
 export class InventoryListComponent {

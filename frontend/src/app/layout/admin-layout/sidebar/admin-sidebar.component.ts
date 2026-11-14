@@ -27,7 +27,8 @@ import {
   ChevronRight,
   Zap,
   Banknote,
-  ShieldCheck
+  ShieldCheck,
+  Store,
 } from 'lucide-angular';
 
 export interface AdminNavItem {
@@ -128,6 +129,7 @@ export class AdminSidebarComponent {
           title: 'Hệ thống',
           items: [
             { label: 'Người dùng', icon: Users, route: '/admin/users' },
+            { label: 'Cửa hàng', icon: Store, route: '/admin/stores' },
             { label: 'Audit Log', icon: FileText, route: '/admin/audit-log' },
           ],
         },
@@ -147,7 +149,11 @@ export class AdminSidebarComponent {
   }
 
   isActive(path: string): boolean {
-    return this.currentUrl().split('?')[0] === path;
+    const current = this.currentUrl().split('?')[0];
+    if (path === '/admin') {
+      return current === '/admin';
+    }
+    return current === path || current.startsWith(path + '/');
   }
 
   badgeCount(item: AdminNavItem): number {

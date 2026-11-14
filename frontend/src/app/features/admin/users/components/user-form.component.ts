@@ -22,7 +22,7 @@ import { User } from '@core/models/common.model';
   selector: 'app-user-form',
   standalone: true,
   imports: [ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './user-form.component.html',
 })
 export class UserFormComponent implements OnInit {

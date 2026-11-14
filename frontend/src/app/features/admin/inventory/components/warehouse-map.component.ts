@@ -792,7 +792,7 @@ const INITIAL_ZONES: ZoneItem[] = [
     HlmProgressComponent,
     LucideAngularModule,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './warehouse-map.component.html',
 })
 export class WarehouseMapComponent implements OnDestroy {

@@ -76,7 +76,7 @@ const ROLE_OPTIONS = [
     HlmDialogFooterDirective,
     UserFormComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-user-list.component.html',
 })
 export class AdminUserListComponent {

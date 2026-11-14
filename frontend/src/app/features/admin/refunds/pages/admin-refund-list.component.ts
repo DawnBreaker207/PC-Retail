@@ -70,7 +70,7 @@ import { Refund } from '@core/models/common.model';
     HlmDialogFooterDirective,
     CurrencyFormatPipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-refund-list.component.html',
 })
 export class AdminRefundListComponent {

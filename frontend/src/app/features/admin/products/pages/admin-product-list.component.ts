@@ -76,7 +76,7 @@ interface SkuResponse {
     FallbackImageDirective,
     ProductFormComponent,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-product-list.component.html',
 })
 export class AdminProductListComponent {

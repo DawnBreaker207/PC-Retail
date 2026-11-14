@@ -8,10 +8,10 @@
     variant="default"
     size="sm"
     (click)="openCreateModal()"
-    class="h-9 px-4 gap-1.5 text-xs bg-primary text-white text-primary-foreground self-start sm:self-auto cursor-pointer"
+    class="h-9 px-4 gap-1.5 text-xs bg-primary text-white text-primary-foreground self-start sm:self-auto cursor-pointer inline-flex items-center"
   >
-    <lucide-icon [img]="Plus" class="w-4 h-4"></lucide-icon>
-    Thêm danh mục
+    <lucide-icon [img]="Plus" class="w-4 h-4 shrink-0"></lucide-icon>
+    <span>Thêm danh mục</span>
   </button>
 </div>
 
@@ -74,8 +74,8 @@
               </td>
             </tr>
           } @empty {
-            <tr>
-              <td colspan="4" class="text-center py-12 text-muted-foreground italic">
+            <tr hlmTableRow>
+              <td hlmTableCell colspan="4" class="text-center py-12 text-muted-foreground italic">
                 Chưa có danh mục nào
               </td>
             </tr>

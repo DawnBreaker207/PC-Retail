@@ -22,7 +22,7 @@ import { Category } from '@core/models/common.model';
   selector: 'app-category-form',
   standalone: true,
   imports: [ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './category-form.component.html',
 })
 export class CategoryFormComponent implements OnInit {

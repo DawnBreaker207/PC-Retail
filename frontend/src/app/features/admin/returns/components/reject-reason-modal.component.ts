@@ -7,7 +7,7 @@ import { HlmTextareaDirective } from '@shared/ui/textarea';
   selector: 'app-reject-reason-modal',
   standalone: true,
   imports: [FormsModule, HlmButtonDirective, HlmTextareaDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './reject-reason-modal.component.html',
 })
 export class RejectReasonModalComponent {

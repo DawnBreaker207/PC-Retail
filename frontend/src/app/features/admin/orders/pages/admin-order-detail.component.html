@@ -55,16 +55,16 @@
         ]; track step.index) {
           <div class="flex flex-col items-center text-center relative z-10">
             <div
-              class="w-9 h-9 rounded-full flex items-center justify-center border-2 transition-colors duration-200"
+              class="w-7 h-7 sm:w-9 sm:h-9 rounded-full flex items-center justify-center border-2 transition-colors duration-200"
               [ngClass]="{
                 'border-primary bg-primary text-white text-primary-foreground shadow-sm': currentStep >= step.index,
                 'border-muted-foreground/30 bg-muted/40 text-muted-foreground': currentStep < step.index
               }"
             >
-              <lucide-icon [img]="step.icon" class="w-4 h-4"></lucide-icon>
+              <lucide-icon [img]="step.icon" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></lucide-icon>
             </div>
             <span
-              class="text-xs mt-2 font-medium"
+              class="text-[10px] sm:text-xs mt-1.5 sm:mt-2 font-medium text-center line-clamp-1 sm:line-clamp-none"
               [ngClass]="currentStep >= step.index ? 'text-foreground font-semibold' : 'text-muted-foreground'"
             >
               {{ step.title }}

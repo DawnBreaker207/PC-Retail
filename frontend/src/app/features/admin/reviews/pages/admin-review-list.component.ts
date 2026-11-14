@@ -42,7 +42,7 @@ const STATUS_OPTIONS = [
     HlmTableHeadDirective,
     HlmTableCellDirective,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-review-list.component.html',
 })
 export class AdminReviewListComponent {

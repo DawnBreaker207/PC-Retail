@@ -113,7 +113,7 @@ const STATUS_OPTIONS = [
     CurrencyFormatPipe,
     StatusFormatPipe,
   ],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './admin-order-list.component.html',
 })
 export class AdminOrderListComponent {

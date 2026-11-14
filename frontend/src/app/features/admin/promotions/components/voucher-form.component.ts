@@ -20,7 +20,7 @@ import { ApiEndpoints } from '@core/api/api.endpoints';
   selector: 'app-voucher-form',
   standalone: true,
   imports: [FormsModule, ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voucher-form.component.html',
 })
 export class VoucherFormComponent implements OnInit {

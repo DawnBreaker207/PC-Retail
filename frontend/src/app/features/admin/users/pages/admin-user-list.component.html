@@ -8,10 +8,10 @@
     variant="default"
     size="sm"
     (click)="openCreateModal()"
-    class="h-9 px-4 gap-1.5 text-xs bg-primary text-white text-primary-foreground self-start sm:self-auto cursor-pointer"
+    class="h-9 px-4 gap-1.5 text-xs bg-primary text-white text-primary-foreground self-start sm:self-auto cursor-pointer inline-flex items-center"
   >
-    <lucide-icon [img]="Plus" class="w-4 h-4"></lucide-icon>
-    Thêm người dùng mới
+    <lucide-icon [img]="Plus" class="w-4 h-4 shrink-0"></lucide-icon>
+    <span>Thêm người dùng mới</span>
   </button>
 </div>
 
@@ -130,8 +130,8 @@
               </td>
             </tr>
           } @empty {
-            <tr>
-              <td colspan="7" class="text-center py-12 text-muted-foreground italic">
+            <tr hlmTableRow>
+              <td hlmTableCell colspan="7" class="text-center py-12 text-muted-foreground italic">
                 Không tìm thấy người dùng nào
               </td>
             </tr>

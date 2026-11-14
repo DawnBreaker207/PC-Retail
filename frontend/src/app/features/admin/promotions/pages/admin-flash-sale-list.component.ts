@@ -74,7 +74,7 @@ import { FlashSaleCampaign, FlashSaleItem } from '@core/models/common.model';
     HlmDialogFooterDirective,
   ],
   templateUrl: './admin-flash-sale-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdminFlashSaleListComponent implements OnInit {
   readonly ZapIcon = Zap;
@@ -114,6 +114,19 @@ export class AdminFlashSaleListComponent implements OnInit {
 
   ngOnInit() {
     this.loadCampaigns();
+  }
+
+  getCampaignStatus(camp: FlashSaleCampaign): { label: string; badgeClass: string } {
+    const now = new Date().getTime();
+    const start = new Date(camp.startTime).getTime();
+    const end = new Date(camp.endTime).getTime();
+    if (now < start) {
+      return { label: 'Sắp diễn ra', badgeClass: 'text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/10' };
+    } else if (now > end) {
+      return { label: 'Đã kết thúc', badgeClass: 'text-muted-foreground border-border bg-muted/50' };
+    } else {
+      return { label: 'Đang diễn ra', badgeClass: 'bg-amber-500 text-white font-bold' };
+    }
   }
 
   loadCampaigns() {

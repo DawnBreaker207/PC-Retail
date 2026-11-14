@@ -24,7 +24,7 @@ import { Sku } from '@core/models/common.model';
   selector: 'app-product-form',
   standalone: true,
   imports: [ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective, HlmTextareaDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent implements OnInit {
