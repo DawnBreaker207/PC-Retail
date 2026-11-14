@@ -13,10 +13,12 @@ blob-report/
 dist/
 *.jtl
 *.csv
+*.xlsx
 **/orders_export_1m.csv
 
 # Local scripts
-scripts/
+scripts/*
+!scripts/etl/
 
 # JMeter reports & logs
 jmeter/report/
