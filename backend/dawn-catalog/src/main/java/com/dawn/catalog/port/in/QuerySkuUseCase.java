@@ -3,6 +3,7 @@ package com.dawn.catalog.port.in;
 import com.dawn.catalog.dto.SkuCompareResponse;
 import com.dawn.catalog.dto.SkuDetailDto;
 import com.dawn.catalog.dto.SkuSummaryDto;
+import com.dawn.common.response.CursorPage;
 import com.dawn.common.response.ResponsePage;
 
 import java.math.BigDecimal;
@@ -16,6 +17,11 @@ public interface QuerySkuUseCase {
                                        Long brandId, Long categoryId,
                                        BigDecimal minPrice, BigDecimal maxPrice,
                                        String searchTerm);
+
+    CursorPage<SkuSummaryDto> searchCursor(Long cursor, int size,
+                                           Long brandId, Long categoryId,
+                                           BigDecimal minPrice, BigDecimal maxPrice,
+                                           String searchTerm, String sort);
 
     List<SkuSummaryDto> searchKeyset(String keyword, Long lastId, int size);
 
