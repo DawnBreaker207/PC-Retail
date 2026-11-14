@@ -42,13 +42,13 @@ export const CartStore = signalStore(
       patchState(store, {
         // API thật trả {skuId, skuName, primaryImageUrl, unitPrice}; mock trả {name, imageUrl, price} — chuẩn hoá 1 chỗ
         items: (list ?? []).map((i: any) => ({
-          skuId: i['skuId'],
+          skuId: typeof i['skuId'] === 'number' ? i['skuId'] : Number(i['skuId']),
           name: (i['name'] ?? i['skuName'] ?? '') as string,
           slug: (i['slug'] ?? '') as string,
           imageUrl: (i['imageUrl'] ?? i['primaryImageUrl'] ?? '') as string,
-          price: Number(i['price'] ?? i['unitPrice'] ?? 0),
-          quantity: i['quantity'],
-          stock: i['stock'],
+          price: Math.max(0, Number(i['price'] ?? i['unitPrice'] ?? 0)),
+          quantity: Math.max(1, Number(i['quantity'] ?? 1)),
+          stock: i['stock'] !== undefined ? Number(i['stock']) : undefined,
           brandName: (i['brandName'] ?? '') as string,
           selected: true,
         })) as CartItem[],

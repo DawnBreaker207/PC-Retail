@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { tap, Observable, of, catchError, finalize, shareReplay } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { User, LoginRequest, AuthResponse, RegisterRequest } from '@core/models/common.model';
+import { safeJsonParse } from '@shared/utils/security.util';
 
 const SESSION_STORAGE_KEY = 'pc-retail-session';
 
@@ -16,7 +17,7 @@ interface StoredSession {
 function readStoredSession(): StoredSession | null {
   try {
     const raw = localStorage.getItem(SESSION_STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as StoredSession) : null;
+    return safeJsonParse<StoredSession | null>(raw, null);
   } catch {
     return null;
   }
@@ -28,7 +29,7 @@ function decodeJwtUser(token: string): User | null {
     if (parts.length !== 3) return null;
     let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4) b64 += '=';
-    const payload = JSON.parse(atob(b64));
+    const payload = safeJsonParse<any>(atob(b64), {});
     const rawRole: string = payload.role || '';
     let systemRole: User['systemRole'] = 'CUSTOMER';
     if (rawRole.includes('ROLE_ADMIN') || rawRole.includes('ADMIN')) systemRole = 'ADMIN';

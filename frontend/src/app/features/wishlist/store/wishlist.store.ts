@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { AuthService } from '@core/auth/auth.service';
+import { safeJsonParse } from '@shared/utils/security.util';
 
 const STORAGE_KEY = 'pc-retail-wishlist';
 
@@ -14,7 +15,7 @@ interface WishlistState {
 function readStorage(): number[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? (JSON.parse(raw) as number[]) : [];
+    return safeJsonParse<number[]>(raw, []);
   } catch {
     return [];
   }
