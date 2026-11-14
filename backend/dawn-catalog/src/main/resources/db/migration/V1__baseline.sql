@@ -47,6 +47,12 @@ CREATE INDEX idx_sku_status      ON sku (status) WHERE deleted_at IS NULL;
 CREATE INDEX idx_sku_specs_gin   ON sku USING GIN (specs);
 CREATE INDEX idx_sku_attrs_gin   ON sku USING GIN (attributes);
 CREATE INDEX idx_sku_name_trgm   ON sku USING GIN (name gin_trgm_ops);
+CREATE INDEX idx_sku_lower_name_trgm ON sku USING GIN (lower(name) gin_trgm_ops);
+CREATE INDEX idx_sku_cat_price_active ON sku (category_id, price, id) WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX idx_sku_cat_id_desc ON sku (category_id, id DESC) WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX idx_sku_brand_price_active ON sku (brand_id, price, id) WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX idx_sku_price_id_active ON sku (price, id) WHERE deleted_at IS NULL AND status = 'ACTIVE';
+CREATE INDEX idx_sku_created_desc ON sku (created_at DESC) WHERE deleted_at IS NULL AND status = 'ACTIVE';
 
 CREATE TABLE build_template
 (

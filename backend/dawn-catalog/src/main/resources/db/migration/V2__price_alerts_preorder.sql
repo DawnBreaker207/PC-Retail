@@ -12,9 +12,6 @@ CREATE TABLE price_alerts (
 );
 CREATE INDEX idx_price_alerts_sku ON price_alerts(sku_id, active);
 
--- Pre-order additions to skus table
-ALTER TABLE skus ADD COLUMN IF NOT EXISTS expected_arrival_date DATE;
-
 -- Pre-order requests
 CREATE TABLE pre_order_requests (
     id          BIGSERIAL PRIMARY KEY,
