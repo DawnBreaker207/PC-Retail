@@ -1,9 +1,9 @@
 package com.dawn.auth.dto;
 
-import jakarta.validation.constraints.Email;
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 
 public record LoginRequest(
-        @Email @NotBlank String email,
+        @JsonAlias({"username", "user"}) @NotBlank String email,
         @NotBlank String password
 ) {}
