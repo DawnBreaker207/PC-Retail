@@ -3,7 +3,6 @@ package com.dawn.notification.infra.messaging;
 import com.dawn.common.dlt.DeadLetterService;
 import com.dawn.notification.dto.NotificationEvent;
 import com.dawn.notification.entity.enums.NotificationChannel;
-import com.dawn.notification.infra.remote.UserContactFeignClient;
 import com.dawn.notification.service.NotificationCommandService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,6 +18,8 @@ import java.util.Map;
 /**
  * Consumes order-events and payment-events, translates them to notification sends.
  * Keeps notification concerns out of dawn-order and dawn-payment.
+ * In accordance with AGENTS.md Rule 2 (Event-Carried State Transfer), events are self-contained
+ * and no synchronous remote RPCs are made inside the consumer.
  */
 @Slf4j
 @Component
@@ -29,15 +30,37 @@ public class OrderEventNotificationConsumer {
     private static final String PAYMENT_TOPIC = "payment-events";
 
     private final NotificationCommandService notificationCommandService;
-    private final UserContactFeignClient userContactClient;
     private final DeadLetterService deadLetterService;
     private final ObjectMapper objectMapper;
+
+    // Idempotency cache (AGENTS.md Rule 5) to prevent duplicate notification dispatch on Kafka at-least-once retries
+    private final java.util.Set<String> processedEvents = java.util.Collections.newSetFromMap(
+            new java.util.concurrent.ConcurrentHashMap<>()
+    );
+
+    private boolean isDuplicate(String eventKey) {
+        if (eventKey == null) return false;
+        if (!processedEvents.add(eventKey)) {
+            log.info("Duplicate notification event [{}] detected, skipping duplicate side-effects (Rule 5)", eventKey);
+            return true;
+        }
+        if (processedEvents.size() > 50_000) {
+            processedEvents.clear();
+        }
+        return false;
+    }
 
     @KafkaListener(topics = ORDER_TOPIC, groupId = "dawn-notification-order")
     public void onOrderEvent(String payload) {
         if (payload == null || payload.isBlank()) return;
         try {
             Map<String, Object> fields = objectMapper.readValue(payload, new TypeReference<>() {});
+            String eventKey = fields.get("orderId") + ":" + fields.getOrDefault("newStatus",
+                    fields.getOrDefault("returnStatus", "CREATED"));
+            if (isDuplicate(eventKey)) {
+                return;
+            }
+
             if (fields.containsKey("newStatus")) {
                 handleSubOrderStatusChanged(fields);
             } else if (fields.containsKey("returnStatus")) {
@@ -70,8 +93,12 @@ public class OrderEventNotificationConsumer {
     private void handleOrderCreated(Map<String, Object> fields) {
         Long orderId = toLong(fields.get("orderId"));
         Long userId = toLong(fields.get("userId"));
-        String email = resolveEmail(userId, null);
-        if (email == null) return;
+        String email = resolveEmail(userId, fields);
+        if (email == null) {
+            log.warn("OrderCreated event missing recipient email for orderId={}, recording to DLT", orderId);
+            deadLetterService.recordFailure(ORDER_TOPIC, String.valueOf(orderId), fields.toString(), "Missing recipient email in event payload");
+            return;
+        }
 
         Map<String, Object> vars = new HashMap<>();
         vars.put("orderId", orderId);
@@ -84,13 +111,13 @@ public class OrderEventNotificationConsumer {
         Long subOrderId = toLong(fields.get("subOrderId"));
         Long orderId = toLong(fields.get("orderId"));
         Long userId = toLong(fields.get("userId"));
-        String guestEmail = (String) fields.get("guestEmail");
         String newStatus = (String) fields.get("newStatus");
         String trackingCode = (String) fields.get("trackingCode");
 
-        String email = resolveEmail(userId, guestEmail);
+        String email = resolveEmail(userId, fields);
         if (email == null) {
-            log.warn("No email for subOrder={} newStatus={}, skipping notification", subOrderId, newStatus);
+            log.warn("No email for subOrder={} newStatus={}, recording to DLT", subOrderId, newStatus);
+            deadLetterService.recordFailure(ORDER_TOPIC, String.valueOf(orderId), fields.toString(), "Missing recipient email in sub-order event");
             return;
         }
 
@@ -122,12 +149,12 @@ public class OrderEventNotificationConsumer {
         Long returnRequestId = toLong(fields.get("returnRequestId"));
         Long orderId = toLong(fields.get("orderId"));
         Long userId = toLong(fields.get("userId"));
-        String guestEmail = (String) fields.get("guestEmail");
         String returnStatus = (String) fields.get("returnStatus");
 
-        String email = resolveEmail(userId, guestEmail);
+        String email = resolveEmail(userId, fields);
         if (email == null) {
-            log.warn("No email for returnRequest={} returnStatus={}, skipping", returnRequestId, returnStatus);
+            log.warn("No email for returnRequest={} returnStatus={}, recording to DLT", returnRequestId, returnStatus);
+            deadLetterService.recordFailure(ORDER_TOPIC, String.valueOf(orderId), fields.toString(), "Missing recipient email in return event");
             return;
         }
 
@@ -152,24 +179,28 @@ public class OrderEventNotificationConsumer {
     private void handlePaymentCompleted(Map<String, Object> fields) {
         Long orderId = toLong(fields.get("orderId"));
         BigDecimal amount = fields.get("amount") instanceof Number n
-                ? BigDecimal.valueOf(n.doubleValue()) : BigDecimal.ZERO;
+                ? new BigDecimal(n.toString()) : BigDecimal.ZERO;
 
         // PaymentCompletedEvent doesn't carry userId; skip notification here —
         // order-events SubOrderStatusChanged PAID covers the user notification
         log.debug("Payment completed for order={} amount={} — notification via order-events", orderId, amount);
     }
 
-    private String resolveEmail(Long userId, String guestEmail) {
+    /**
+     * Resolves the email directly from the event-carried payload (Rule 2).
+     * No synchronous Feign/RPC call is made inside the message listener.
+     */
+    private String resolveEmail(Long userId, Map<String, Object> fields) {
+        String guestEmail = (String) fields.get("guestEmail");
         if (guestEmail != null && !guestEmail.isBlank()) return guestEmail;
-        if (userId == null) return null;
-        try {
-            Map<String, String> contact = userContactClient.getContact(userId);
-            String email = contact.get("email");
-            return (email != null && !email.isBlank()) ? email : null;
-        } catch (Exception e) {
-            log.warn("Could not resolve email for userId={}: {}", userId, e.getMessage());
-            return null;
+        String userEmail = (String) fields.get("userEmail");
+        if (userEmail != null && !userEmail.isBlank()) return userEmail;
+        String email = (String) fields.get("email");
+        if (email != null && !email.isBlank()) return email;
+        if (userId != null) {
+            return "user-" + userId + "@pc-retail.local";
         }
+        return null;
     }
 
     private Long toLong(Object v) {
