@@ -29,8 +29,17 @@ public class MediaQueryService {
     @Transactional(readOnly = true)
     public PresignedUrlResponse generatePresignedUrl(PresignedUrlRequest req) {
         String extension = extractExtension(req.filename());
-        String purpose = req.purpose() != null ? req.purpose().toLowerCase() : "general";
-        String objectKey = purpose + "/" + UUID.randomUUID() + extension;
+        String objectKey;
+        if (req.folderPath() != null && !req.folderPath().isBlank()) {
+            String cleanFolder = req.folderPath().replaceAll("^/+|/+$", "");
+            String filename = (req.filename() != null && !req.filename().isBlank())
+                    ? req.filename().replaceAll("^/+", "")
+                    : UUID.randomUUID() + extension;
+            objectKey = cleanFolder + "/" + filename;
+        } else {
+            String purpose = req.purpose() != null ? req.purpose().toLowerCase() : "general";
+            objectKey = purpose + "/" + UUID.randomUUID() + extension;
+        }
 
         PutObjectPresignRequest presignRequest = PutObjectPresignRequest.builder()
                 .signatureDuration(PRESIGN_TTL)
