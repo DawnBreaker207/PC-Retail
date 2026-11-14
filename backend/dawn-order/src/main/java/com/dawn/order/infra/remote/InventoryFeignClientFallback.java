@@ -12,8 +12,8 @@ public class InventoryFeignClientFallback implements InventoryFeignClient {
 
     @Override
     public List<Long> decrementBatch(List<StockDecrementCommand> items) {
-        log.warn("Inventory service unavailable — decrement batch failed for {} items", items.size());
-        return List.of();
+        log.warn("Inventory service unavailable — all {} items marked as failed", items.size());
+        return items.stream().map(StockDecrementCommand::skuId).toList();
     }
 
     @Override
