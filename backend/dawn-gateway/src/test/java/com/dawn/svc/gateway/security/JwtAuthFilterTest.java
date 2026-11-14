@@ -26,6 +26,7 @@ import java.util.Date;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 class JwtAuthFilterTest {
@@ -107,6 +108,126 @@ class JwtAuthFilterTest {
         filter.filter(exchange, chain()).block();
 
         assertEquals(HttpStatus.NOT_FOUND, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void rejectsExpiredToken() throws Exception {
+        JWTClaimsSet claims = new JWTClaimsSet.Builder()
+                .issuer("pc-retail")
+                .subject("alice")
+                .claim("id", 42L)
+                .claim("role", "CUSTOMER")
+                .expirationTime(Date.from(Instant.now().minusSeconds(300)))
+                .build();
+        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), claims);
+        jwt.sign(new RSASSASigner(privateKey));
+
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/orders")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + jwt.serialize())
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void rejectsMalformedToken() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/orders")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer totally-invalid-jwt-payload")
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertEquals(HttpStatus.UNAUTHORIZED, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void blocksSensitiveActuatorEndpoints() {
+        MockServerWebExchange exchangeEnv = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/env").build());
+        filter.filter(exchangeEnv, chain()).block();
+        assertEquals(HttpStatus.NOT_FOUND, exchangeEnv.getResponse().getStatusCode());
+
+        MockServerWebExchange exchangeHeap = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/heapdump").build());
+        filter.filter(exchangeHeap, chain()).block();
+        assertEquals(HttpStatus.NOT_FOUND, exchangeHeap.getResponse().getStatusCode());
+    }
+
+    @Test
+    void allowsHealthAndPrometheusActuator() {
+        MockServerWebExchange exchangeHealth = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/health").build());
+        filter.filter(exchangeHealth, chain()).block();
+        assertNull(exchangeHealth.getResponse().getStatusCode());
+
+        MockServerWebExchange exchangeProm = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/actuator/prometheus").build());
+        filter.filter(exchangeProm, chain()).block();
+        assertNull(exchangeProm.getResponse().getStatusCode());
+    }
+
+    @Test
+    void rejectsSuspiciousHostHeader() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/auth/health")
+                        .header(HttpHeaders.HOST, "evil-attacker-site.com")
+                        .header("X-Forwarded-Host", "evil-attacker-site.com")
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertEquals(HttpStatus.BAD_REQUEST, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void rejectsMultipleHostHeaders() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/skus")
+                        .header(HttpHeaders.HOST, "localhost")
+                        .header(HttpHeaders.HOST, "evil.com")
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertEquals(HttpStatus.BAD_REQUEST, exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void allowsValidHostHeader() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/skus/123")
+                        .header(HttpHeaders.HOST, "localhost:8080")
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertNull(exchange.getResponse().getStatusCode());
+    }
+
+    @Test
+    void preservesAndReturnsCorrelationId() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/skus/123")
+                        .header("X-Correlation-Id", "test-trace-id-12345")
+                        .build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertEquals("test-trace-id-12345", exchange.getResponse().getHeaders().getFirst("X-Correlation-Id"));
+    }
+
+    @Test
+    void generatesCorrelationIdWhenMissing() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(
+                MockServerHttpRequest.get("/api/v1/skus/123").build());
+
+        filter.filter(exchange, chain()).block();
+
+        assertNotNull(exchange.getResponse().getHeaders().getFirst("X-Correlation-Id"));
     }
 
     private GatewayFilterChain chain() {
