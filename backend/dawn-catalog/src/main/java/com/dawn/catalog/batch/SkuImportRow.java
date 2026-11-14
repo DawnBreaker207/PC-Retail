@@ -28,4 +28,13 @@ public class SkuImportRow {
 
     @ExcelProperty("Description")
     private String description;
+
+    @ExcelProperty("Specs")
+    private String specsJson;
+
+    @ExcelProperty("Image URLs")
+    private String imageUrlsJson;
+
+    @ExcelProperty("Attributes")
+    private String attributesJson;
 }

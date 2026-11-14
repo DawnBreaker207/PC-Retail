@@ -5,8 +5,11 @@ import com.alibaba.excel.context.AnalysisContext;
 import com.alibaba.excel.event.AnalysisEventListener;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.batch.core.ExitStatus;
 import org.springframework.batch.core.Job;
 import org.springframework.batch.core.Step;
+import org.springframework.batch.core.StepExecution;
+import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.configuration.annotation.StepScope;
 import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
@@ -81,6 +84,15 @@ public class SkuImportJob {
         return row -> {
             if (row.getSkuCode() == null || row.getSkuCode().isBlank()) return null;
             if (row.getPrice() == null || row.getPrice().signum() <= 0) return null;
+            if (row.getSpecsJson() == null || row.getSpecsJson().isBlank()) {
+                row.setSpecsJson("{}");
+            }
+            if (row.getAttributesJson() == null || row.getAttributesJson().isBlank()) {
+                row.setAttributesJson("{}");
+            }
+            if (row.getImageUrlsJson() == null || row.getImageUrlsJson().isBlank()) {
+                row.setImageUrlsJson("[]");
+            }
             return row;
         };
     }
@@ -90,15 +102,25 @@ public class SkuImportJob {
         return new JdbcBatchItemWriterBuilder<SkuImportRow>()
                 .dataSource(dataSource)
                 .sql("""
-                        INSERT INTO sku (sku_code, name, description, price, slug, category_id, status, created_at, updated_at)
-                        VALUES (:skuCode, :name, :description, :price,
+                        INSERT INTO sku (sku_code, name, description, price, cost_price, slug, category_id, brand_id, specs, attributes, image_urls, status, created_at, updated_at)
+                        VALUES (:skuCode, :name, :description, :price, :costPrice,
                                 lower(regexp_replace(:skuCode, '[^a-zA-Z0-9]', '-', 'g')),
                                 (SELECT id FROM category WHERE LOWER(name) = LOWER(:categoryName) LIMIT 1),
+                                (SELECT id FROM brand WHERE LOWER(name) = LOWER(:brandName) LIMIT 1),
+                                CAST(COALESCE(NULLIF(:specsJson, ''), '{}') AS jsonb),
+                                CAST(COALESCE(NULLIF(:attributesJson, ''), '{}') AS jsonb),
+                                CAST(COALESCE(NULLIF(:imageUrlsJson, ''), '[]') AS jsonb),
                                 'ACTIVE', now(), now())
                         ON CONFLICT (sku_code) DO UPDATE SET
                             name = EXCLUDED.name,
                             description = EXCLUDED.description,
                             price = EXCLUDED.price,
+                            cost_price = EXCLUDED.cost_price,
+                            category_id = EXCLUDED.category_id,
+                            brand_id = EXCLUDED.brand_id,
+                            specs = EXCLUDED.specs,
+                            attributes = EXCLUDED.attributes,
+                            image_urls = EXCLUDED.image_urls,
                             updated_at = now()
                         """)
                 .beanMapped()
@@ -106,16 +128,38 @@ public class SkuImportJob {
     }
 
     @Bean
+    public StepExecutionListener skuImportStepListener(DataSource dataSource) {
+        return new StepExecutionListener() {
+            @Override
+            public ExitStatus afterStep(StepExecution stepExecution) {
+                if (ExitStatus.COMPLETED.getExitCode().equals(stepExecution.getExitStatus().getExitCode())) {
+                    log.info("Sku import step completed. Executing ANALYZE sku to refresh PostgreSQL statistics...");
+                    try (var conn = dataSource.getConnection();
+                         var stmt = conn.createStatement()) {
+                        stmt.execute("ANALYZE sku");
+                        log.info("ANALYZE sku executed successfully.");
+                    } catch (Exception e) {
+                        log.error("Failed to execute ANALYZE sku", e);
+                    }
+                }
+                return stepExecution.getExitStatus();
+            }
+        };
+    }
+
+    @Bean
     public Step skuImportStep(JobRepository jobRepository,
                               PlatformTransactionManager txManager,
                               ItemReader<SkuImportRow> skuImportReader,
                               ItemProcessor<SkuImportRow, SkuImportRow> skuImportProcessor,
-                              ItemWriter<SkuImportRow> skuImportWriter) {
+                              ItemWriter<SkuImportRow> skuImportWriter,
+                              StepExecutionListener skuImportStepListener) {
         return new StepBuilder("skuImportStep", jobRepository)
                 .<SkuImportRow, SkuImportRow>chunk(500, txManager)
                 .reader(skuImportReader)
                 .processor(skuImportProcessor)
                 .writer(skuImportWriter)
+                .listener(skuImportStepListener)
                 .faultTolerant()
                 .skip(Exception.class)
                 .skipLimit(1000)
