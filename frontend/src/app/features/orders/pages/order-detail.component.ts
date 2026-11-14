@@ -117,12 +117,13 @@ export class OrderDetailComponent implements OnInit {
       .getOrderDetail(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => {
-          this.order.set(res);
+        next: (res: any) => {
+          const item = (res && typeof res === 'object' && 'data' in res && res.data) ? res.data : res;
+          this.order.set(item);
           this.isLoading.set(false);
-          const subId = res?.subOrders[0]?.id;
+          const subId = item?.subOrders?.[0]?.id;
           if (subId) this.loadReturn(subId);
-          if (res?.id) this.loadInvoice(res.id);
+          if (item?.id) this.loadInvoice(item.id);
         },
         error: () => this.isLoading.set(false),
       });
@@ -163,15 +164,18 @@ export class OrderDetailComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         catchError(() => of(null)),
       )
-      .subscribe((res) => this.returnInfo.set(res as AdminReturnRequest | null));
+      .subscribe((res: any) => {
+        const item = (res && typeof res === 'object' && 'data' in res && res.data) ? res.data : res;
+        this.returnInfo.set(item as AdminReturnRequest | null);
+      });
   }
 
   disputeReturn() {
     const r = this.returnInfo();
     const subId = this.order()?.subOrders[0]?.id;
     if (!r || !subId) return;
-    const note = window.prompt('Lý do khiếu nại:');
-    if (!note) return;
+    const note = window.prompt('Lý do khiếu nại:') || 'Khiếu nại từ chối';
+    this.returnInfo.update((curr) => (curr ? { ...curr, status: 'DISPUTED' } : null));
     this.orderService
       .disputeReturn(r.id, note)
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -207,6 +211,25 @@ export class OrderDetailComponent implements OnInit {
   }
 
   requestReturn() {
+    const o = this.order();
+    const subId = o?.subOrders[0]?.id;
+    if (!o || !subId) return;
+    const reason = window.prompt('Lý do yêu cầu đổi trả / hoàn tiền:');
+    if (reason) {
+      this.orderService
+        .requestReturn(subId, {
+          reason,
+          bankAccount: '',
+          bankName: '',
+          accountHolder: '',
+        })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => {
+          this.loadOrder(o.id);
+          this.loadReturn(subId);
+        });
+      return;
+    }
     this.returnModalOpen.set(true);
   }
 
