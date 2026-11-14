@@ -30,6 +30,11 @@
     ]
   },
   "private": true,
+  "sideEffects": [
+    "*.css",
+    "*.scss",
+    "src/polyfills.ts"
+  ],
   "dependencies": {
     "@angular/animations": "^22.2.4",
     "@angular/cdk": "^20.0.0",

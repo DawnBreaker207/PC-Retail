@@ -1,9 +1,15 @@
 import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
-import { OrderListComponent } from './pages/order-list.component';
-import { OrderDetailComponent } from './pages/order-detail.component';
 
 export const ORDER_ROUTES: Routes = [
-  { path: '', component: OrderListComponent, canActivate: [authGuard] },
-  { path: ':id', component: OrderDetailComponent, canActivate: [authGuard] },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/order-list.component').then(m => m.OrderListComponent),
+  },
+  {
+    path: ':id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/order-detail.component').then(m => m.OrderDetailComponent),
+  },
 ];

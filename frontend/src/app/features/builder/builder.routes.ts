@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { pendingChangesGuard } from '@core/guards/pending-changes.guard';
 
 export const BUILDER_ROUTES: Routes = [
   {
@@ -8,6 +9,7 @@ export const BUILDER_ROUTES: Routes = [
       {
         path: 'custom',
         loadComponent: () => import('./pages/custom-build.component').then(m => m.CustomBuildComponent),
+        canDeactivate: [pendingChangesGuard],
       },
       {
         path: 'templates',

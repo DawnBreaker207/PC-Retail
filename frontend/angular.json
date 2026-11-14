@@ -16,7 +16,6 @@
             "browser": "src/main.ts",
             "server": "src/main.server.ts",
             "polyfills": [
-              "zone.js",
               "src/polyfills.ts"
             ],
             "tsConfig": "tsconfig.app.json",
@@ -27,11 +26,6 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "**/*",
-                "input": "./node_modules/@ant-design/icons-angular/src/inline-svg/",
-                "output": "/assets/"
               }
             ],
             "styles": [
@@ -40,10 +34,25 @@
             "security": {
               "allowedHosts": ["localhost", "localhost:4200", "localhost:4000", "127.0.0.1", "127.0.0.1:4200", "frontend"]
             },
+            "allowedCommonJsDependencies": [
+              "dayjs",
+              "@stomp/stompjs",
+              "sockjs-client"
+            ],
             "outputMode": "server"
           },
           "configurations": {
             "production": {
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": true
+                },
+                "fonts": {
+                  "inline": true
+                }
+              },
               "budgets": [
                 {
                   "type": "initial",
@@ -97,11 +106,6 @@
               {
                 "glob": "**/*",
                 "input": "public"
-              },
-              {
-                "glob": "**/*",
-                "input": "./node_modules/@ant-design/icons-angular/src/inline-svg/",
-                "output": "/assets/"
               }
             ],
             "styles": ["src/styles.css"]

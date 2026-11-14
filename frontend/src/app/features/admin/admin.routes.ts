@@ -2,11 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { roleGuard } from '@core/guards/role.guard';
 import { AdminLayout } from '@layout/admin-layout/admin-layout';
-import { DashboardComponent } from './pages/dashboard.component';
-import { AdminOrderListComponent } from './orders/pages/admin-order-list.component';
-import { AdminOrderDetailComponent } from './orders/pages/admin-order-detail.component';
-import { InventoryListComponent } from './inventory/pages/inventory-list.component';
-import { VoucherListComponent } from './promotions/pages/voucher-list.component';
 
 const STAFF_AND_ADMIN = ['ADMIN', 'STAFF'];
 const ADMIN_ONLY = ['ADMIN'];
@@ -17,15 +12,30 @@ export const ADMIN_ROUTES: Routes = [
     component: AdminLayout,
     canActivate: [authGuard],
     children: [
-      { path: '', component: DashboardComponent, canActivate: [roleGuard], data: { roles: STAFF_AND_ADMIN } },
+      {
+        path: '',
+        canActivate: [roleGuard],
+        data: { roles: STAFF_AND_ADMIN },
+        loadComponent: () => import('./pages/dashboard.component').then(m => m.DashboardComponent),
+      },
       {
         path: 'account',
         canActivate: [roleGuard],
         data: { roles: STAFF_AND_ADMIN },
         loadComponent: () => import('../account/pages/account.component').then(m => m.AccountComponent),
       },
-      { path: 'orders', component: AdminOrderListComponent, canActivate: [roleGuard], data: { roles: STAFF_AND_ADMIN } },
-      { path: 'orders/:id', component: AdminOrderDetailComponent, canActivate: [roleGuard], data: { roles: STAFF_AND_ADMIN } },
+      {
+        path: 'orders',
+        canActivate: [roleGuard],
+        data: { roles: STAFF_AND_ADMIN },
+        loadComponent: () => import('./orders/pages/admin-order-list.component').then(m => m.AdminOrderListComponent),
+      },
+      {
+        path: 'orders/:id',
+        canActivate: [roleGuard],
+        data: { roles: STAFF_AND_ADMIN },
+        loadComponent: () => import('./orders/pages/admin-order-detail.component').then(m => m.AdminOrderDetailComponent),
+      },
       {
         path: 'returns',
         canActivate: [roleGuard],
@@ -56,14 +66,24 @@ export const ADMIN_ROUTES: Routes = [
         data: { roles: ADMIN_ONLY },
         loadComponent: () => import('./products/pages/admin-product-list.component').then(m => m.AdminProductListComponent),
       },
-      { path: 'inventory', component: InventoryListComponent, canActivate: [roleGuard], data: { roles: ADMIN_ONLY } },
+      {
+        path: 'inventory',
+        canActivate: [roleGuard],
+        data: { roles: ADMIN_ONLY },
+        loadComponent: () => import('./inventory/pages/inventory-list.component').then(m => m.InventoryListComponent),
+      },
       {
         path: 'categories',
         canActivate: [roleGuard],
         data: { roles: ADMIN_ONLY },
         loadComponent: () => import('./categories/pages/admin-category-list.component').then(m => m.AdminCategoryListComponent),
       },
-      { path: 'vouchers', component: VoucherListComponent, canActivate: [roleGuard], data: { roles: ADMIN_ONLY } },
+      {
+        path: 'vouchers',
+        canActivate: [roleGuard],
+        data: { roles: ADMIN_ONLY },
+        loadComponent: () => import('./promotions/pages/voucher-list.component').then(m => m.VoucherListComponent),
+      },
       {
         path: 'flash-sales',
         canActivate: [roleGuard],
@@ -105,6 +125,12 @@ export const ADMIN_ROUTES: Routes = [
         canActivate: [roleGuard],
         data: { roles: ADMIN_ONLY },
         loadComponent: () => import('./stocktake/pages/admin-stocktake.component').then(m => m.AdminStocktakeComponent),
+      },
+      {
+        path: 'stores',
+        canActivate: [roleGuard],
+        data: { roles: ADMIN_ONLY },
+        loadComponent: () => import('./stores/pages/admin-store-list.component').then(m => m.AdminStoreListComponent),
       },
     ],
   },

@@ -19,7 +19,7 @@ export const routes: Routes = [
       {
         path: 'cart',
         loadChildren: () => import('./features/cart/cart.routes').then((r) => r.CART_ROUTES),
-        data: { title: 'Giỏ hàng' },
+        data: { title: 'Giỏ hàng', preload: true },
       },
       {
         path: 'checkout',
@@ -35,6 +35,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/orders/pages/order-lookup.component').then((m) => m.OrderLookupComponent),
       },
       {
+        path: 'tra-cuu-bao-hanh',
+        loadComponent: () => import('./features/orders/pages/order-lookup.component').then((m) => m.OrderLookupComponent),
+        data: { activeTab: 'warranty' },
+      },
+      {
         path: 'danh-muc',
         loadComponent: () => import('./features/catalog/pages/category-grid.component').then((m) => m.CategoryGridComponent),
       },
@@ -44,6 +49,7 @@ export const routes: Routes = [
         data: {
           title: 'Build PC',
           description: 'Tự build PC theo nhu cầu, kiểm tra tương thích linh kiện tự động.',
+          preload: true,
         },
       },
       { path: 'build-pc', redirectTo: '/pc-builder/custom', pathMatch: 'full' },
@@ -53,6 +59,7 @@ export const routes: Routes = [
         data: {
           title: 'Sản phẩm',
           description: 'Laptop, PC, linh kiện chính hãng giá tốt tại DAWN PC Retail.',
+          preload: true,
         },
       },
       {
