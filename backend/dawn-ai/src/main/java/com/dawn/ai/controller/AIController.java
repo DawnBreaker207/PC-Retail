@@ -5,9 +5,11 @@ import com.dawn.ai.optimizer.BuildOptimizerService;
 import com.dawn.ai.port.in.SearchProductUseCase;
 import com.dawn.ai.service.DemandForecastService;
 import com.dawn.ai.service.TrendingService;
+import com.dawn.common.exception.ApiException;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.security.AuthorizationConstants;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,9 +27,16 @@ public class AIController {
 
     @GetMapping("/search")
     public ResponseObject<List<AiSearchResult>> search(
-            @RequestParam String q,
+            @RequestParam(required = false) String q,
             @RequestParam(defaultValue = "10") int limit) {
-        return ResponseObject.success(searchProductUseCase.search(q, Math.min(limit, 20)));
+        if (q == null || q.trim().isEmpty()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Search query must not be empty");
+        }
+        String sanitizedQ = q.trim();
+        if (sanitizedQ.length() > 256) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Search query exceeds maximum length of 256 characters");
+        }
+        return ResponseObject.success(searchProductUseCase.search(sanitizedQ, Math.min(limit, 20)));
     }
 
     @GetMapping("/trending")
