@@ -44,8 +44,8 @@ spring:
     baseline-version: '0'
   data:
     redis:
-      host: ${REDIS_HOST}
-      port: ${REDIS_PORT}
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
   cloud:
     openfeign:
       client:
@@ -86,14 +86,14 @@ app:
     ttlMinutes: 5
     cooldownSeconds: 60
   passwordResetExpirationMinutes: 15
-  jwtCookieName: ${JWT_COOKIE_NAME}
-  jwtRefreshCookieName: ${JWT_REFRESH_COOKIE_NAME}
-  jwtExpirationsMs: ${JWT_EXPIRATION_MS}
-  jwtRefreshExpirationsMs: ${JWT_REFRESH_EXPIRATION_MS}
+  jwtCookieName: ${JWT_COOKIE_NAME:dawn-jwt}
+  jwtRefreshCookieName: ${JWT_REFRESH_COOKIE_NAME:dawn-jwt-refresh}
+  jwtExpirationsMs: ${JWT_EXPIRATION_MS:900000}
+  jwtRefreshExpirationsMs: ${JWT_REFRESH_EXPIRATION_MS:604800000}
   jwt:
     issuer: ${JWT_ISSUER:pc-retail}
     key-id: ${JWT_KEY_ID:pc-retail}
-    public-key: ${JWT_PUBLIC_KEY}
+    public-key: ${JWT_PUBLIC_KEY:}
 resilience4j:
   circuitbreaker:
     instances:

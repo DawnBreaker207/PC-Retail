@@ -34,6 +34,12 @@ import java.util.concurrent.LinkedBlockingQueue;
 @RequiredArgsConstructor
 public class SkuImportJob {
 
+    static {
+        System.setProperty("jdk.xml.maxGeneralEntitySizeLimit", "0");
+        System.setProperty("jdk.xml.entityExpansionLimit", "0");
+        System.setProperty("jdk.xml.totalEntitySizeLimit", "0");
+    }
+
     private static final SkuImportRow POISON_PILL = new SkuImportRow();
 
     @Bean
