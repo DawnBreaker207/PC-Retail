@@ -42,7 +42,7 @@ public class PaymentController {
             @RequestBody CreatePaymentRequest req,
             @AuthenticationPrincipal Long userId) {
         if (idempotencyKey != null && !idempotencyKey.isBlank()) {
-            String cacheKey = "payment:idempotency:" + idempotencyKey.trim();
+            String cacheKey = "payment:idempotency:" + (userId != null ? userId + ":" : "") + idempotencyKey.trim();
             String cached = redisTemplate.opsForValue().get(cacheKey);
             if (cached != null) {
                 try {
