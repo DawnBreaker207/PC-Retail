@@ -1,4 +1,4 @@
-import { Component, inject, DestroyRef, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, DestroyRef, signal, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -119,6 +119,7 @@ const STATUS_OPTIONS = [
 export class AdminOrderListComponent {
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastService);
 
   readonly TableIcon = TableIcon;
@@ -275,8 +276,12 @@ export class AdminOrderListComponent {
           this.total.set(res.totalElements ?? res.pagination?.totalElements ?? 0);
           this.selectedIds.set(new Set());
           this.loading.set(false);
+          this.cdr.markForCheck();
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.loading.set(false);
+          this.cdr.markForCheck();
+        },
       });
   }
 

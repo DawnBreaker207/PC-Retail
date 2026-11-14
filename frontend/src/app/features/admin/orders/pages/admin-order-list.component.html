@@ -63,7 +63,8 @@
       hlmInput
       placeholder="Tìm mã đơn, tên khách..."
       aria-label="Tìm mã đơn hoặc tên khách hàng"
-      [(ngModel)]="search"
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
       (keydown.enter)="onSearch()"
       class="w-full pl-9 h-9 text-xs"
     />
