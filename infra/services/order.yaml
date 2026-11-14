@@ -13,27 +13,31 @@ spec:
       labels:
         app: dawn-order
     spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
       containers:
       - name: dawn-order
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
         image: dawn-order:local
         imagePullPolicy: Never
         ports:
         - containerPort: 8081
         env:
-        - name: JAVA_TOOL_OPTIONS
-          value: "-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -Xss256k"
         - name: SERVER_PORT
-          value: "8081"
-        - name: DB_URL
-          value: "jdbc:postgresql://host.docker.internal:5432/dawn_order?options=-c%20TimeZone%3DUTC"
+          value: '8081'
         - name: CATALOG_SERVICE_URL
-          value: "http://dawn-catalog:8084"
+          value: http://dawn-catalog:8084
         - name: INVENTORY_SERVICE_URL
-          value: "http://dawn-inventory:8082"
+          value: http://dawn-inventory:8082
         - name: USER_SERVICE_URL
-          value: "http://dawn-user:8086"
+          value: http://dawn-user:8086
         - name: INVOICE_VAT_RATE
-          value: "0.10"
+          value: '0.10'
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -41,11 +45,18 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: "384Mi"
-            cpu: "100m"
+            memory: 384Mi
+            cpu: 100m
           limits:
-            memory: "640Mi"
-            cpu: "500m"
+            memory: 640Mi
+            cpu: 500m
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 30
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
@@ -60,6 +71,25 @@ spec:
           initialDelaySeconds: 60
           periodSeconds: 10
           failureThreshold: 5
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - /bin/sh
+              - -c
+              - sleep 10
+        volumeMounts:
+        - name: tmp-dir
+          mountPath: /tmp
+      dnsConfig:
+        options:
+        - name: ndots
+          value: '2'
+      volumes:
+      - name: tmp-dir
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
