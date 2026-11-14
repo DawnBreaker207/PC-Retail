@@ -66,14 +66,31 @@ public class TokenService {
     @Transactional
     public void revokeAll(Long userId) {
         refreshTokenRepository.revokeAllByUserId(userId);
+        if (userId != null) {
+            try {
+                redis.opsForValue().set("user:revoked_at:" + userId, String.valueOf(System.currentTimeMillis()), 24, TimeUnit.HOURS);
+            } catch (Exception ignored) {
+            }
+        }
     }
 
     public void blacklistAccessToken(String token, long expiresInSeconds) {
-        redis.opsForValue().set(BLACKLIST_PREFIX + token, "1", expiresInSeconds, TimeUnit.SECONDS);
+        if (token == null || token.isBlank()) return;
+        try {
+            redis.opsForValue().set(BLACKLIST_PREFIX + token, "1", expiresInSeconds, TimeUnit.SECONDS);
+            redis.opsForValue().set("auth:blacklist:" + sha256(token), "1", expiresInSeconds, TimeUnit.SECONDS);
+        } catch (Exception ignored) {
+        }
     }
 
     public boolean isBlacklisted(String token) {
-        return Boolean.TRUE.equals(redis.hasKey(BLACKLIST_PREFIX + token));
+        if (token == null || token.isBlank()) return false;
+        try {
+            return Boolean.TRUE.equals(redis.hasKey(BLACKLIST_PREFIX + token))
+                    || Boolean.TRUE.equals(redis.hasKey("auth:blacklist:" + sha256(token)));
+        } catch (Exception ignored) {
+            return false;
+        }
     }
 
     public java.util.Optional<RefreshToken> findByHash(String hash) {
