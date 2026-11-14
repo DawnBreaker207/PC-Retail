@@ -13,21 +13,25 @@ spec:
       labels:
         app: dawn-payment
     spec:
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
       containers:
       - name: dawn-payment
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          allowPrivilegeEscalation: false
         image: dawn-payment:local
         imagePullPolicy: Never
         ports:
         - containerPort: 8083
         env:
-        - name: JAVA_TOOL_OPTIONS
-          value: "-XX:MaxRAMPercentage=75.0 -XX:+UseZGC -Xss256k"
         - name: SERVER_PORT
-          value: "8083"
-        - name: DB_URL
-          value: "jdbc:postgresql://host.docker.internal:5432/dawn_payment?options=-c%20TimeZone%3DUTC"
+          value: '8083'
         - name: ORDER_SERVICE_URL
-          value: "http://dawn-order:8081"
+          value: http://dawn-order:8081
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -35,11 +39,18 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: "256Mi"
-            cpu: "100m"
+            memory: 256Mi
+            cpu: 100m
           limits:
-            memory: "384Mi"
-            cpu: "500m"
+            memory: 384Mi
+            cpu: 500m
+        startupProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8083
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          failureThreshold: 30
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
@@ -54,6 +65,25 @@ spec:
           initialDelaySeconds: 60
           periodSeconds: 10
           failureThreshold: 5
+        lifecycle:
+          preStop:
+            exec:
+              command:
+              - /bin/sh
+              - -c
+              - sleep 10
+        volumeMounts:
+        - name: tmp-dir
+          mountPath: /tmp
+      dnsConfig:
+        options:
+        - name: ndots
+          value: '2'
+      volumes:
+      - name: tmp-dir
+        emptyDir:
+          medium: Memory
+          sizeLimit: 64Mi
 ---
 apiVersion: v1
 kind: Service
