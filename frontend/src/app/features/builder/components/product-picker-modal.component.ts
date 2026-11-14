@@ -23,6 +23,7 @@ import {
 } from '@shared/ui/dialog';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { FallbackImageDirective } from '@shared/directives/fallback-image.directive';
+import { AutofocusDirective } from '@shared/directives/autofocus.directive';
 import { Sku, ResponsePage } from '@core/models/common.model';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { MockDataService } from '@core/services/mock-data.service';
@@ -44,9 +45,10 @@ import { MockDataService } from '@core/services/mock-data.service';
     HlmDialogTitleDirective,
     HlmDialogDescriptionDirective,
     CurrencyFormatPipe,
+    AutofocusDirective,
   ],
   templateUrl: './product-picker-modal.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './product-picker-modal.component.css',
 })
 export class ProductPickerModalComponent implements OnInit {

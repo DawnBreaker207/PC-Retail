@@ -28,6 +28,7 @@
       <lucide-icon [img]="SearchIcon" class="size-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
         hlmInput
+        appAutofocus
         type="text"
         placeholder="Tìm kiếm sản phẩm theo tên hoặc mã..."
         aria-label="Tìm kiếm sản phẩm"
@@ -57,7 +58,7 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto pr-1">
         @for (sku of filtered; track sku.id) {
           <div
-            class="group border border-border/70 dark:border-border-dark/70 rounded-xl p-3 cursor-pointer transition-all hover:border-primary/50 hover:shadow-md bg-surface-card dark:bg-surface-card-dark flex flex-col justify-between"
+            class="group border border-border/70 dark:border-border-dark/70 rounded-xl p-3 cursor-pointer transition-all hover:border-primary/50 hover:shadow-md bg-surface-card dark:bg-surface-card-dark flex flex-col justify-between cv-auto-card contain-card"
             (click)="selectProduct(sku)"
           >
             <div>

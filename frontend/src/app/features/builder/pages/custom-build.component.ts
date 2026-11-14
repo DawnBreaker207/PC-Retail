@@ -19,6 +19,8 @@ import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import { LucideAngularModule, Sparkles } from 'lucide-angular';
 
+import { ComponentCanDeactivate } from '@core/guards/pending-changes.guard';
+
 @Component({
   selector: 'app-custom-build',
   imports: [
@@ -32,10 +34,10 @@ import { LucideAngularModule, Sparkles } from 'lucide-angular';
     LucideAngularModule,
   ],
   templateUrl: './custom-build.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './custom-build.component.css',
 })
-export class CustomBuildComponent {
+export class CustomBuildComponent implements ComponentCanDeactivate {
   readonly SparklesIcon = Sparkles;
 
   private builderService = inject(BuilderService);
@@ -46,6 +48,7 @@ export class CustomBuildComponent {
   validation = signal<BuilderValidation | null>(null);
   loading = signal(true);
   aiModalOpen = signal(false);
+  isSubmitted = signal(false);
 
   constructor() {
     this.loadSlots();
@@ -56,9 +59,14 @@ export class CustomBuildComponent {
     this.builderService
       .getSlots()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((res) => {
-        this.slots.set(res.content);
-        this.loading.set(false);
+      .subscribe({
+        next: (res) => {
+          this.slots.set(res?.content ?? []);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.loading.set(false);
+        },
       });
   }
 
@@ -143,5 +151,14 @@ export class CustomBuildComponent {
     return !this.missingRequired() && !this.hasConflict();
   });
 
-  onAddToCart() {}
+  onAddToCart() {
+    this.isSubmitted.set(true);
+  }
+
+  canDeactivate(): boolean {
+    if (this.isSubmitted()) {
+      return true;
+    }
+    return this.selections().size === 0;
+  }
 }

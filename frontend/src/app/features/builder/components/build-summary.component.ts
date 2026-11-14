@@ -1,6 +1,7 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { ClipboardModule, CdkCopyToClipboard } from '@angular/cdk/clipboard';
 import {
   LucideAngularModule,
   ShoppingCart,
@@ -49,9 +50,10 @@ export interface CompatibilityRuleResult {
     HlmBadgeDirective,
     HlmTooltipDirective,
     CurrencyFormatPipe,
+    ClipboardModule,
   ],
   templateUrl: './build-summary.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './build-summary.component.css',
 })
 export class BuildSummaryComponent {
@@ -86,16 +88,18 @@ export class BuildSummaryComponent {
 
   showAuditDetails = false;
 
+  readonly selectedItemsSig = computed(() => Array.from(this.selections().values()));
   get selectedItems(): BuilderSelection[] {
-    return Array.from(this.selections().values());
+    return this.selectedItemsSig();
   }
 
+  readonly totalPriceSig = computed(() => this.selectedItemsSig().reduce((sum, s) => sum + s.sku.price, 0));
   get totalPrice(): number {
-    return this.selectedItems.reduce((sum, s) => sum + s.sku.price, 0);
+    return this.totalPriceSig();
   }
 
-  get estimatedWattage(): number {
-    const items = this.selectedItems;
+  readonly estimatedWattageSig = computed(() => {
+    const items = this.selectedItemsSig();
     if (items.length === 0) return 0;
 
     let watts = 50; // Mainboard, fans, standby
@@ -116,17 +120,24 @@ export class BuildSummaryComponent {
       }
     }
     return watts;
+  });
+  get estimatedWattage(): number {
+    return this.estimatedWattageSig();
   }
 
-  get recommendedPsuWattage(): number {
-    if (this.estimatedWattage === 0) return 0;
-    const rec = Math.ceil((this.estimatedWattage * 1.35) / 50) * 50;
+  readonly recommendedPsuWattageSig = computed(() => {
+    const est = this.estimatedWattageSig();
+    if (est === 0) return 0;
+    const rec = Math.ceil((est * 1.35) / 50) * 50;
     return Math.max(450, rec);
+  });
+  get recommendedPsuWattage(): number {
+    return this.recommendedPsuWattageSig();
   }
 
   // Extract selected PSU wattage if present
-  get selectedPsuWattage(): number | null {
-    const psuItem = this.selectedItems.find(
+  readonly selectedPsuWattageSig = computed(() => {
+    const psuItem = this.selectedItemsSig().find(
       (i) =>
         i.slotType?.toUpperCase().includes('PSU') ||
         i.slotType?.toUpperCase().includes('POWER') ||
@@ -136,12 +147,15 @@ export class BuildSummaryComponent {
     const name = psuItem.sku.name?.toUpperCase() || '';
     const match = name.match(/(\d{3,4})\s*W/);
     return match ? parseInt(match[1], 10) : null;
+  });
+  get selectedPsuWattage(): number | null {
+    return this.selectedPsuWattageSig();
   }
 
   // Rules Engine: 3-Tier Verification (SAFE / WARNING / BLOCK) inspired by Nihon Chouzai / YAKUSHIN
-  get compatibilityReport(): CompatibilityRuleResult[] {
+  readonly compatibilityReportSig = computed((): CompatibilityRuleResult[] => {
     const results: CompatibilityRuleResult[] = [];
-    const items = this.selectedItems;
+    const items = this.selectedItemsSig();
     if (items.length === 0) return results;
 
     const cpuItem = items.find((i) => i.slotType?.toUpperCase().includes('CPU'));
@@ -238,21 +252,23 @@ export class BuildSummaryComponent {
     }
 
     // Rule 3: PSU Wattage Verification (BLOCK or WARNING)
-    const psuWatt = this.selectedPsuWattage;
+    const psuWatt = this.selectedPsuWattageSig();
+    const estWatt = this.estimatedWattageSig();
+    const recWatt = this.recommendedPsuWattageSig();
     if (psuItem && psuWatt) {
-      if (psuWatt < this.estimatedWattage) {
+      if (psuWatt < estWatt) {
         results.push({
           level: 'BLOCK',
           ruleCode: 'PSU_INSUFFICIENT_POWER',
           title: 'Công suất nguồn không đủ tải',
-          description: `Nguồn ${psuWatt}W thấp hơn công suất tiêu thụ ước tính (${this.estimatedWattage}W). Nguy cơ sập nguồn tức thì khi chơi game hoặc render tải nặng!`,
+          description: `Nguồn ${psuWatt}W thấp hơn công suất tiêu thụ ước tính (${estWatt}W). Nguy cơ sập nguồn tức thì khi chơi game hoặc render tải nặng!`,
         });
-      } else if (psuWatt < this.recommendedPsuWattage) {
+      } else if (psuWatt < recWatt) {
         results.push({
           level: 'WARNING',
           ruleCode: 'PSU_MARGIN_TIGHT',
           title: 'Công suất nguồn sát ngưỡng khuyến nghị',
-          description: `Nguồn ${psuWatt}W đủ chạy cơ bản, nhưng thấp hơn mức khuyến nghị (${this.recommendedPsuWattage}W). Nên nâng thêm 50-100W để chịu được xung điện đỉnh (transient spikes) của card đồ họa.`,
+          description: `Nguồn ${psuWatt}W đủ chạy cơ bản, nhưng thấp hơn mức khuyến nghị (${recWatt}W). Nên nâng thêm 50-100W để chịu được xung điện đỉnh (transient spikes) của card đồ họa.`,
         });
       }
     }
@@ -316,26 +332,34 @@ export class BuildSummaryComponent {
     }
 
     return results;
+  });
+  get compatibilityReport(): CompatibilityRuleResult[] {
+    return this.compatibilityReportSig();
   }
 
+  readonly blockRulesSig = computed(() => this.compatibilityReportSig().filter((r) => r.level === 'BLOCK'));
   get blockRules(): CompatibilityRuleResult[] {
-    return this.compatibilityReport.filter((r) => r.level === 'BLOCK');
+    return this.blockRulesSig();
   }
 
+  readonly warningRulesSig = computed(() => this.compatibilityReportSig().filter((r) => r.level === 'WARNING'));
   get warningRules(): CompatibilityRuleResult[] {
-    return this.compatibilityReport.filter((r) => r.level === 'WARNING');
+    return this.warningRulesSig();
   }
 
+  readonly safeRulesSig = computed(() => this.compatibilityReportSig().filter((r) => r.level === 'SAFE'));
   get safeRules(): CompatibilityRuleResult[] {
-    return this.compatibilityReport.filter((r) => r.level === 'SAFE');
+    return this.safeRulesSig();
   }
 
+  readonly hasBlockSig = computed(() => this.blockRulesSig().length > 0 || (this.validation() != null && !this.validation()!.valid));
   get hasBlock(): boolean {
-    return this.blockRules.length > 0 || (this.validation() != null && !this.validation()!.valid);
+    return this.hasBlockSig();
   }
 
+  readonly isValidSig = computed(() => !this.hasBlockSig());
   get isValid(): boolean {
-    return !this.hasBlock;
+    return this.isValidSig();
   }
 
   onAddToCart() {
@@ -345,6 +369,7 @@ export class BuildSummaryComponent {
     items.forEach((item) => {
       this.cartStore.addItem(item.sku.id, 1);
     });
+    this.addToCart.emit();
     this.toast.success('Đã thêm toàn bộ cấu hình vào giỏ hàng!');
     this.router.navigate(['/cart']);
   }
@@ -353,14 +378,11 @@ export class BuildSummaryComponent {
     window.print();
   }
 
-  copyBuildText() {
-    if (this.selectedItems.length === 0) {
-      this.toast.info('Cấu hình đang trống.');
-      return;
-    }
-
+  readonly buildSummaryText = computed(() => {
+    if (this.selectedItems.length === 0) return '';
     const fmt = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' });
-    const lines = [
+    const shareUrl = typeof window !== 'undefined' ? window.location.href : 'https://pc-retail.vn/pc-builder/custom';
+    return [
       '=== CẤU HÌNH PC BUILD TẠI PC-RETAIL ===',
       ...this.selectedItems.map(
         (item, idx) =>
@@ -370,9 +392,26 @@ export class BuildSummaryComponent {
       `Ước tính tiêu thụ: ~${this.estimatedWattage}W`,
       `Khuyến nghị nguồn: >= ${this.recommendedPsuWattage}W`,
       `Tổng dự toán: ${fmt.format(this.totalPrice)}`,
+      `Link cấu hình: ${shareUrl}`,
       '========================================',
-    ];
-    navigator.clipboard.writeText(lines.join('\n')).then(() => {
+    ].join('\n');
+  });
+
+  onBuildCopied(success: boolean) {
+    if (success) {
+      this.toast.success('Đã sao chép cấu hình kèm link chia sẻ vào clipboard!');
+    } else {
+      this.copyBuildText();
+    }
+  }
+
+  copyBuildText() {
+    if (this.selectedItems.length === 0) {
+      this.toast.info('Cấu hình đang trống.');
+      return;
+    }
+
+    navigator.clipboard?.writeText(this.buildSummaryText()).then(() => {
       this.toast.success('Đã sao chép danh sách cấu hình vào clipboard!');
     });
   }

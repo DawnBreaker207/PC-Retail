@@ -1,9 +1,9 @@
 <div class="max-w-[1400px] mx-auto px-4 py-6">
   <nav hlmBreadcrumb class="mb-4">
     <a hlmBreadcrumbLink routerLink="/">Trang chủ</a>
-    <span class="text-muted/40 dark:text-muted-dark/40">/</span>
+    <lucide-icon [img]="ChevronRightIcon" class="size-3.5 text-muted/60" />
     <a hlmBreadcrumbLink routerLink="/pc-builder">Build Cấu Hình PC</a>
-    <span class="text-muted/40 dark:text-muted-dark/40">/</span>
+    <lucide-icon [img]="ChevronRightIcon" class="size-3.5 text-muted/60" />
     <span hlmBreadcrumbCurrent>Templates</span>
   </nav>
 
@@ -76,41 +76,43 @@
   } @else {
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
       @for (tpl of templates(); track tpl.id) {
-        <a [routerLink]="['/pc-builder/templates', tpl.id]" class="block group">
-          <div class="bg-surface dark:bg-surface-dark rounded-xl border border-border/80 dark:border-border-dark/80 shadow-xs overflow-hidden transition-all group-hover:shadow-md group-hover:-translate-y-1 group-hover:border-primary/40">
-            <div class="aspect-video bg-bg dark:bg-bg-dark flex items-center justify-center p-6 border-b border-border/50">
-              <div class="text-center">
-                <lucide-icon [img]="MonitorIcon" class="size-12 text-primary mx-auto mb-2" />
-                <p class="text-[11px] font-bold text-muted dark:text-muted-dark uppercase tracking-wider">DAWN PC Build</p>
+        <a [routerLink]="['/pc-builder/templates', tpl.id]" class="block group h-full cv-auto-card contain-card">
+          <div class="bg-surface dark:bg-surface-dark rounded-xl border border-border/80 dark:border-border-dark/80 shadow-xs overflow-hidden transition-all group-hover:shadow-md group-hover:-translate-y-1 group-hover:border-primary/40 h-full flex flex-col justify-between">
+            <div>
+              <div class="aspect-video bg-bg dark:bg-bg-dark flex items-center justify-center p-6 border-b border-border/50">
+                <div class="text-center">
+                  <lucide-icon [img]="MonitorIcon" class="size-12 text-primary mx-auto mb-2" />
+                  <p class="text-[11px] font-bold text-muted dark:text-muted-dark uppercase tracking-wider">DAWN PC Build</p>
+                </div>
+              </div>
+              <div class="p-5 pb-0">
+                <div class="flex items-center gap-1.5 mb-2.5 flex-wrap">
+                  @for (tag of getTags(tpl.tags); track tag) {
+                    <span hlmBadge variant="secondary" class="text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                      {{ tag }}
+                    </span>
+                  }
+                </div>
+                <h2 class="font-bold mb-2 text-base text-foreground group-hover:text-primary transition-colors">{{ tpl.name }}</h2>
+                @if (tpl.description) {
+                  <p class="text-xs text-muted dark:text-muted-dark line-clamp-2 mb-3 leading-relaxed">{{ tpl.description }}</p>
+                }
+                <div class="text-xs text-muted dark:text-muted-dark mb-4 space-y-1.5 bg-bg/50 p-3 rounded-lg border border-border/40">
+                  @for (entry of tpl.slots | keyvalue; track entry.key) {
+                    <div class="flex justify-between">
+                      <span class="font-medium text-muted">{{ entry.key }}:</span>
+                      <span class="font-semibold text-foreground line-clamp-1 max-w-[60%] text-right">{{ entry.value }}</span>
+                    </div>
+                  }
+                </div>
               </div>
             </div>
-            <div class="p-5">
-              <div class="flex items-center gap-1.5 mb-2.5 flex-wrap">
-                @for (tag of getTags(tpl.tags); track tag) {
-                  <span hlmBadge variant="secondary" class="text-[10px] px-2 py-0.5 rounded-md font-semibold">
-                    {{ tag }}
-                  </span>
-                }
-              </div>
-              <h2 class="font-bold mb-2 text-base text-foreground group-hover:text-primary transition-colors">{{ tpl.name }}</h2>
-              @if (tpl.description) {
-                <p class="text-xs text-muted dark:text-muted-dark line-clamp-2 mb-3 leading-relaxed">{{ tpl.description }}</p>
-              }
-              <div class="text-xs text-muted dark:text-muted-dark mb-4 space-y-1.5 bg-bg/50 p-3 rounded-lg border border-border/40">
-                @for (entry of tpl.slots | keyvalue; track entry.key) {
-                  <div class="flex justify-between">
-                    <span class="font-medium text-muted">{{ entry.key }}:</span>
-                    <span class="font-semibold text-foreground line-clamp-1 max-w-[60%] text-right">{{ entry.value }}</span>
-                  </div>
-                }
-              </div>
-              <div class="flex items-center justify-between pt-3 border-t border-border/60 dark:border-border-dark/60">
-                <span class="text-lg font-extrabold text-primary">{{ tpl.totalPrice | currencyFormat }}</span>
-                <span class="text-xs font-bold text-primary group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
-                  <span>Chi tiết</span>
-                  <lucide-icon [img]="ArrowRightIcon" class="size-3.5" />
-                </span>
-              </div>
+            <div class="p-5 pt-3 border-t border-border/60 dark:border-border-dark/60 flex items-center justify-between">
+              <span class="text-lg font-extrabold text-primary">{{ tpl.totalPrice | currencyFormat }}</span>
+              <span class="text-xs font-bold text-primary group-hover:translate-x-0.5 transition-transform inline-flex items-center gap-1">
+                <span>Chi tiết</span>
+                <lucide-icon [img]="ArrowRightIcon" class="size-3.5" />
+              </span>
             </div>
           </div>
         </a>

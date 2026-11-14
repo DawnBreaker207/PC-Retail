@@ -6,11 +6,20 @@ import { HttpClient } from '@angular/common/http';
 import {
   LucideAngularModule,
   Cpu,
+  Layers,
+  Zap,
+  HardDrive,
+  Monitor,
+  Box,
+  Fan,
+  MemoryStick,
   Pencil,
   Trash2,
   ShoppingCart,
   ChevronRight,
   AlertTriangle,
+  SlidersHorizontal,
+  LucideIconData,
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmSkeletonComponent } from '@shared/ui/skeleton';
@@ -40,7 +49,7 @@ import { ProductPickerModalComponent } from '../components/product-picker-modal.
     ProductPickerModalComponent,
   ],
   templateUrl: './template-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './template-detail.component.css',
 })
 export class TemplateDetailComponent {
@@ -57,6 +66,28 @@ export class TemplateDetailComponent {
   readonly CartIcon = ShoppingCart;
   readonly ChevronRightIcon = ChevronRight;
   readonly AlertTriangleIcon = AlertTriangle;
+  readonly CustomizeIcon = SlidersHorizontal;
+
+  private iconMap: Record<string, LucideIconData> = {
+    CPU: Cpu,
+    MAINBOARD: Layers,
+    MAIN: Layers,
+    MOTHERBOARD: Layers,
+    RAM: MemoryStick,
+    GPU: Monitor,
+    VGA: Monitor,
+    PSU: Zap,
+    POWER: Zap,
+    CASE: Box,
+    STORAGE: HardDrive,
+    SSD: HardDrive,
+    COOLER: Fan,
+    FAN: Fan,
+  };
+
+  getSlotIcon(slotType: string): LucideIconData {
+    return this.iconMap[slotType?.toUpperCase()] || Cpu;
+  }
 
   template = signal<BuildTemplateDetail | null>(null);
   selections = signal<Map<string, BuilderSelection>>(new Map());

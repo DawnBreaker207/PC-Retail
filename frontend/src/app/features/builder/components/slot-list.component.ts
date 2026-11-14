@@ -1,5 +1,6 @@
-import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, input, output, signal, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DragDropModule, CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
   LucideAngularModule,
   Cpu,
@@ -16,6 +17,8 @@ import {
   Trash2,
   Plus,
   AlertCircle,
+  MemoryStick,
+  GripVertical,
   LucideIconData,
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
@@ -36,6 +39,7 @@ import { ProductPickerModalComponent } from './product-picker-modal.component';
   standalone: true,
   imports: [
     CommonModule,
+    DragDropModule,
     LucideAngularModule,
     HlmButtonDirective,
     HlmBadgeDirective,
@@ -44,7 +48,7 @@ import { ProductPickerModalComponent } from './product-picker-modal.component';
     ProductPickerModalComponent,
   ],
   templateUrl: './slot-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './slot-list.component.css',
 })
 export class SlotListComponent {
@@ -62,11 +66,26 @@ export class SlotListComponent {
   readonly Trash2Icon = Trash2;
   readonly PlusIcon = Plus;
   readonly AlertCircleIcon = AlertCircle;
+  readonly GripVerticalIcon = GripVertical;
+
+  orderedSlots = signal<BuilderSlot[]>([]);
+
+  constructor() {
+    effect(() => {
+      this.orderedSlots.set([...this.slots()]);
+    });
+  }
+
+  onSlotReorder(event: CdkDragDrop<BuilderSlot[]>) {
+    const items = [...this.orderedSlots()];
+    moveItemInArray(items, event.previousIndex, event.currentIndex);
+    this.orderedSlots.set(items);
+  }
 
   private iconMap: Record<string, LucideIconData> = {
     CPU: Cpu,
     MAINBOARD: Layers,
-    RAM: Cpu,
+    RAM: MemoryStick,
     VGA: Monitor,
     PSU: Zap,
     CASE: Box,

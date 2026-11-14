@@ -36,11 +36,11 @@
             <div class="divide-y divide-border/60 dark:divide-border-dark/60">
               @for (slot of tpl.slots; track slot.slotType) {
                 @let selection = getSlotSelection(slot.slotType);
-                <div class="px-4 py-3 hover:bg-muted/10 transition-colors">
+                <div class="px-4 py-3 hover:bg-muted/10 transition-colors cv-auto-slot contain-card">
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 min-w-0">
                       <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                        <lucide-icon [img]="CpuIcon" class="size-4" />
+                        <lucide-icon [img]="getSlotIcon(slot.slotType)" class="size-4" />
                       </div>
                       <span class="text-xs sm:text-sm font-bold text-foreground">{{ slot.slotName }}</span>
                       @if (slot.isRemovable) {
@@ -75,7 +75,7 @@
                     </div>
                   </div>
                   @if (selection) {
-                    <div class="mt-2.5 flex items-center gap-3 pl-10.5">
+                    <div class="mt-2.5 flex items-center gap-3 pl-10">
                       <img [src]="selection.sku.imageUrls[0]" loading="lazy" appFallbackImage [alt]="selection.sku.name" class="w-10 h-10 rounded-lg object-contain bg-bg dark:bg-bg-dark border border-border/50 shrink-0" />
                       <div class="min-w-0 flex-1">
                         <p class="text-xs font-semibold text-foreground truncate">{{ selection.sku.name }}</p>
@@ -84,7 +84,7 @@
                     </div>
                   }
                   @if (slot.allowedSkus && slot.allowedSkus.length > 0 && !selection) {
-                    <div class="mt-2.5 pl-10.5">
+                    <div class="mt-2.5 pl-10">
                       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
                         @for (alt of slot.allowedSkus.slice(0, 3); track alt.id) {
                           <div
@@ -135,13 +135,23 @@
               type="button"
               hlmBtn
               variant="default"
-              class="w-full h-11 text-xs font-bold rounded-xl shadow-xs hover:shadow-sm inline-flex items-center justify-center gap-2"
+              class="w-full h-11 text-xs font-bold rounded-xl shadow-xs hover:shadow-sm inline-flex items-center justify-center gap-2 mb-2 text-white"
               [disabled]="missingRequired"
               (click)="onAddToCart()"
             >
               <lucide-icon [img]="CartIcon" class="size-4" />
               <span>Thêm vào giỏ</span>
             </button>
+
+            <a
+              routerLink="/pc-builder/custom"
+              hlmBtn
+              variant="outline"
+              class="w-full h-10 text-xs font-semibold rounded-xl inline-flex items-center justify-center gap-2"
+            >
+              <lucide-icon [img]="CustomizeIcon" class="size-4 text-primary" />
+              <span>Sử dụng cấu hình này</span>
+            </a>
           </div>
         </div>
       </div>
@@ -149,10 +159,12 @@
   }
 </div>
 
-@if (showPicker && pickerSlotType) {
-  <app-product-picker-modal
-    [slotType]="pickerSlotType"
-    (selected)="onProductPicked($event)"
-    (close)="closePicker()"
-  />
+@defer (when showPicker) {
+  @if (showPicker && pickerSlotType) {
+    <app-product-picker-modal
+      [slotType]="pickerSlotType"
+      (selected)="onProductPicked($event)"
+      (close)="closePicker()"
+    />
+  }
 }

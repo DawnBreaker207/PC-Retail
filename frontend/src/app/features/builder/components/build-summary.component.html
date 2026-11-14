@@ -1,4 +1,4 @@
-<div class="bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded-2xl p-5 shadow-xs sticky top-24">
+<div class="bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark/80 rounded-2xl p-5 shadow-xs sticky top-24">
   <div class="flex items-center justify-between pb-3.5 mb-4 border-b border-border/60 dark:border-border-dark/60">
     <div class="flex items-center gap-2">
       <h2 class="text-base font-bold text-ink dark:text-ink-dark">Cấu hình dự tính</h2>
@@ -27,7 +27,7 @@
     <!-- Selected items list (compact) -->
     <div class="space-y-2.5 max-h-60 overflow-y-auto pr-1 mb-4 scrollbar-thin">
       @for (item of selectedItems; track item.slotType) {
-        <div class="flex items-center justify-between gap-3 text-xs p-2 rounded-xl bg-bg/60 dark:bg-bg-dark/40 border border-border/40">
+        <div class="flex items-center justify-between gap-3 text-xs p-2 rounded-xl bg-bg/60 dark:bg-bg-dark/40 border border-border/40 cv-auto-row contain-card">
           <div class="flex items-center gap-2 min-w-0">
             <div class="w-8 h-8 rounded-lg bg-bg dark:bg-bg-dark border border-border/50 p-0.5 shrink-0 flex items-center justify-center">
               <img [src]="item.sku.imageUrls?.[0] || ''" loading="lazy" appFallbackImage [alt]="item.sku.name" class="w-full h-full object-contain" />
@@ -44,19 +44,19 @@
 
     <!-- Power Wattage Meter HUD -->
     <div class="mb-4 p-3 rounded-xl bg-bg dark:bg-bg-dark/80 border border-border/70 dark:border-border-dark/70">
-      <div class="flex items-center justify-between text-xs mb-1.5">
+      <div class="flex items-center justify-between text-xs mb-2">
         <span class="text-muted dark:text-muted-dark font-medium flex items-center gap-1.5">
-          <lucide-angular [img]="ZapIcon" class="size-3.5 text-amber-500" />
+          <lucide-angular [img]="ZapIcon" class="size-3.5 text-amber-500 shrink-0" />
           Ước tính tiêu thụ:
         </span>
         <span class="font-bold text-amber-600 dark:text-amber-400">~{{ estimatedWattage }}W</span>
       </div>
-      <div class="flex items-center justify-between text-xs pt-1 border-t border-border/40 dark:border-border-dark/40">
+      <div class="flex items-center justify-between text-xs py-1.5 border-t border-border/40 dark:border-border-dark/40">
         <span class="text-[11px] text-muted dark:text-muted-dark">Khuyến nghị nguồn:</span>
         <span class="text-xs font-extrabold text-primary">>= {{ recommendedPsuWattage }}W</span>
       </div>
       @if (selectedPsuWattage) {
-        <div class="flex items-center justify-between text-xs pt-1 border-t border-border/40 dark:border-border-dark/40">
+        <div class="flex items-center justify-between text-xs py-1.5 border-t border-border/40 dark:border-border-dark/40">
           <span class="text-[11px] text-muted dark:text-muted-dark">Nguồn đã chọn:</span>
           <span
             class="text-xs font-bold"
@@ -153,8 +153,9 @@
         variant="outline"
         size="sm"
         type="button"
-        (click)="copyBuildText()"
-        [hlmTooltip]="'Sao chép cấu hình vào bộ nhớ tạm'"
+        [cdkCopyToClipboard]="buildSummaryText()"
+        (cdkCopyToClipboardCopied)="onBuildCopied($event)"
+        [hlmTooltip]="'Sao chép cấu hình PC kèm link chia sẻ'"
         class="flex items-center justify-center gap-1.5 text-xs font-medium text-ink dark:text-ink-dark cursor-pointer"
       >
         <lucide-angular [img]="CopyIcon" class="w-3.5 h-3.5 text-muted" />

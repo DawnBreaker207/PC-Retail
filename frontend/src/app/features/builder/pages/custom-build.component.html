@@ -66,10 +66,12 @@
     </div>
   }
 
-  @if (aiModalOpen()) {
-    <app-ai-builder-modal
-      (closed)="aiModalOpen.set(false)"
-      (buildApplied)="onAiBuildApplied($event)"
-    />
+  @defer (when aiModalOpen()) {
+    @if (aiModalOpen()) {
+      <app-ai-builder-modal
+        (closed)="aiModalOpen.set(false)"
+        (buildApplied)="onAiBuildApplied($event)"
+      />
+    }
   }
 </div>

@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
-import { LucideAngularModule, Wrench, Monitor, PackageOpen, ArrowRight } from 'lucide-angular';
+import { LucideAngularModule, Wrench, Monitor, PackageOpen, ArrowRight, ChevronRight } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmSkeletonComponent } from '@shared/ui/skeleton';
@@ -29,7 +29,7 @@ import { ApiEndpoints } from '@core/api/api.endpoints';
     CurrencyFormatPipe,
   ],
   templateUrl: './template-list.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './template-list.component.css',
 })
 export class TemplateListComponent {
@@ -40,6 +40,7 @@ export class TemplateListComponent {
   readonly MonitorIcon = Monitor;
   readonly PackageOpenIcon = PackageOpen;
   readonly ArrowRightIcon = ArrowRight;
+  readonly ChevronRightIcon = ChevronRight;
 
   templates = signal<BuildTemplate[]>([]);
   loading = signal(true);
