@@ -1,4 +1,4 @@
-import { Component, inject, DestroyRef, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, DestroyRef, signal, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe, CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -118,6 +118,7 @@ export class InventoryListComponent {
 
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   private toast = inject(ToastService);
   private mock = inject(MockDataService);
 
@@ -180,12 +181,18 @@ export class InventoryListComponent {
       .get<InventoryResponse>(ApiEndpoints.inventory.base, { params })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res) => {
-          this.items.set(res.content);
-          this.total.set(res.totalElements);
+        next: (res: any) => {
+          const list = res?.content || res?.data?.content || [];
+          const total = res?.totalElements ?? res?.data?.totalElements ?? list.length;
+          this.items.set(list);
+          this.total.set(total);
           this.loading.set(false);
+          this.cdr.markForCheck();
         },
-        error: () => this.loading.set(false),
+        error: () => {
+          this.loading.set(false);
+          this.cdr.markForCheck();
+        },
       });
   }
 
