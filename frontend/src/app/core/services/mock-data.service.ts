@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { of, Observable, delay, map, catchError, switchMap } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
-import { Sku, Review, ResponsePage, CursorPage, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
+import { Sku, Review, ResponsePage, CursorPage, CursorResult, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
 import { PRODUCT_TEMPLATES, ProductTemplate } from '@core/mocks/product-template.mock';
 import { MOCK_CATEGORIES, MOCK_BRANDS } from '@core/mocks/category.mock';
 import { MOCK_FLASH_SALE_CAMPAIGN } from '@core/mocks/flash-sale.mock';
@@ -337,26 +337,30 @@ export class MockDataService {
     );
   }
 
-  getProductsCursor(
+  getProductsFeed(
     params?: Record<string, string>,
     specFilters?: Record<string, string[]>,
-    cursor?: number | null,
-    size: number = 20
-  ): Observable<CursorPage<Sku>> {
+    after?: string | null,
+    limit: number = 12
+  ): Observable<CursorResult<Sku>> {
     let httpParams = new HttpParams();
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         if (v) httpParams = httpParams.set(k, v);
       }
     }
-    if (cursor != null) httpParams = httpParams.set('cursor', String(cursor));
-    httpParams = httpParams.set('size', String(size));
+    if (after) {
+      httpParams = httpParams.set('after', after);
+      httpParams = httpParams.set('cursor', after);
+    }
+    httpParams = httpParams.set('limit', String(limit));
+    httpParams = httpParams.set('size', String(limit));
 
-    return this.http.get<any>(ApiEndpoints.catalog.skusCursor, { params: httpParams }).pipe(
+    return this.http.get<any>(ApiEndpoints.catalog.skusFeed, { params: httpParams }).pipe(
       catchError(() => this.http.get<any>(ApiEndpoints.catalog.skus, { params: httpParams })),
       map(res => {
         const payload = res?.data ?? res;
-        const rawList = payload?.items || payload?.content || (Array.isArray(payload) ? payload : []);
+        const rawList = payload?.data || payload?.items || payload?.content || (Array.isArray(payload) ? payload : []);
         if (rawList.length > 0) {
           const mapped: Sku[] = rawList.map((raw: any) => ({
             id: raw.id,
@@ -376,41 +380,75 @@ export class MockDataService {
             rating: raw.rating ?? 5.0,
             reviewCount: raw.reviewCount ?? 1,
           }));
-          const nextCursor = payload?.nextCursor ?? (mapped.length >= size ? mapped[mapped.length - 1].id : null);
-          const hasNext = payload?.hasNext ?? (nextCursor != null);
-          const totalElements = payload?.totalElements ?? mapped.length;
+          const nextCursor = payload?.nextCursor ?? (mapped.length >= limit ? String(mapped[mapped.length - 1].id) : null);
+          const hasMore = payload?.hasMore ?? payload?.hasNext ?? (nextCursor != null);
           return {
-            items: mapped,
+            data: mapped,
             nextCursor,
-            hasNext,
-            totalElements
+            hasMore
           };
         }
-        return this.getMockProductsCursor(params, specFilters, cursor, size);
+        return this.getMockProductsFeed(params, specFilters, after, limit);
       }),
-      catchError(() => of(this.getMockProductsCursor(params, specFilters, cursor, size)))
+      catchError(() => of(this.getMockProductsFeed(params, specFilters, after, limit)))
     );
+  }
+
+  getProductsCursor(
+    params?: Record<string, string>,
+    specFilters?: Record<string, string[]>,
+    cursor?: number | string | null,
+    size: number = 20
+  ): Observable<CursorPage<Sku>> {
+    return this.getProductsFeed(params, specFilters, cursor ? String(cursor) : null, size).pipe(
+      map(res => ({
+        items: res.data,
+        nextCursor: res.nextCursor,
+        hasNext: res.hasMore,
+        totalElements: res.data.length
+      }))
+    );
+  }
+
+  private getMockProductsFeed(
+    params?: Record<string, string>,
+    specFilters?: Record<string, string[]>,
+    after?: string | null,
+    limit: number = 12
+  ): CursorResult<Sku> {
+    const pageRes = this.getMockProducts(params, specFilters);
+    let all = pageRes.content;
+    let afterId: number | null = null;
+    if (after) {
+      const match = after.match(/i:(\d+)/);
+      afterId = match ? Number(match[1]) : Number(after);
+      if (isNaN(afterId)) afterId = null;
+    }
+    if (afterId != null) {
+      all = all.filter(p => p.id > afterId);
+    }
+    const data = all.slice(0, limit);
+    const hasMore = all.length > limit;
+    const nextCursor = hasMore && data.length > 0 ? String(data[data.length - 1].id) : null;
+    return {
+      data,
+      nextCursor,
+      hasMore
+    };
   }
 
   private getMockProductsCursor(
     params?: Record<string, string>,
     specFilters?: Record<string, string[]>,
-    cursor?: number | null,
+    cursor?: number | string | null,
     size: number = 20
   ): CursorPage<Sku> {
-    const pageRes = this.getMockProducts(params, specFilters);
-    let all = pageRes.content;
-    if (cursor != null) {
-      all = all.filter(p => p.id < cursor);
-    }
-    const items = all.slice(0, size);
-    const hasNext = all.length > size;
-    const nextCursor = hasNext && items.length > 0 ? items[items.length - 1].id : null;
+    const feed = this.getMockProductsFeed(params, specFilters, cursor ? String(cursor) : null, size);
     return {
-      items,
-      nextCursor,
-      hasNext,
-      totalElements: pageRes.pagination.totalElements
+      items: feed.data,
+      nextCursor: feed.nextCursor,
+      hasNext: feed.hasMore,
+      totalElements: feed.data.length
     };
   }
 
