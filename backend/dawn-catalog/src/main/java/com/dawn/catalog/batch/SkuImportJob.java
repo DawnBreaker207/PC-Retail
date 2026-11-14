@@ -102,8 +102,8 @@ public class SkuImportJob {
         return new JdbcBatchItemWriterBuilder<SkuImportRow>()
                 .dataSource(dataSource)
                 .sql("""
-                        INSERT INTO sku (sku_code, name, description, price, cost_price, slug, category_id, brand_id, specs, attributes, image_urls, status, created_at, updated_at)
-                        VALUES (:skuCode, :name, :description, :price, :costPrice,
+                        INSERT INTO sku (sku_code, group_id, barcode, name, description, price, cost_price, compare_at_price, warranty_months, weight_grams, slug, category_id, brand_id, specs, attributes, image_urls, status, created_at, updated_at)
+                        VALUES (:skuCode, :groupId, :barcode, :name, :description, :price, :costPrice, :compareAtPrice, :warrantyMonths, :weightGrams,
                                 lower(regexp_replace(:skuCode, '[^a-zA-Z0-9]', '-', 'g')),
                                 (SELECT id FROM category WHERE LOWER(name) = LOWER(:categoryName) LIMIT 1),
                                 (SELECT id FROM brand WHERE LOWER(name) = LOWER(:brandName) LIMIT 1),
@@ -112,10 +112,15 @@ public class SkuImportJob {
                                 CAST(COALESCE(NULLIF(:imageUrlsJson, ''), '[]') AS jsonb),
                                 'ACTIVE', now(), now())
                         ON CONFLICT (sku_code) DO UPDATE SET
+                            group_id = EXCLUDED.group_id,
+                            barcode = EXCLUDED.barcode,
                             name = EXCLUDED.name,
                             description = EXCLUDED.description,
                             price = EXCLUDED.price,
                             cost_price = EXCLUDED.cost_price,
+                            compare_at_price = EXCLUDED.compare_at_price,
+                            warranty_months = EXCLUDED.warranty_months,
+                            weight_grams = EXCLUDED.weight_grams,
                             category_id = EXCLUDED.category_id,
                             brand_id = EXCLUDED.brand_id,
                             specs = EXCLUDED.specs,

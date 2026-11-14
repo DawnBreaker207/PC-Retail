@@ -11,6 +11,12 @@ public class SkuImportRow {
     @ExcelProperty("SKU Code")
     private String skuCode;
 
+    @ExcelProperty("Group ID")
+    private String groupId;
+
+    @ExcelProperty("Barcode")
+    private String barcode;
+
     @ExcelProperty("Name")
     private String name;
 
@@ -25,6 +31,15 @@ public class SkuImportRow {
 
     @ExcelProperty("Cost Price")
     private BigDecimal costPrice;
+
+    @ExcelProperty("Compare At Price")
+    private BigDecimal compareAtPrice;
+
+    @ExcelProperty("Warranty Months")
+    private Integer warrantyMonths;
+
+    @ExcelProperty("Weight Grams")
+    private Integer weightGrams;
 
     @ExcelProperty("Description")
     private String description;
