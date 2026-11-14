@@ -12,7 +12,8 @@ blob-report/
 .angular/
 dist/
 *.jtl
-orders_export_1m.csv
+*.csv
+**/orders_export_1m.csv
 
 # Local scripts
 scripts/
