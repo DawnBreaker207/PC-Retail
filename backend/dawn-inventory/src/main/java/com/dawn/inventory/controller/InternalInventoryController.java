@@ -15,7 +15,7 @@ import java.util.List;
 
 /** API nội bộ cho order-service; bảo vệ bằng X-Internal-Token. */
 @RestController
-@RequestMapping("/internal/inventory")
+@RequestMapping({"/internal/inventory", "/api/v1/internal/inventory"})
 @RequiredArgsConstructor
 public class InternalInventoryController {
 
