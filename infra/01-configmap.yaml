@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dawn-common
+  namespace: pc-retail
+data:
+  DB_URL: "jdbc:postgresql://postgres:5432/dawn_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
+  DB_USER: "admin"
+  DB_DRIVER: "org.postgresql.Driver"
+  REDIS_HOST: "valkey"
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+  KAFKA_LOG_TOPIC: "app-logs"
+  SPRING_KAFKA_CONSUMER_PROPERTIES_MAX_POLL_INTERVAL_MS: "300000"
+  SPRING_KAFKA_CONSUMER_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
+  OUTBOX_RELAY_ENABLED: "true"
+  JWT_COOKIE_NAME: "accessToken"
+  JWT_REFRESH_COOKIE_NAME: "refreshToken"
+  JWT_KEY_ID: "pc-retail"
+  JWT_ISSUER: "pc-retail"
+  JWT_EXPIRATION_MS: "900000"
+  JWT_REFRESH_EXPIRATION_MS: "604800000"
+  FRONTEND_URL: "http://frontend:4000"
+  MANAGEMENT_ZIPKIN_TRACING_ENDPOINT: "http://zipkin:9411/api/v2/spans"
+  APP_OTP_DEBUG: "false"
