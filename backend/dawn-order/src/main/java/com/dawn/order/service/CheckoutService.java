@@ -91,9 +91,15 @@ public class CheckoutService implements CheckoutUseCase {
 
         // Route to warehouse with enough stock, then attach warehouseId to each command
         Long warehouseId = inventoryClient.routeWarehouse(baseItems);
+        if (warehouseId == null) {
+            throw new InvalidRequestException(Message.Order.NO_WAREHOUSE_CAN_FULFILL);
+        }
         List<StockDecrementCommand> stockItems = baseItems.stream()
                 .map(item -> new StockDecrementCommand(item.skuId(), item.quantity(), warehouseId))
                 .toList();
+
+        BigDecimal shippingFee = shippingService.resolveFee(req.fulfillmentType(), req.shippingAddress());
+        BigDecimal finalAmount = subTotal.subtract(discountAmount).add(shippingFee);
 
         // Phase 1: Lua atomic decrement, outside transaction
         List<Long> failedSkuIds = inventoryClient.decrementBatch(stockItems);
@@ -102,8 +108,6 @@ public class CheckoutService implements CheckoutUseCase {
 
         // Phase 2: reserve voucher + DB transaction in same try-catch so compensation
         // runs on any failure after stock has been decremented in Redis
-        BigDecimal shippingFee = shippingService.resolveFee(req.fulfillmentType(), req.shippingAddress());
-        BigDecimal finalAmount = subTotal.subtract(discountAmount).add(shippingFee);
         try {
             if (!voucherCodes.isEmpty())
                 promotionClient.reservePromotions(voucherCodes, List.of());

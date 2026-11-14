@@ -101,6 +101,11 @@ public class GuestCheckoutService {
             throw new InvalidRequestException(Message.Order.ORDER_OVER_THRESHOLD);
         }
 
+        // server calculates shipping, ignoring client value; PICKUP = 0
+        BigDecimal shippingFee = req.fulfillmentType() == FulfillmentType.DELIVERY
+                ? BigDecimal.valueOf(30000) : BigDecimal.ZERO;
+        BigDecimal finalAmount = subTotal.add(shippingFee);
+
         List<StockDecrementCommand> stockItems = cartItems.stream()
                 .map(item -> new StockDecrementCommand(item.skuId(), item.quantity()))
                 .toList();
@@ -110,10 +115,6 @@ public class GuestCheckoutService {
             throw new InvalidRequestException(Message.format(Message.Order.INSUFFICIENT_STOCK_SKUS, failedSkuIds));
         }
 
-        // server calculates shipping, ignoring client value; PICKUP = 0
-        BigDecimal shippingFee = req.fulfillmentType() == FulfillmentType.DELIVERY
-                ? BigDecimal.valueOf(30000) : BigDecimal.ZERO;
-        BigDecimal finalAmount = subTotal.add(shippingFee);
         try {
             var checkoutReq = new com.dawn.order.controller.request.CheckoutRequest(
                     req.idempotencyKey(), req.fulfillmentType(), req.shippingAddress(), null, null,
