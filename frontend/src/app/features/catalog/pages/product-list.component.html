@@ -108,12 +108,26 @@
       }
     </div>
 
+    <!-- Skeletons for Loading More (Appended when user scrolls to bottom) -->
+    @if (isLoadingMore()) {
+      <div data-testid="loading-more-skeletons" class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4 mt-3 sm:mt-4">
+        @for (_ of [1, 2, 3, 4, 5]; track $index) {
+          <div class="space-y-3 rounded-2xl border border-border/60 dark:border-border-dark/60 p-3 bg-surface dark:bg-surface-dark animate-pulse">
+            <hlm-skeleton class="aspect-square w-full rounded-xl" />
+            <hlm-skeleton class="h-3.5 w-5/6" />
+            <hlm-skeleton class="h-3 w-3/4" />
+            <hlm-skeleton class="h-5 w-1/2" />
+          </div>
+        }
+      </div>
+    }
+
     <!-- Infinite Scroll Sentinel & Loading indicator (Hybrid UX) -->
     @if (hasMore()) {
-      <div #scrollSentinel id="scrollSentinel" data-testid="scroll-sentinel" class="py-8 flex flex-col items-center justify-center gap-2">
+      <div #scrollSentinel id="scrollSentinel" data-testid="scroll-sentinel" class="py-6 flex flex-col items-center justify-center gap-2">
         @if (isLoadingMore()) {
-          <div class="flex items-center gap-2 text-sm text-muted dark:text-muted-dark">
-            <lucide-icon [img]="LoaderIcon" class="size-4 animate-spin text-primary" />
+          <div class="flex items-center gap-2 text-xs text-muted dark:text-muted-dark">
+            <lucide-icon [img]="LoaderIcon" class="size-3.5 animate-spin text-primary" />
             <span>Đang tải thêm sản phẩm...</span>
           </div>
         } @else {
