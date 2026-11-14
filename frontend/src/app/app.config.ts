@@ -40,7 +40,15 @@ export const appConfig: ApplicationConfig = {
     ),
     // Reuse SSR HTML + cache GET responses + replay events captured before hydration completes
     provideClientHydration(
-      withHttpTransferCacheOptions({}),
+      withHttpTransferCacheOptions({
+        filter: (req) =>
+          !req.url.includes('/inventory') &&
+          !req.url.includes('/admin') &&
+          !req.url.includes('/staff') &&
+          !req.url.includes('/cart') &&
+          !req.url.includes('/orders') &&
+          !req.url.includes('/users'),
+      }),
       withEventReplay(),
       withNoIncrementalHydration(),
     ),
