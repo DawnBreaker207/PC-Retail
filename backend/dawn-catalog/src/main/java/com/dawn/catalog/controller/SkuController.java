@@ -10,6 +10,7 @@ import com.dawn.catalog.service.SkuQueryService;
 import com.dawn.common.event.ClickstreamEvent;
 import com.dawn.common.event.ClickstreamPublisher;
 import com.dawn.common.response.CursorPage;
+import com.dawn.common.response.CursorResult;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
@@ -47,6 +48,48 @@ public class SkuController {
             @RequestParam(required = false) String search) {
         return ResponseObject.success(
                 skuQueryService.search(page, size, brandId, categoryId, minPrice, maxPrice, search));
+    }
+
+    @GetMapping(value = "", params = {"after"})
+    public ResponseObject<CursorResult<SkuSummaryDto>> browseAfter(
+            @RequestParam(name = "after") String after,
+            @RequestParam(defaultValue = "20") @Max(100) int limit,
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "newest") String sort) {
+        return ResponseObject.success(
+                skuQueryService.browseFeed(after, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
+    }
+
+    @GetMapping(value = "", params = {"cursor"})
+    public ResponseObject<CursorResult<SkuSummaryDto>> browseCursor(
+            @RequestParam(name = "cursor") String cursor,
+            @RequestParam(defaultValue = "20") @Max(100) int limit,
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "newest") String sort) {
+        return ResponseObject.success(
+                skuQueryService.browseFeed(cursor, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
+    }
+
+    @GetMapping("/feed")
+    public ResponseObject<CursorResult<SkuSummaryDto>> feed(
+            @RequestParam(required = false) String after,
+            @RequestParam(defaultValue = "20") @Max(100) int limit,
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "newest") String sort) {
+        return ResponseObject.success(
+                skuQueryService.browseFeed(after, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
     }
 
     @GetMapping("/cursor")
