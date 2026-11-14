@@ -53,3 +53,10 @@ scrape_configs:
         labels:
           application: 'auth-service'
           environment: 'production'
+
+  - job_name: 'kafka-exporter'
+    static_configs:
+      - targets: ['kafka-exporter:9308', 'host.docker.internal:9308']
+        labels:
+          application: 'kafka-exporter'
+          environment: 'production'

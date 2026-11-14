@@ -36,3 +36,30 @@ groups:
         annotations:
           summary: "HikariCP pool near exhaustion on {{ $labels.application }}"
           description: "Active database connections above 85% of pool capacity on {{ $labels.application }}."
+
+      - alert: KafkaBrokerDown
+        expr: kafka_brokers < 1
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka Cluster has no active brokers"
+          description: "Active Kafka brokers count is 0. All message streaming is halted."
+
+      - alert: KafkaHighConsumerLag
+        expr: sum by (consumergroup, topic) (kafka_consumergroup_lag) > 500
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Consumer Lag for group {{ $labels.consumergroup }} on topic {{ $labels.topic }}"
+          description: "Consumer lag is {{ $value }} messages (> 500 threshold). Consumers may be stalling or falling behind."
+
+      - alert: KafkaPartitionUnderReplicated
+        expr: kafka_topic_partition_under_replicated_partition > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Kafka Topic {{ $labels.topic }} Partition {{ $labels.partition }} Under-Replicated"
+          description: "Partition has fewer in-sync replicas than configured replication factor."
