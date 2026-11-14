@@ -143,9 +143,8 @@ public class InventoryCommandService implements ReserveStockUseCase, ReleaseStoc
         if (quantity <= 0) {
             throw new InvalidRequestException(Message.format(Message.Inventory.INVALID_QUANTITY, skuId));
         }
-        // Restock requires warehouseId — use this overload only for single-warehouse setups
-        // For multi-warehouse, see restock(skuId, warehouseId, quantity, unitCost, userId)
-        throw new UnsupportedOperationException("Use restock(skuId, warehouseId, quantity, unitCost, userId) in multi-warehouse mode");
+        // Default to warehouse 1 (Kho Chính) when warehouseId is omitted
+        restock(skuId, 1L, quantity, unitCost, userId);
     }
 
     @Transactional
