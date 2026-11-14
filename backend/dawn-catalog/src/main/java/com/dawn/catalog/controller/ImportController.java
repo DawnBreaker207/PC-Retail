@@ -30,16 +30,26 @@ public class ImportController {
 
     @PostMapping("/sku")
     @PreAuthorize(AuthorizationConstants.ADMIN_ONLY)
-    public ResponseObject<String> importSkus(@RequestParam("file") MultipartFile file) throws Exception {
-        File temp = Files.createTempFile("sku-import-", ".xlsx").toFile();
-        file.transferTo(temp);
+    public ResponseObject<String> importSkus(
+            @RequestParam(value = "file", required = false) MultipartFile file,
+            @RequestParam(value = "filePath", required = false) String serverFilePath) throws Exception {
+        String targetPath;
+        if (file != null && !file.isEmpty()) {
+            File temp = Files.createTempFile("sku-import-", ".xlsx").toFile();
+            file.transferTo(temp);
+            targetPath = temp.getAbsolutePath();
+        } else if (serverFilePath != null && !serverFilePath.isBlank()) {
+            targetPath = serverFilePath;
+        } else {
+            throw new IllegalArgumentException("Either 'file' or 'filePath' must be provided");
+        }
 
         JobParameters params = new JobParametersBuilder()
-                .addString("filePath", temp.getAbsolutePath())
+                .addString("filePath", targetPath)
                 .addLong("timestamp", System.currentTimeMillis())
                 .toJobParameters();
 
         jobLauncher.run(skuImportBatchJob, params);
-        return ResponseObject.success("Import started for file: " + file.getOriginalFilename());
+        return ResponseObject.success("Import started for: " + targetPath);
     }
 }
