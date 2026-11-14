@@ -6,11 +6,14 @@ import {
   DestroyRef,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { LucideAngularModule, Filter, Frown, ChevronLeft, ChevronRight, X } from 'lucide-angular';
+import { LucideAngularModule, Filter, Frown, ChevronLeft, ChevronRight, X, Loader2 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective } from '@shared/ui/breadcrumb';
 import { ProductCardComponent } from '@shared/components/product-card.component';
@@ -76,7 +79,7 @@ function parseSpecParam(raw: string | string[] | undefined): Record<string, stri
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./product-list.component.css'],
 })
-export class ProductListComponent {
+export class ProductListComponent implements OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private mock = inject(MockDataService);
@@ -89,12 +92,35 @@ export class ProductListComponent {
   readonly ChevronLeftIcon = ChevronLeft;
   readonly ChevronRightIcon = ChevronRight;
   readonly XIcon = X;
+  readonly LoaderIcon = Loader2;
 
   products: Sku[] = [];
   totalElements = 0;
   totalPages = 0;
   isLoading = true;
+  loadingMore = signal(false);
+  nextCursor: number | null = null;
+  hasNext = true;
   drawerOpen = signal(false);
+
+  private observer?: IntersectionObserver;
+
+  @ViewChild('scrollSentinel') set scrollSentinel(el: ElementRef<HTMLElement> | undefined) {
+    if (this.observer) {
+      this.observer.disconnect();
+    }
+    if (el && typeof window !== 'undefined' && 'IntersectionObserver' in window) {
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting && this.hasNext && !this.loadingMore() && !this.isLoading) {
+            this.loadMore();
+          }
+        },
+        { threshold: 0.1, rootMargin: '250px' }
+      );
+      this.observer.observe(el.nativeElement);
+    }
+  }
 
   headerTitle = computed(() => {
     const f = this.filters();
@@ -137,12 +163,23 @@ export class ProductListComponent {
         page: params['page'] ? Number(params['page']) : 1,
         size: f.size,
       });
-      this.loadProducts();
+      this.loadProducts(true);
     });
   }
 
-  private loadProducts() {
-    this.isLoading = true;
+  ngOnDestroy() {
+    if (this.observer) {
+      this.observer.disconnect();
+    }
+  }
+
+  private loadProducts(reset: boolean = true) {
+    if (reset) {
+      this.isLoading = true;
+      this.products = [];
+      this.nextCursor = null;
+      this.hasNext = true;
+    }
     const f = this.filters();
     const params: Record<string, string> = {};
     if (f.q) params['q'] = f.q;
@@ -151,17 +188,18 @@ export class ProductListComponent {
     if (f.minPrice > 0) params['minPrice'] = String(f.minPrice);
     if (f.maxPrice < 500_000_000) params['maxPrice'] = String(f.maxPrice);
     if (f.sort) params['sort'] = f.sort;
-    params['page'] = String(f.page - 1);
     params['size'] = String(f.size);
 
     this.mock
-      .getProducts(params, f.specs)
+      .getProductsCursor(params, f.specs, null, f.size)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.products = res.content;
-          this.totalElements = res.pagination.totalElements;
-          this.totalPages = Math.ceil(res.pagination.totalElements / res.pagination.pageSize);
+          this.products = res.items;
+          this.nextCursor = res.nextCursor;
+          this.hasNext = res.hasNext;
+          this.totalElements = res.totalElements ?? res.items.length;
+          this.totalPages = Math.ceil(this.totalElements / f.size);
           this.isLoading = false;
           this.cdr.markForCheck();
         },
@@ -169,6 +207,42 @@ export class ProductListComponent {
           this.products = [];
           this.totalElements = 0;
           this.isLoading = false;
+          this.hasNext = false;
+          this.cdr.markForCheck();
+        },
+      });
+  }
+
+  loadMore() {
+    if (this.loadingMore() || !this.hasNext || this.isLoading) return;
+    this.loadingMore.set(true);
+
+    const f = this.filters();
+    const params: Record<string, string> = {};
+    if (f.q) params['q'] = f.q;
+    if (f.category) params['category'] = f.category;
+    if (f.brands.length > 0) params['brand'] = f.brands.join(',');
+    if (f.minPrice > 0) params['minPrice'] = String(f.minPrice);
+    if (f.maxPrice < 500_000_000) params['maxPrice'] = String(f.maxPrice);
+    if (f.sort) params['sort'] = f.sort;
+    params['size'] = String(f.size);
+
+    this.mock
+      .getProductsCursor(params, f.specs, this.nextCursor, f.size)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          this.products = [...this.products, ...res.items];
+          this.nextCursor = res.nextCursor;
+          this.hasNext = res.hasNext;
+          if (res.totalElements != null) {
+            this.totalElements = res.totalElements;
+          }
+          this.loadingMore.set(false);
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.loadingMore.set(false);
           this.cdr.markForCheck();
         },
       });
