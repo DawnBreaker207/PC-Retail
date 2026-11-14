@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { DatePipe } from '@angular/common';
 import {
   LucideAngularModule,
   User,
@@ -12,15 +13,23 @@ import {
   Lock,
   Loader2,
   ReceiptText,
+  Bell,
+  CalendarClock,
+  Trash2,
+  ExternalLink,
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmLabelDirective } from '@shared/ui/label';
+import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { finalize } from 'rxjs';
 import { ToastService } from '@core/services/toast.service';
 import { UserService } from '@core/services/user.service';
 import { AuthService } from '@core/auth/auth.service';
+import { PriceAlertService } from '@core/services/price-alert.service';
+import { PreOrderService } from '@core/services/pre-order.service';
+import { PriceAlertDto, PreOrderDto } from '@core/models/common.model';
 import { AddressBookComponent } from '../components/address-book.component';
 import { MyVouchersComponent } from '../components/my-vouchers.component';
 import { MyInvoicesComponent } from '../components/my-invoices.component';
@@ -32,13 +41,15 @@ const ROLE_LABEL: Record<string, string> = {
   SUPER_ADMIN: 'Quản trị viên',
 };
 
-type AccountTab = 'profile' | 'password' | 'address' | 'vouchers' | 'invoices';
+type AccountTab = 'profile' | 'password' | 'address' | 'vouchers' | 'invoices' | 'price-alerts' | 'pre-orders';
 
 @Component({
   selector: 'app-account',
   imports: [
     RouterLink,
     ReactiveFormsModule,
+    DatePipe,
+    CurrencyFormatPipe,
     LucideAngularModule,
     HlmButtonDirective,
     HlmInputDirective,
@@ -62,15 +73,27 @@ export class AccountComponent {
   readonly Lock = Lock;
   readonly Loader2 = Loader2;
   readonly ReceiptTextIcon = ReceiptText;
+  readonly BellIcon = Bell;
+  readonly CalendarClockIcon = CalendarClock;
+  readonly Trash2Icon = Trash2;
+  readonly ExternalLinkIcon = ExternalLink;
 
   private fb = inject(FormBuilder);
   private userService = inject(UserService);
   private authService = inject(AuthService);
+  private priceAlertService = inject(PriceAlertService);
+  private preOrderService = inject(PreOrderService);
   private toast = inject(ToastService);
 
   activeTab = signal<AccountTab>('profile');
   isSavingProfile = signal(false);
   isSavingPassword = signal(false);
+
+  priceAlerts = signal<PriceAlertDto[]>([]);
+  isLoadingPriceAlerts = signal(false);
+
+  preOrders = signal<PreOrderDto[]>([]);
+  isLoadingPreOrders = signal(false);
 
   profileForm = this.fb.nonNullable.group({
     fullName: ['', Validators.required],
@@ -90,6 +113,59 @@ export class AccountComponent {
         email: user.email,
         phone: user.phone || '',
       });
+    });
+  }
+
+  selectTab(tab: AccountTab) {
+    this.activeTab.set(tab);
+    if (tab === 'price-alerts') {
+      this.loadPriceAlerts();
+    } else if (tab === 'pre-orders') {
+      this.loadPreOrders();
+    }
+  }
+
+  loadPriceAlerts() {
+    this.isLoadingPriceAlerts.set(true);
+    this.priceAlertService.getMyAlerts().subscribe({
+      next: (data) => {
+        this.priceAlerts.set(data);
+        this.isLoadingPriceAlerts.set(false);
+      },
+      error: () => this.isLoadingPriceAlerts.set(false),
+    });
+  }
+
+  cancelPriceAlert(skuId: number) {
+    if (!window.confirm('Bạn có chắc muốn huỷ nhận thông báo giá cho sản phẩm này?')) return;
+    this.priceAlertService.unsubscribe(skuId).subscribe({
+      next: () => {
+        this.toast.success('Đã huỷ theo dõi giá sản phẩm thành công');
+        this.loadPriceAlerts();
+      },
+      error: () => this.toast.error('Không thể huỷ theo dõi giá'),
+    });
+  }
+
+  loadPreOrders() {
+    this.isLoadingPreOrders.set(true);
+    this.preOrderService.getMyPreOrders().subscribe({
+      next: (data) => {
+        this.preOrders.set(data);
+        this.isLoadingPreOrders.set(false);
+      },
+      error: () => this.isLoadingPreOrders.set(false),
+    });
+  }
+
+  cancelPreOrder(skuId: number) {
+    if (!window.confirm('Bạn có chắc muốn huỷ yêu cầu đặt trước sản phẩm này?')) return;
+    this.preOrderService.cancel(skuId).subscribe({
+      next: () => {
+        this.toast.success('Đã huỷ yêu cầu đặt trước thành công');
+        this.loadPreOrders();
+      },
+      error: () => this.toast.error('Không thể huỷ yêu cầu đặt trước'),
     });
   }
 

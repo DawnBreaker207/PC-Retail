@@ -71,12 +71,36 @@
             hlmBtn
             [variant]="activeTab() === 'invoices' ? 'default' : 'ghost'"
             type="button"
-            (click)="activeTab.set('invoices')"
+            (click)="selectTab('invoices')"
             class="flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap w-full cursor-pointer"
             [class.text-white]="activeTab() === 'invoices'"
           >
             <lucide-angular [img]="ReceiptTextIcon" class="w-4 h-4 shrink-0" />
             <span>Hóa đơn VAT</span>
+          </button>
+
+          <button
+            hlmBtn
+            [variant]="activeTab() === 'price-alerts' ? 'default' : 'ghost'"
+            type="button"
+            (click)="selectTab('price-alerts')"
+            class="flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap w-full cursor-pointer"
+            [class.text-white]="activeTab() === 'price-alerts'"
+          >
+            <lucide-angular [img]="BellIcon" class="w-4 h-4 shrink-0" />
+            <span>Theo dõi giá</span>
+          </button>
+
+          <button
+            hlmBtn
+            [variant]="activeTab() === 'pre-orders' ? 'default' : 'ghost'"
+            type="button"
+            (click)="selectTab('pre-orders')"
+            class="flex items-center justify-start gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors text-left whitespace-nowrap w-full cursor-pointer"
+            [class.text-white]="activeTab() === 'pre-orders'"
+          >
+            <lucide-angular [img]="CalendarClockIcon" class="w-4 h-4 shrink-0" />
+            <span>Đơn đặt trước</span>
           </button>
         }
       </div>
@@ -199,6 +223,139 @@
         @case ('invoices') {
           <div class="animate-fade-in">
             <app-my-invoices />
+          </div>
+        }
+
+        @case ('price-alerts') {
+          <div class="animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-foreground">Sản phẩm đang theo dõi giá</h3>
+                <p class="text-xs text-muted">Hệ thống sẽ tự động gửi email khi giá sản phẩm chạm hoặc giảm dưới mức kỳ vọng</p>
+              </div>
+              <button hlmBtn variant="outline" size="sm" (click)="loadPriceAlerts()" class="text-xs">
+                Làm mới
+              </button>
+            </div>
+
+            @if (isLoadingPriceAlerts()) {
+              <div class="py-8 text-center text-xs text-muted">Đang tải danh sách theo dõi...</div>
+            } @else if (priceAlerts().length === 0) {
+              <div class="p-8 rounded-xl border border-dashed border-border text-center text-xs text-muted">
+                <lucide-angular [img]="BellIcon" class="size-8 mx-auto mb-2 text-muted/50" />
+                <p class="font-medium text-foreground">Bạn chưa đăng ký theo dõi giá sản phẩm nào</p>
+                <p class="mt-1">Hãy bấm vào biểu tượng quả chuông tại trang chi tiết sản phẩm để theo dõi biến động giá.</p>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                @for (item of priceAlerts(); track item.id) {
+                  <div class="p-4 rounded-xl border border-border/80 bg-surface dark:bg-surface-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                        <lucide-angular [img]="BellIcon" class="size-5" />
+                      </div>
+                      <div>
+                        <p class="font-bold text-xs sm:text-sm text-foreground">
+                          {{ item.skuName || ('Mã SKU: #' + item.skuId) }}
+                        </p>
+                        <p class="text-[11px] text-muted mt-0.5">
+                          Giá mục tiêu: <strong class="text-primary">{{ item.targetPrice | currencyFormat }}</strong>
+                          @if (item.createdAt) {
+                            — Đăng ký: {{ item.createdAt | date:'dd/MM/yyyy' }}
+                          }
+                        </p>
+                        <p class="text-[10px] text-muted">Email nhận: {{ item.userEmail }}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                      <a [routerLink]="['/products', item.skuSlug || item.skuId]" hlmBtn variant="ghost" size="sm" class="text-xs">
+                        <lucide-angular [img]="ExternalLinkIcon" class="size-3.5 mr-1" />
+                        Xem máy
+                      </a>
+                      <button
+                        hlmBtn
+                        variant="outline"
+                        size="sm"
+                        (click)="cancelPriceAlert(item.skuId)"
+                        class="text-xs text-destructive hover:bg-destructive/10"
+                      >
+                        <lucide-angular [img]="Trash2Icon" class="size-3.5 mr-1" />
+                        Huỷ theo dõi
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        @case ('pre-orders') {
+          <div class="animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-bold text-foreground">Danh sách đặt trước (Pre-order)</h3>
+                <p class="text-xs text-muted">Các đơn đặt giữ hàng ưu tiên khi có hàng về kho</p>
+              </div>
+              <button hlmBtn variant="outline" size="sm" (click)="loadPreOrders()" class="text-xs">
+                Làm mới
+              </button>
+            </div>
+
+            @if (isLoadingPreOrders()) {
+              <div class="py-8 text-center text-xs text-muted">Đang tải danh sách đặt trước...</div>
+            } @else if (preOrders().length === 0) {
+              <div class="p-8 rounded-xl border border-dashed border-border text-center text-xs text-muted">
+                <lucide-angular [img]="CalendarClockIcon" class="size-8 mx-auto mb-2 text-muted/50" />
+                <p class="font-medium text-foreground">Bạn chưa có yêu cầu đặt trước sản phẩm nào</p>
+                <p class="mt-1">Khi sản phẩm sắp về hàng, bạn có thể đăng ký đặt trước để nhận thông báo giữ hàng sớm nhất.</p>
+              </div>
+            } @else {
+              <div class="space-y-3">
+                @for (po of preOrders(); track po.id) {
+                  <div class="p-4 rounded-xl border border-border/80 bg-surface dark:bg-surface-dark flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                      <div class="size-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0">
+                        <lucide-angular [img]="CalendarClockIcon" class="size-5" />
+                      </div>
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <p class="font-bold text-xs sm:text-sm text-foreground">
+                            {{ po.skuName || ('Mã SKU: #' + po.skuId) }}
+                          </p>
+                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
+                            {{ po.status || 'Đang chờ hàng' }}
+                          </span>
+                        </div>
+                        <p class="text-[11px] text-muted mt-0.5">
+                          Số lượng đặt: <strong class="text-foreground">{{ po.quantity }}</strong>
+                          @if (po.createdAt) {
+                            — Ngày tạo: {{ po.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                          }
+                        </p>
+                        <p class="text-[10px] text-muted">Email liên hệ: {{ po.userEmail }}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                      <a [routerLink]="['/products', po.skuSlug || po.skuId]" hlmBtn variant="ghost" size="sm" class="text-xs">
+                        <lucide-angular [img]="ExternalLinkIcon" class="size-3.5 mr-1" />
+                        Xem máy
+                      </a>
+                      <button
+                        hlmBtn
+                        variant="outline"
+                        size="sm"
+                        (click)="cancelPreOrder(po.skuId)"
+                        class="text-xs text-destructive hover:bg-destructive/10"
+                      >
+                        <lucide-angular [img]="Trash2Icon" class="size-3.5 mr-1" />
+                        Huỷ đặt trước
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
           </div>
         }
       }

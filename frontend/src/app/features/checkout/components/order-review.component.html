@@ -118,6 +118,79 @@
           <p class="text-[11px] text-muted dark:text-muted-dark ml-6 mt-0.5">Kiểm tra kiện hàng và thanh toán tiền mặt hoặc chuyển khoản cho shipper</p>
         </div>
       </label>
+
+      <!-- Installment payment option -->
+      <label
+        class="flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer"
+        [class.border-primary]="paymentMethod() === 'INSTALLMENT'"
+        [class.bg-primary/5]="paymentMethod() === 'INSTALLMENT'"
+        [class.border-border/60]="paymentMethod() !== 'INSTALLMENT'"
+      >
+        <input
+          type="radio"
+          name="paymentMethod"
+          value="INSTALLMENT"
+          [checked]="paymentMethod() === 'INSTALLMENT'"
+          (change)="paymentMethod.set('INSTALLMENT')"
+          class="size-4 text-primary accent-primary mt-1"
+        />
+        <div class="flex-1">
+          <div class="flex items-center gap-2">
+            <lucide-icon [img]="BadgePercentIcon" class="size-4 text-amber-500" />
+            <span class="font-bold text-xs sm:text-sm text-foreground">Mua trả góp (HD Saison, Shinhan, MoMo, ZaloPay, Fundiin)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400">Lãi suất ưu đãi</span>
+          </div>
+          <p class="text-[11px] text-muted dark:text-muted-dark ml-6 mt-0.5">Xét duyệt hồ sơ online nhanh chóng, nhận máy ngay</p>
+
+          @if (paymentMethod() === 'INSTALLMENT') {
+            <div class="mt-4 pt-3 border-t border-border/60 ml-6 space-y-3">
+              <div>
+                <p class="text-[11px] font-semibold text-foreground mb-1.5">Chọn đơn vị tài chính / Cổng trả sau:</p>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  @for (plan of installmentPlans(); track plan.provider) {
+                    <button
+                      type="button"
+                      (click)="onSelectProvider(plan.provider)"
+                      class="px-2.5 py-2 rounded-lg border text-left text-xs transition-all font-medium"
+                      [class.border-primary]="selectedProvider() === plan.provider"
+                      [class.bg-primary/10]="selectedProvider() === plan.provider"
+                      [class.text-primary]="selectedProvider() === plan.provider"
+                      [class.border-border/70]="selectedProvider() !== plan.provider"
+                    >
+                      <div class="font-bold">{{ plan.displayName }}</div>
+                      <div class="text-[10px] text-muted">Từ {{ plan.minAmount | currencyFormat }}</div>
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div>
+                <p class="text-[11px] font-semibold text-foreground mb-1.5">Chọn kỳ hạn trả góp:</p>
+                <div class="flex flex-wrap gap-2">
+                  @for (term of availableTerms(); track term) {
+                    <button
+                      type="button"
+                      (click)="selectedMonths.set(term)"
+                      class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all"
+                      [class.border-primary]="selectedMonths() === term"
+                      [class.bg-primary]="selectedMonths() === term"
+                      [class.text-primary-foreground]="selectedMonths() === term"
+                      [class.border-border/70]="selectedMonths() !== term"
+                    >
+                      {{ term }} tháng
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-lg bg-primary/10 text-primary text-xs flex justify-between items-center">
+                <span>Ước tính góp mỗi tháng:</span>
+                <span class="font-bold text-sm">{{ monthlyEstimate() | currencyFormat }} / tháng</span>
+              </div>
+            </div>
+          }
+        </div>
+      </label>
     </div>
   </div>
 
@@ -135,7 +208,7 @@
       type="button"
       hlmBtn
       variant="default"
-      (click)="placeOrder.emit(paymentMethod())"
+      (click)="submitOrder()"
       [disabled]="isPlacing()"
       class="flex-1 h-11 px-8 rounded-xl font-bold text-xs sm:text-sm bg-primary text-white text-primary-foreground shadow-xs hover:shadow-sm cursor-pointer"
     >
@@ -144,9 +217,35 @@
         Đang xử lý đơn hàng...
       } @else if (paymentMethod() === 'COD') {
         Xác nhận đặt hàng (COD)
+      } @else if (paymentMethod() === 'INSTALLMENT') {
+        Xác nhận hồ sơ Trả góp
       } @else {
         Xác nhận đặt hàng & Thanh toán
       }
     </button>
+  </div>
+
+  <div class="mt-6 pt-5 border-t border-border/60 grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+    <div class="flex items-center gap-2.5 p-3 rounded-xl bg-bg dark:bg-bg-dark border border-border/50">
+      <lucide-icon [img]="PackageCheckIcon" class="size-4 text-emerald-500 shrink-0" />
+      <div class="text-[11px] leading-tight min-w-0">
+        <span class="font-bold text-foreground block">Đồng kiểm khi nhận</span>
+        <span class="text-muted dark:text-muted-dark">Mở hộp kiểm tra trước khi trả tiền</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2.5 p-3 rounded-xl bg-bg dark:bg-bg-dark border border-border/50">
+      <lucide-icon [img]="RotateCcwIcon" class="size-4 text-primary shrink-0" />
+      <div class="text-[11px] leading-tight min-w-0">
+        <span class="font-bold text-foreground block">1 Đổi 1 trong 30 ngày</span>
+        <span class="text-muted dark:text-muted-dark">Lỗi phần cứng đổi mới tức thì</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2.5 p-3 rounded-xl bg-bg dark:bg-bg-dark border border-border/50">
+      <lucide-icon [img]="ShieldCheckIcon" class="size-4 text-amber-500 shrink-0" />
+      <div class="text-[11px] leading-tight min-w-0">
+        <span class="font-bold text-foreground block">100% Chính hãng</span>
+        <span class="text-muted dark:text-muted-dark">Bảo hành điện tử toàn quốc</span>
+      </div>
+    </div>
   </div>
 </div>

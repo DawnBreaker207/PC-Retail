@@ -16,7 +16,7 @@ import { HlmSeparatorDirective } from '@shared/ui/separator';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { FallbackImageDirective } from '@shared/directives/fallback-image.directive';
 import { ShippingFormComponent, ShippingStepResult } from '../components/shipping-form.component';
-import { OrderReviewComponent } from '../components/order-review.component';
+import { OrderReviewComponent, PlaceOrderPayload } from '../components/order-review.component';
 import { CheckoutService } from '@core/services/checkout.service';
 import { AuthService } from '@core/auth/auth.service';
 import { getGuestToken } from '@core/utils/guest-token';
@@ -94,13 +94,17 @@ export class CheckoutComponent implements OnDestroy {
     }
   }
 
-  placeOrder(method: PaymentMethod = 'ONLINE') {
+  placeOrder(payload: PlaceOrderPayload | PaymentMethod = 'ONLINE') {
     const sData = this.shippingData();
     if (!sData || this.isPlacing()) return;
 
+    const method: PaymentMethod = typeof payload === 'string' ? payload : payload.method;
+    const installmentProvider = typeof payload === 'object' ? payload.installmentProvider : undefined;
+    const installmentMonths = typeof payload === 'object' ? payload.installmentMonths : undefined;
+
     this.isPlacing.set(true);
     if (!this.auth.isAuthenticated()) {
-      this.placeGuestOrder(sData, method);
+      this.placeGuestOrder(sData, method, installmentProvider, installmentMonths);
       return;
     }
     const req: CheckoutRequest = {
@@ -110,6 +114,8 @@ export class CheckoutComponent implements OnDestroy {
       taxInfo: sData.taxInfo,
       invoiceRequested: sData.invoiceRequested,
       paymentMethod: method,
+      installmentProvider,
+      installmentMonths,
     };
 
     if (method === 'COD') {
@@ -130,6 +136,41 @@ export class CheckoutComponent implements OnDestroy {
           error: (err) => {
             console.error('COD Checkout failed:', err);
             window.alert('Lỗi: không thể tạo đơn hàng COD. Vui lòng thử lại.');
+          },
+        });
+      return;
+    }
+
+    if (method === 'INSTALLMENT') {
+      this.checkoutService
+        .checkout(req)
+        .pipe(
+          switchMap((res) => {
+            this.createdOrderId = res.id;
+            return this.checkoutService.initiatePayment(res.id, {
+              method: 'INSTALLMENT',
+              installmentProvider,
+              installmentMonths,
+            });
+          }),
+          finalize(() => this.isPlacing.set(false)),
+          takeUntilDestroyed(this.destroyRef),
+        )
+        .subscribe({
+          next: (payRes) => {
+            this.orderPlaced = true;
+            this.store.clearCart();
+            if (payRes?.paymentUrl && payRes.paymentUrl.startsWith('http')) {
+              window.location.href = payRes.paymentUrl;
+            } else {
+              this.router.navigate(['/checkout/result'], {
+                queryParams: { orderId: this.createdOrderId, method: 'INSTALLMENT', provider: installmentProvider },
+              });
+            }
+          },
+          error: (err) => {
+            console.error('Installment checkout failed:', err);
+            window.alert('Lỗi: không thể khởi tạo hồ sơ trả góp. Vui lòng thử lại.');
           },
         });
       return;
@@ -158,7 +199,12 @@ export class CheckoutComponent implements OnDestroy {
       });
   }
 
-  private placeGuestOrder(sData: ShippingStepResult, method: PaymentMethod = 'ONLINE') {
+  private placeGuestOrder(
+    sData: ShippingStepResult,
+    method: PaymentMethod = 'ONLINE',
+    installmentProvider?: string,
+    installmentMonths?: number
+  ) {
     this.isPlacing.set(true);
     this.checkoutService
       .guestCheckout({
@@ -168,6 +214,8 @@ export class CheckoutComponent implements OnDestroy {
         guestToken: getGuestToken(),
         guestPhone: sData.address.phone,
         paymentMethod: method,
+        installmentProvider,
+        installmentMonths,
       })
       .pipe(
         finalize(() => this.isPlacing.set(false)),
@@ -178,7 +226,7 @@ export class CheckoutComponent implements OnDestroy {
           this.orderPlaced = true;
           this.store.clearCart();
           this.router?.navigate(['/checkout/result'], {
-            queryParams: { orderId: res.id, guest: 1, ...(method === 'COD' ? { method: 'COD' } : {}) },
+            queryParams: { orderId: res.id, guest: 1, method },
           });
         },
         error: () => {

@@ -1,38 +1,56 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideAngularModule, MapPin, Phone, Clock, ChevronRight } from 'lucide-angular';
+import { LucideAngularModule, MapPin, Phone, Clock, ChevronRight, Store, CheckCircle2 } from 'lucide-angular';
 import { HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective } from '@shared/ui/breadcrumb';
+import { HlmButtonDirective } from '@shared/ui/button';
+import { StoreService } from '@core/services/store.service';
+import { StoreDto } from '@core/models/common.model';
 
 @Component({
   selector: 'app-showroom',
-  imports: [RouterLink, LucideAngularModule, HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective],
+  standalone: true,
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    HlmBreadcrumbDirective,
+    HlmBreadcrumbLinkDirective,
+    HlmBreadcrumbCurrentDirective,
+    HlmButtonDirective,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './showroom.component.html',
 })
-export class ShowroomComponent {
+export class ShowroomComponent implements OnInit {
+  private storeService = inject(StoreService);
+
   readonly ChevronRight = ChevronRight;
   readonly MapPin = MapPin;
   readonly Phone = Phone;
   readonly Clock = Clock;
+  readonly StoreIcon = Store;
+  readonly CheckIcon = CheckCircle2;
 
-  showrooms = [
-    {
-      name: 'DAWN Hà Đông',
-      address: '123 Đường ABC, Quận Hà Đông, Hà Nội',
-      phone: '1900 5301',
-      hours: '8:30 - 21:00 (T2 - CN)',
-    },
-    {
-      name: 'DAWN Cầu Giấy',
-      address: '45 Đường Xuân Thủy, Quận Cầu Giấy, Hà Nội',
-      phone: '1900 5301',
-      hours: '8:30 - 21:00 (T2 - CN)',
-    },
-    {
-      name: 'DAWN Quận 1',
-      address: '88 Đường Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh',
-      phone: '1900 5301',
-      hours: '8:30 - 21:00 (T2 - CN)',
-    },
-  ];
+  selectedRegion = signal<string>('ALL');
+  stores = signal<StoreDto[]>([]);
+  loading = signal(true);
+
+  ngOnInit() {
+    this.loadStores();
+  }
+
+  setRegion(region: string) {
+    this.selectedRegion.set(region);
+    this.loadStores(region === 'ALL' ? undefined : region);
+  }
+
+  private loadStores(region?: string) {
+    this.loading.set(true);
+    this.storeService.getStores(region).subscribe({
+      next: (data) => {
+        this.stores.set(data);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
+    });
+  }
 }

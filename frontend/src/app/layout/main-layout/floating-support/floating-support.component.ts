@@ -33,7 +33,7 @@ import { HlmTooltipDirective } from '@shared/ui/tooltip';
           class="w-5 h-5 text-primary group-hover:rotate-45 transition-transform"
         />
         <span
-          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md hidden sm:block"
         >
           Build PC theo yêu cầu
         </span>
@@ -49,7 +49,7 @@ import { HlmTooltipDirective } from '@shared/ui/tooltip';
       >
         <lucide-angular [img]="MessageCircleIcon" class="w-5 h-5" />
         <span
-          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md hidden sm:block"
         >
           Chat Zalo tư vấn 24/7
         </span>
@@ -61,7 +61,7 @@ import { HlmTooltipDirective } from '@shared/ui/tooltip';
         class="group relative flex items-center justify-center w-12 h-12 rounded-full bg-primary text-white shadow-lg shadow-primary/30 hover:shadow-xl hover:bg-primary-dark hover:scale-105 active:scale-95 transition-all"
         title="Hotline tư vấn: 1900 5301"
       >
-        <lucide-angular [img]="PhoneIcon" class="w-5 h-5 group-hover:animate-bounce text-white" />
+        <lucide-angular [img]="PhoneIcon" class="w-5 h-5 group-hover:scale-110 transition-transform duration-200 text-white" />
         <span class="absolute -top-1 -right-1 flex h-3.5 w-3.5">
           <span
             class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"
@@ -71,7 +71,7 @@ import { HlmTooltipDirective } from '@shared/ui/tooltip';
           ></span>
         </span>
         <span
-          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+          class="pointer-events-none absolute right-full mr-2.5 px-2.5 py-1 rounded-lg bg-surface-dark dark:bg-surface text-surface text-[11px] font-semibold whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-md hidden sm:block"
         >
           Hotline: 1900 5301
         </span>

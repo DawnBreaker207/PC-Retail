@@ -1,17 +1,17 @@
 <header class="fixed top-0 left-0 right-0 z-50 transition-colors duration-200">
   <!-- Top utility promo bar -->
   <div class="hidden lg:block bg-surface dark:bg-surface-dark border-b border-border/70 dark:border-border-dark/70 transition-colors duration-200">
-    <div class="max-w-screen-2xl mx-auto flex items-center justify-between h-8 px-4 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold text-[11px]">
+    <div class="max-w-screen-2xl mx-auto flex items-center justify-between h-8 px-4 text-xs min-w-0">
+      <div class="flex items-center gap-2 min-w-0 overflow-hidden">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold text-[11px] shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
           DAWN SPECIAL
         </span>
-        <a routerLink="/khuyen-mai" class="text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary transition-colors">
+        <a routerLink="/khuyen-mai" class="text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary transition-colors truncate">
           PC Gaming GVN Thế hệ mới — Tặng gói bảo hành vàng tận nơi
         </a>
       </div>
-      <div class="flex items-center gap-5 text-muted dark:text-muted-dark">
+      <div class="flex items-center gap-4 text-muted dark:text-muted-dark shrink-0">
         <a href="tel:19005301" class="hover:text-primary transition-colors flex items-center gap-1.5 font-medium">
           <lucide-angular [img]="Phone" class="w-3.5 h-3.5 text-primary" />
           <span>Hotline: <strong class="text-ink dark:text-ink-dark">1900 5301</strong></span>
@@ -20,6 +20,11 @@
         <a routerLink="/he-thong-showroom" class="hover:text-primary transition-colors">Hệ thống Showroom</a>
         <span class="text-border dark:text-border-dark">|</span>
         <a routerLink="/tra-cuu-don-hang" class="hover:text-primary transition-colors">Tra cứu đơn hàng</a>
+        <span class="text-border dark:text-border-dark">|</span>
+        <a routerLink="/tra-cuu-bao-hanh" class="hover:text-primary transition-colors flex items-center gap-1 font-semibold text-primary">
+          <lucide-angular [img]="ShieldCheck" class="w-3.5 h-3.5 text-primary" />
+          <span>Tra cứu bảo hành</span>
+        </a>
       </div>
     </div>
   </div>
@@ -50,7 +55,7 @@
       </a>
 
       <!-- Desktop Search Bar & Predictive Dropdown (Chuẩn GearVN / HACOM) -->
-      <div class="hidden sm:block flex-1 max-w-2xl mx-auto search-box-container relative">
+      <div class="hidden sm:flex flex-1 max-w-2xl mx-auto search-box-container relative">
         <div class="relative group">
           <input
             #searchInput
@@ -411,6 +416,14 @@
           <a routerLink="/he-thong-showroom" class="flex items-center gap-2 hover:text-primary transition-colors" (click)="showMobileMenu.set(false)">
             <lucide-angular [img]="MapPin" class="w-4 h-4 text-primary" />
             <span>Hệ thống Showroom chính hãng</span>
+          </a>
+          <a routerLink="/tra-cuu-don-hang" class="flex items-center gap-2 hover:text-primary transition-colors" (click)="showMobileMenu.set(false)">
+            <lucide-angular [img]="FileText" class="w-4 h-4 text-primary" />
+            <span>Tra cứu đơn hàng</span>
+          </a>
+          <a routerLink="/tra-cuu-bao-hanh" class="flex items-center gap-2 hover:text-primary transition-colors font-semibold text-primary" (click)="showMobileMenu.set(false)">
+            <lucide-angular [img]="ShieldCheck" class="w-4 h-4 text-primary" />
+            <span>Tra cứu bảo hành chính hãng</span>
           </a>
           <button
             type="button"

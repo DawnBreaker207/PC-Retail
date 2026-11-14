@@ -4,6 +4,7 @@ import { HeaderComponent } from './header/header.component';
 import { MegaMenuComponent } from './mega-menu/mega-menu.component';
 import { FooterComponent } from './footer/footer.component';
 import { FloatingSupportComponent } from './floating-support/floating-support.component';
+import { CommandPaletteComponent } from '@shared/components/command-palette/command-palette.component';
 
 @Component({
   selector: 'app-main-layout',
@@ -14,6 +15,7 @@ import { FloatingSupportComponent } from './floating-support/floating-support.co
     MegaMenuComponent,
     FooterComponent,
     FloatingSupportComponent,
+    CommandPaletteComponent,
   ],
   templateUrl: './main-layout.html',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -29,6 +29,7 @@ import {
   ArrowRight,
   TrendingUp,
   Truck,
+  ShieldCheck,
 } from 'lucide-angular';
 import { ThemeService } from '@core/services/theme.service';
 import { AuthService } from '@core/auth/auth.service';
@@ -83,6 +84,7 @@ export class HeaderComponent {
   readonly ArrowRight = ArrowRight;
   readonly TrendingUp = TrendingUp;
   readonly Truck = Truck;
+  readonly ShieldCheck = ShieldCheck;
 
   private router = inject(Router);
   private themeService = inject(ThemeService);

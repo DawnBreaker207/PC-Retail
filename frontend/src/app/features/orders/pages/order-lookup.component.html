@@ -1,68 +1,404 @@
-<div class="max-w-2xl mx-auto px-4 py-6 lg:py-8">
+<div class="max-w-4xl mx-auto px-4 py-6 lg:py-8 min-h-[70vh]">
+  <!-- Breadcrumb -->
   <nav class="flex items-center gap-1.5 text-xs text-muted dark:text-muted-dark mb-4">
     <a routerLink="/" class="hover:text-primary transition-colors">Trang chủ</a>
     <lucide-angular [img]="ChevronRight" class="w-3.5 h-3.5 text-muted/60" />
-    <span class="text-ink dark:text-ink-dark font-medium">Tra cứu đơn hàng</span>
+    <span class="text-ink dark:text-ink-dark font-medium">
+      {{ activeTab() === 'order' ? 'Tra cứu đơn hàng' : 'Tra cứu bảo hành' }}
+    </span>
   </nav>
 
-  <h1 class="text-xl lg:text-2xl font-bold mb-2 text-ink dark:text-ink-dark">Tra cứu đơn hàng</h1>
-  <p class="text-sm text-muted dark:text-muted-dark mb-6">Nhập mã đơn hàng và số điện thoại đã đặt để xem trạng thái đơn hàng.</p>
-
-  <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col sm:flex-row gap-3 items-start mb-8">
-    <div class="flex-1 w-full">
-      <input hlmInput formControlName="orderId" placeholder="Mã đơn hàng (VD: 2001)" class="w-full" />
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-2xl lg:text-3xl font-extrabold text-ink dark:text-ink-dark tracking-tight">
+        {{ activeTab() === 'order' ? 'Tra cứu thông tin đơn hàng' : 'Tra cứu bảo hành & RMA' }}
+      </h1>
+      <p class="text-xs sm:text-sm text-muted dark:text-muted-dark mt-1">
+        Kiểm tra trạng thái xử lý đơn hàng, tiến độ vận chuyển và tra cứu hạn bảo hành chính hãng.
+      </p>
     </div>
-    <div class="flex-1 w-full">
-      <input hlmInput formControlName="phone" placeholder="Số điện thoại đặt hàng" class="w-full" />
-    </div>
-    <button hlmBtn type="submit" [disabled]="form.invalid || isLoading()" class="w-full sm:w-auto px-6 shrink-0">
-      @if (isLoading()) {
-        <lucide-angular [img]="Loader2" class="w-4 h-4 mr-2 animate-spin" />
-      } @else {
-        <lucide-angular [img]="Search" class="w-4 h-4 mr-2" />
-      }
-      Tra cứu
-    </button>
-  </form>
 
+    <!-- Tab Switcher -->
+    <div class="inline-flex rounded-xl p-1 bg-surface dark:bg-surface-dark border border-border/70 shadow-xs shrink-0 self-start sm:self-center">
+      <button
+        type="button"
+        (click)="setTab('order')"
+        class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+        [class.bg-primary]="activeTab() === 'order'"
+        [class.text-white]="activeTab() === 'order'"
+        [class.shadow-xs]="activeTab() === 'order'"
+        [class.text-muted]="activeTab() !== 'order'"
+      >
+        <lucide-angular [img]="TruckIcon" class="w-3.5 h-3.5" />
+        <span>Tiến độ Đơn hàng</span>
+      </button>
+      <button
+        type="button"
+        (click)="setTab('warranty')"
+        class="flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer"
+        [class.bg-primary]="activeTab() === 'warranty'"
+        [class.text-white]="activeTab() === 'warranty'"
+        [class.shadow-xs]="activeTab() === 'warranty'"
+        [class.text-muted]="activeTab() !== 'warranty'"
+      >
+        <lucide-angular [img]="ShieldCheckIcon" class="w-3.5 h-3.5" />
+        <span>Bảo hành chính hãng</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Search Card -->
+  <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 shadow-xs p-5 sm:p-6 mb-8">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <div>
+          <label class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
+            Mã đơn hàng <span class="text-primary">*</span>
+          </label>
+          <div class="relative">
+            <input
+              hlmInput
+              formControlName="orderId"
+              placeholder="VD: 1001 hoặc ORD-1001"
+              class="w-full pl-9 text-xs sm:text-sm rounded-xl"
+            />
+            <lucide-angular [img]="PackageIcon" class="size-4 text-muted/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
+            Số điện thoại đặt hàng <span class="text-primary">*</span>
+          </label>
+          <div class="relative">
+            <input
+              hlmInput
+              formControlName="phone"
+              placeholder="VD: 0912345678"
+              class="w-full pl-9 text-xs sm:text-sm rounded-xl"
+            />
+            <lucide-angular [img]="PhoneIcon" class="size-4 text-muted/60 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+        <span class="text-[11px] text-muted dark:text-muted-dark flex items-center gap-1.5">
+          <lucide-angular [img]="HelpCircleIcon" class="size-3.5 text-primary" />
+          Mã đơn hàng được gửi kèm trong email hoặc SMS xác nhận khi bạn hoàn tất đặt hàng.
+        </span>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="form.invalid || isLoading()"
+          class="w-full sm:w-auto px-7 h-11 rounded-xl text-xs sm:text-sm font-bold bg-primary text-white shadow-xs hover:shadow-md transition-all cursor-pointer"
+        >
+          @if (isLoading()) {
+            <lucide-angular [img]="Loader2" class="w-4 h-4 mr-2 animate-spin" />
+            Đang tìm kiếm...
+          } @else {
+            <lucide-angular [img]="Search" class="w-4 h-4 mr-2" />
+            Tra cứu ngay
+          }
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Search Results -->
   @if (searched()) {
     @if (order(); as o) {
-      <div class="bg-surface dark:bg-surface-dark rounded-card border border-border/80 dark:border-border-dark/80 shadow-sm p-5 lg:p-6 animate-fade-in">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="font-semibold text-sm text-ink dark:text-ink-dark">Đơn hàng #ORD-{{ o.id }}</h2>
-          <span
-            hlmBadge
-            [variant]="o.paymentStatus === 'PAID' ? 'default' : 'secondary'"
-            class="rounded-full px-3 text-xs"
-          >
-            {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán' }}
-          </span>
-        </div>
+      <div class="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-200">
+        <!-- Main Order Header Card -->
+        <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 shadow-xs p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-border/60">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-lg font-black text-ink dark:text-ink-dark">Đơn hàng #ORD-{{ o.id }}</h2>
+                <span class="text-xs text-muted dark:text-muted-dark">({{ o.createdAt | date:'HH:mm - dd/MM/yyyy' }})</span>
+              </div>
+              <p class="text-xs text-muted dark:text-muted-dark mt-0.5">
+                Khách hàng: <strong class="text-foreground">{{ o.shippingAddress?.fullName || 'Khách hàng' }}</strong> — {{ o.shippingAddress?.phone }}
+              </p>
+            </div>
 
-        @for (sub of o.subOrders; track sub.id) {
-          <p class="text-xs text-muted dark:text-muted-dark mb-2">Trạng thái đơn: <span class="font-medium text-ink dark:text-ink-dark">{{ sub.status }}</span></p>
-          @for (item of sub.items; track item.skuId) {
-            <div class="flex items-center gap-3 py-3 border-b last:border-0 border-border/60 dark:border-border-dark/60">
-              <div class="w-12 h-12 rounded-lg bg-bg dark:bg-bg-dark flex items-center justify-center overflow-hidden shrink-0 border border-border/40">
-                <img [src]="item.imageUrl" loading="lazy" appFallbackImage alt="{{ item.name }}" class="w-full h-full object-contain p-0.5" />
+            <div class="flex flex-wrap items-center gap-2">
+              <span
+                hlmBadge
+                [variant]="o.paymentStatus === 'PAID' ? 'default' : 'secondary'"
+                class="rounded-full px-3 py-1 text-xs font-bold"
+              >
+                {{ o.paymentStatus === 'PAID' ? '✓ Đã thanh toán' : 'Chờ thanh toán' }}
+              </span>
+
+              @if (o.paymentMethod) {
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
+                  <lucide-angular [img]="CreditCardIcon" class="size-3" />
+                  {{ o.paymentMethod === 'ONLINE' ? 'VNPay / Thẻ ngân hàng' : (o.paymentMethod === 'INSTALLMENT' ? 'Trả góp 0%' : 'Thanh toán COD') }}
+                </span>
+              }
+            </div>
+          </div>
+
+          <!-- Order Status Stepper -->
+          @if (o.subOrders && o.subOrders[0]; as firstSub) {
+            <div class="pt-6 pb-2">
+              <p class="text-xs font-bold text-muted dark:text-muted-dark uppercase tracking-wider mb-4">Tiến trình đơn hàng:</p>
+              <div class="grid grid-cols-5 gap-1 sm:gap-2 relative">
+                @for (step of statusSteps; track step.key; let idx = $index) {
+                  <div class="flex flex-col items-center text-center group">
+                    <div
+                      class="w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs transition-colors mb-2"
+                      [class.bg-primary]="idx <= getStepIndex(firstSub.status)"
+                      [class.text-white]="idx <= getStepIndex(firstSub.status)"
+                      [class.bg-bg]="idx > getStepIndex(firstSub.status)"
+                      [class.text-muted]="idx > getStepIndex(firstSub.status)"
+                      [class.border]="idx > getStepIndex(firstSub.status)"
+                      [class.border-border/80]="idx > getStepIndex(firstSub.status)"
+                    >
+                      @if (idx < getStepIndex(firstSub.status)) {
+                        <lucide-angular [img]="CheckCircleIcon" class="size-4" />
+                      } @else if (idx === getStepIndex(firstSub.status)) {
+                        <lucide-angular [img]="ClockIcon" class="size-4 animate-pulse" />
+                      } @else {
+                        {{ idx + 1 }}
+                      }
+                    </div>
+                    <span
+                      class="text-[10px] sm:text-xs font-semibold leading-tight break-words hyphens-auto text-center"
+                      [class.text-primary]="idx === getStepIndex(firstSub.status)"
+                      [class.text-foreground]="idx < getStepIndex(firstSub.status)"
+                      [class.text-muted]="idx > getStepIndex(firstSub.status)"
+                    >
+                      {{ step.label }}
+                    </span>
+                  </div>
+                }
               </div>
-              <div class="flex-1 min-w-0">
-                <p class="font-medium text-sm line-clamp-2 text-ink dark:text-ink-dark">{{ item.name }}</p>
-                <p class="text-xs text-muted dark:text-muted-dark">x{{ item.quantity }}</p>
-              </div>
-              <span class="font-semibold text-primary text-sm">{{ item.unitPrice * item.quantity | currencyFormat }}</span>
             </div>
           }
-          <div class="flex justify-between items-baseline mt-4 pt-3 border-t border-border/50">
-            <span class="text-sm font-semibold text-ink dark:text-ink-dark">Tổng tiền</span>
-            <span class="text-primary text-lg font-bold">{{ sub.finalAmount | currencyFormat }}</span>
+        </div>
+
+        <!-- Tab 1 View: Order Details & Tracking -->
+        @if (activeTab() === 'order') {
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Left: Items List -->
+            <div class="md:col-span-2 space-y-4">
+              @for (sub of o.subOrders; track sub.id) {
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 p-5 shadow-xs">
+                  <div class="flex items-center justify-between mb-3 pb-3 border-b border-border/50">
+                    <div class="flex items-center gap-2">
+                      <lucide-angular [img]="PackageIcon" class="size-4 text-primary" />
+                      <span class="font-bold text-xs sm:text-sm text-foreground">Gói hàng kiện #{{ sub.id }}</span>
+                    </div>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-primary/10 text-primary">
+                      {{ sub.status }}
+                    </span>
+                  </div>
+
+                  <div class="space-y-3 divide-y divide-border/50">
+                    @for (item of sub.items; track item.skuId) {
+                      <div class="flex items-center gap-3.5 pt-3 first:pt-0">
+                        <div class="size-14 rounded-xl bg-bg dark:bg-bg-dark border border-border/50 overflow-hidden shrink-0 flex items-center justify-center p-1">
+                          <img
+                            [src]="item.imageUrl || item.primaryImageUrl"
+                            loading="lazy"
+                            appFallbackImage
+                            [alt]="item.name || item.skuName"
+                            class="w-full h-full object-contain"
+                          />
+                        </div>
+                        <div class="flex-1 min-w-0">
+                          <p class="text-xs sm:text-sm font-semibold text-ink dark:text-ink-dark line-clamp-2">
+                            {{ item.name || item.skuName }}
+                          </p>
+                          <div class="flex items-center gap-3 text-xs text-muted dark:text-muted-dark mt-1">
+                            <span>Số lượng: <strong class="text-foreground">{{ item.quantity }}</strong></span>
+                            <span>×</span>
+                            <span>{{ item.unitPrice | currencyFormat }}</span>
+                          </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                          <span class="text-xs sm:text-sm font-bold text-primary">
+                            {{ item.unitPrice * item.quantity | currencyFormat }}
+                          </span>
+                        </div>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            <!-- Right: Shipping & Summary -->
+            <div class="md:col-span-1 space-y-4">
+              <!-- Shipping info -->
+              @if (o.shippingAddress; as addr) {
+                <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 p-5 shadow-xs">
+                  <div class="flex items-center gap-2 mb-3 text-xs font-bold uppercase tracking-wider text-primary">
+                    <lucide-angular [img]="MapPinIcon" class="size-4" />
+                    <span>Địa chỉ giao hàng</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold text-foreground">{{ addr.fullName }}</p>
+                  <p class="text-xs text-muted dark:text-muted-dark mt-0.5">{{ addr.phone }}</p>
+                  <p class="text-xs text-muted dark:text-muted-dark mt-1 leading-relaxed">
+                    {{ addr.street }}, {{ addr.district }}, {{ addr.city }}
+                  </p>
+                </div>
+              }
+
+              <!-- Pricing summary -->
+              <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 p-5 shadow-xs">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-muted dark:text-muted-dark mb-3">Tóm tắt thanh toán</h3>
+                <div class="space-y-2 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-muted dark:text-muted-dark">Tổng tiền hàng:</span>
+                    <span class="font-semibold text-foreground">{{ o.totalAmount | currencyFormat }}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-muted dark:text-muted-dark">Phí vận chuyển:</span>
+                    <span class="text-emerald-600 font-semibold">Miễn phí</span>
+                  </div>
+                  <div class="pt-3 mt-3 border-t border-border/60 flex justify-between items-baseline">
+                    <span class="font-bold text-sm text-foreground">Tổng thanh toán:</span>
+                    <span class="text-lg font-black text-primary">{{ o.totalAmount | currencyFormat }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Tab 2 View: Warranty Items & RMA -->
+        @if (activeTab() === 'warranty') {
+          <div class="space-y-4">
+            <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark/80 p-5 shadow-xs">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                  <div class="size-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                    <lucide-angular [img]="ShieldCheckIcon" class="size-5" />
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-bold text-ink dark:text-ink-dark">Thiết bị & Linh kiện đang được bảo hành</h3>
+                    <p class="text-xs text-muted dark:text-muted-dark">Tất cả sản phẩm đều được kích hoạt bảo hành điện tử chính hãng DAWN.</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  class="rounded-xl text-xs font-bold border-primary text-primary hover:bg-primary/10 cursor-pointer"
+                  (click)="openWarrantyClaim()"
+                >
+                  <lucide-angular [img]="WrenchIcon" class="size-3.5 mr-1.5" />
+                  Gửi yêu cầu bảo hành nhanh
+                </button>
+              </div>
+
+              <!-- Warranty items list -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                @for (w of warrantyItems(); track w.id) {
+                  <div class="rounded-xl border border-border/60 dark:border-border-dark/60 bg-bg/50 dark:bg-bg-dark/50 p-4 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <span class="size-1.5 rounded-full bg-emerald-500"></span>
+                          Đang bảo hành
+                        </span>
+                        <span class="text-[11px] font-mono text-muted dark:text-muted-dark">{{ w.serialNumber || 'SN: DAWN-' + w.skuId }}</span>
+                      </div>
+                      <h4 class="text-xs sm:text-sm font-bold text-ink dark:text-ink-dark mb-1.5 line-clamp-2">
+                        {{ w.skuName }}
+                      </h4>
+                      <div class="space-y-1 text-xs text-muted dark:text-muted-dark">
+                        <p>Thời hạn bảo hành: <strong class="text-foreground">{{ w.shopMonths }} tháng</strong> (Hãng: {{ w.mfrMonths }} tháng)</p>
+                        <p>Hạn bảo hành tới: <strong class="text-foreground">{{ w.expiresAt | date:'dd/MM/yyyy' }}</strong></p>
+                      </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-border/40 flex items-center justify-between">
+                      <span class="text-[11px] text-muted">1 đổi 1 trong 30 ngày</span>
+                      <button
+                        type="button"
+                        class="text-xs font-bold text-primary hover:underline cursor-pointer"
+                        (click)="openWarrantyClaim(w, w.subOrderId)"
+                      >
+                        Báo lỗi / Sửa chữa →
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
           </div>
         }
       </div>
     } @else {
-      <div class="text-center py-10 bg-surface dark:bg-surface-dark rounded-card border border-border/60 text-muted dark:text-muted-dark text-sm animate-fade-in">
-        Không tìm thấy đơn hàng khớp với mã đơn và số điện thoại đã nhập.
+      <!-- Empty State -->
+      <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-dashed border-border/80 dark:border-border-dark/80 p-8 sm:p-12 text-center animate-in fade-in duration-200">
+        <div class="size-16 rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center mx-auto mb-4">
+          <lucide-angular [img]="AlertCircleIcon" class="size-8" />
+        </div>
+        <h3 class="text-base font-bold text-ink dark:text-ink-dark mb-1">Không tìm thấy đơn hàng phù hợp</h3>
+        <p class="text-xs sm:text-sm text-muted dark:text-muted-dark max-w-md mx-auto mb-6">
+          Vui lòng kiểm tra lại <strong>Mã đơn hàng</strong> và <strong>Số điện thoại</strong> đặt hàng để đảm bảo tính chính xác, hoặc liên hệ Hotline để được nhân viên hỗ trợ trực tiếp.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="tel:19005301"
+            hlmBtn
+            variant="default"
+            class="h-10 px-5 rounded-xl text-xs font-semibold text-white bg-primary shadow-xs"
+          >
+            <lucide-angular [img]="PhoneIcon" class="size-3.5 mr-1.5" />
+            Gọi Hotline: 1900 5301
+          </a>
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            class="h-10 px-5 rounded-xl text-xs font-semibold"
+            (click)="searched.set(false)"
+          >
+            Thử tìm lại
+          </button>
+        </div>
       </div>
     }
+  }
+
+  <!-- Trust policy cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12 pt-8 border-t border-border/60">
+    <div class="p-4 rounded-xl bg-surface dark:bg-surface-dark border border-border/60 flex items-start gap-3">
+      <lucide-angular [img]="ShieldCheckIcon" class="size-5 text-primary shrink-0 mt-0.5" />
+      <div>
+        <h4 class="text-xs font-bold text-foreground mb-0.5">Cam kết 100% Chính hãng</h4>
+        <p class="text-[11px] text-muted dark:text-muted-dark">Xuất xứ minh bạch, đầy đủ hóa đơn VAT và bảo hành hãng.</p>
+      </div>
+    </div>
+    <div class="p-4 rounded-xl bg-surface dark:bg-surface-dark border border-border/60 flex items-start gap-3">
+      <lucide-angular [img]="RotateCcwIcon" class="size-5 text-primary shrink-0 mt-0.5" />
+      <div>
+        <h4 class="text-xs font-bold text-foreground mb-0.5">Đổi trả 1-đổi-1 trong 30 ngày</h4>
+        <p class="text-[11px] text-muted dark:text-muted-dark">Áp dụng cho mọi linh kiện và PC phát sinh lỗi từ nhà sản xuất.</p>
+      </div>
+    </div>
+    <div class="p-4 rounded-xl bg-surface dark:bg-surface-dark border border-border/60 flex items-start gap-3">
+      <lucide-angular [img]="StoreIcon" class="size-5 text-primary shrink-0 mt-0.5" />
+      <div>
+        <h4 class="text-xs font-bold text-foreground mb-0.5">Showroom Toàn quốc</h4>
+        <p class="text-[11px] text-muted dark:text-muted-dark">Trực tiếp hỗ trợ kỹ thuật và bảo hành nhanh tại cửa hàng.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Warranty Claim Modal -->
+  @if (warrantyModalOpen()) {
+    <app-warranty-claim-modal
+      [subOrderId]="selectedSubOrderId()"
+      [warrantyItem]="selectedWarrantyItem()"
+      (closed)="warrantyModalOpen.set(false)"
+      (submitted)="onWarrantyClaimSubmitted()"
+    />
   }
 </div>

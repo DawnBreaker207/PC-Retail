@@ -10,12 +10,12 @@
       </a>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-3 sm:gap-4">
+    <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 gap-2.5 sm:gap-4">
       @for (cat of categories; track cat.id) {
         <a
           [routerLink]="['/products']"
           [queryParams]="{ category: cat.slug }"
-          class="flex flex-col items-center gap-2.5 p-3.5 rounded-2xl bg-bg dark:bg-bg-dark border border-border/60 dark:border-border-dark/60 hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md hover:shadow-primary/5 transition-all duration-300 group"
+          class="flex flex-col items-center gap-2 p-3 sm:p-3.5 rounded-2xl bg-bg dark:bg-bg-dark border border-border/60 dark:border-border-dark/60 hover:border-primary/50 dark:hover:border-primary/50 hover:shadow-md hover:shadow-primary/5 transition-all duration-300 group"
         >
           <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden bg-surface dark:bg-surface-dark p-1 border border-border/40 group-hover:scale-108 transition-transform duration-300 shadow-2xs">
             <img [src]="cat.imageUrl" loading="lazy" appFallbackImage [alt]="cat.name" class="w-full h-full object-cover rounded-lg" />

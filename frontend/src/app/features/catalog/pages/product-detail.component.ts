@@ -33,8 +33,11 @@ import {
   Building2,
   CreditCard,
   X,
+  Bell,
+  CalendarClock,
 } from 'lucide-angular';
 import { HlmBadgeDirective } from '@shared/ui/badge';
+import { HlmInputDirective } from '@shared/ui/input';
 import { HlmSeparatorDirective } from '@shared/ui/separator';
 import { HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective } from '@shared/ui/breadcrumb';
 import { HlmButtonDirective } from '@shared/ui/button';
@@ -58,14 +61,20 @@ import {
 } from '@shared/ui/dialog';
 import { MockDataService } from '@core/services/mock-data.service';
 import { SeoService } from '@core/services/seo.service';
+import { JsonLdService } from '@core/services/json-ld.service';
 import { HttpClient } from '@angular/common/http';
 import { catchError, of, forkJoin } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
-import { Sku, Review } from '@core/models/common.model';
+import { Sku, Review, StoreDto, InstallmentPlanDto, SkuRatingSummary } from '@core/models/common.model';
 import { CartStore } from '@features/cart/store/cart.store';
 import { WishlistStore } from '@features/wishlist/store/wishlist.store';
 import { RatingService } from '@core/services/rating.service';
-import { SkuRatingSummary } from '@core/models/common.model';
+import { StoreService } from '@core/services/store.service';
+import { PriceAlertService } from '@core/services/price-alert.service';
+import { PreOrderService } from '@core/services/pre-order.service';
+import { InstallmentService } from '@core/services/installment.service';
+import { ToastService } from '@core/services/toast.service';
+import { AuthService } from '@core/auth/auth.service';
 
 @Component({
   selector: 'app-product-detail',
@@ -77,6 +86,7 @@ import { SkuRatingSummary } from '@core/models/common.model';
     LucideAngularModule,
     HlmBadgeDirective,
     HlmButtonDirective,
+    HlmInputDirective,
     HlmTooltipDirective,
     CurrencyFormatPipe,
     FallbackImageDirective,
@@ -98,7 +108,7 @@ import { SkuRatingSummary } from '@core/models/common.model';
     HlmDialogDescriptionDirective,
   ],
   templateUrl: './product-detail.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './product-detail.component.css',
 })
 export class ProductDetailComponent {
@@ -106,11 +116,18 @@ export class ProductDetailComponent {
   private router = inject(Router);
   private mock = inject(MockDataService);
   private seo = inject(SeoService);
+  private jsonLd = inject(JsonLdService);
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
   cartStore = inject(CartStore);
   wishlist = inject(WishlistStore);
   private ratingService = inject(RatingService);
+  private storeService = inject(StoreService);
+  private priceAlertService = inject(PriceAlertService);
+  private preOrderService = inject(PreOrderService);
+  private installmentService = inject(InstallmentService);
+  private toast = inject(ToastService);
+  auth = inject(AuthService);
   ratingSummary = signal<SkuRatingSummary | null>(null);
 
   readonly ChevronRightIcon = ChevronRight;
@@ -134,54 +151,33 @@ export class ProductDetailComponent {
   readonly Building2Icon = Building2;
   readonly CreditCardIcon = CreditCard;
   readonly XIcon = X;
+  readonly BellIcon = Bell;
+  readonly CalendarClockIcon = CalendarClock;
 
   showShowroomList = signal(false);
   showInstallmentModal = signal(false);
+  showPriceAlertModal = signal(false);
+  showPreOrderModal = signal(false);
+
   selectedDownPayment = signal(0);
   selectedMonths = signal(12);
+  selectedInstallmentProvider = signal('HD_SAISON');
 
-  showrooms = [
-    {
-      city: 'Hà Nội',
-      name: 'Showroom Đống Đa',
-      address: '180 Thái Hà, P. Trung Liệt, Q. Đống Đa',
-      phone: '024.7305.3456',
-      stock: 'Còn hàng (3 máy)',
-      inStock: true,
-    },
-    {
-      city: 'Hà Nội',
-      name: 'Showroom Hai Bà Trưng',
-      address: '79 Trần Đại Nghĩa, P. Bách Khoa, Q. Hai Bà Trưng',
-      phone: '024.7305.8899',
-      stock: 'Còn hàng (2 máy)',
-      inStock: true,
-    },
-    {
-      city: 'TP. Hồ Chí Minh',
-      name: 'Showroom Tân Bình',
-      address: '78-80 Hoàng Hoa Thám, P.12, Q. Tân Bình',
-      phone: '028.7108.1800',
-      stock: 'Còn hàng (5 máy)',
-      inStock: true,
-    },
-    {
-      city: 'TP. Hồ Chí Minh',
-      name: 'Showroom Quận 1',
-      address: '90-92 Nguyễn Thị Minh Khai, P. Đa Kao, Q.1',
-      phone: '028.7108.6688',
-      stock: 'Còn hàng (2 máy)',
-      inStock: true,
-    },
-    {
-      city: 'TP. Hồ Chí Minh',
-      name: 'Showroom Thủ Đức',
-      address: '905 Kha Vạn Cân, P. Linh Chiểu, TP. Thủ Đức',
-      phone: '028.7108.9922',
-      stock: 'Liên hệ trước',
-      inStock: false,
-    },
-  ];
+  priceAlertTarget = signal<number>(0);
+  priceAlertEmail = signal<string>('');
+  isSubmittingPriceAlert = signal(false);
+
+  preOrderQty = signal<number>(1);
+  preOrderEmail = signal<string>('');
+  isSubmittingPreOrder = signal(false);
+
+  storeList = signal<StoreDto[]>([]);
+  installmentPlans = signal<InstallmentPlanDto[]>([]);
+
+  isPreOrder = computed(() => {
+    const p = this.product();
+    return p?.status === 'PRE_ORDER' || (p?.stockAvailable === 0 && !!p?.expectedArrivalDate);
+  });
 
   installmentMonthly = computed(() => {
     const p = this.product();
@@ -214,10 +210,94 @@ export class ProductDetailComponent {
   });
 
   constructor() {
+    this.destroyRef.onDestroy(() => {
+      this.jsonLd.removeData();
+    });
+    this.loadStores();
+    this.loadInstallmentPlans();
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const slug = params.get('slug');
       if (slug) this.loadProduct(slug);
     });
+  }
+
+  private loadStores() {
+    this.storeService
+      .getStores()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((stores) => this.storeList.set(stores));
+  }
+
+  private loadInstallmentPlans() {
+    this.installmentService
+      .getPlans()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((plans) => {
+        this.installmentPlans.set(plans);
+        if (plans.length > 0) {
+          this.selectedInstallmentProvider.set(plans[0].provider);
+        }
+      });
+  }
+
+  openPriceAlertModal(p: Sku) {
+    this.priceAlertTarget.set(Math.round(p.price * 0.9));
+    this.priceAlertEmail.set(this.auth.currentUser()?.email || '');
+    this.showPriceAlertModal.set(true);
+  }
+
+  openPreOrderModal(p: Sku) {
+    this.preOrderQty.set(1);
+    this.preOrderEmail.set(this.auth.currentUser()?.email || '');
+    this.showPreOrderModal.set(true);
+  }
+
+  submitPriceAlert(p: Sku) {
+    const target = this.priceAlertTarget();
+    const email = this.priceAlertEmail().trim();
+    if (!target || target <= 0 || !email) {
+      this.toast.error('Vui lòng nhập giá mục tiêu hợp lệ và email');
+      return;
+    }
+    this.isSubmittingPriceAlert.set(true);
+    this.priceAlertService
+      .subscribe(p.id, target, email)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmittingPriceAlert.set(false);
+          this.showPriceAlertModal.set(false);
+          this.toast.success(`Đã đăng ký theo dõi giá! Chúng tôi sẽ gửi email tới ${email} khi giá giảm.`);
+        },
+        error: (err) => {
+          this.isSubmittingPriceAlert.set(false);
+          this.toast.error('Không thể đăng ký cảnh báo giá. Vui lòng đăng nhập hoặc thử lại.');
+        },
+      });
+  }
+
+  submitPreOrder(p: Sku) {
+    const qty = this.preOrderQty();
+    const email = this.preOrderEmail().trim();
+    if (!qty || qty <= 0 || !email) {
+      this.toast.error('Vui lòng nhập số lượng và email hợp lệ');
+      return;
+    }
+    this.isSubmittingPreOrder.set(true);
+    this.preOrderService
+      .register(p.id, qty, email)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.isSubmittingPreOrder.set(false);
+          this.showPreOrderModal.set(false);
+          this.toast.success(`Đã đăng ký đặt trước ${qty} sản phẩm thành công!`);
+        },
+        error: (err) => {
+          this.isSubmittingPreOrder.set(false);
+          this.toast.error('Không thể gửi yêu cầu đặt trước. Vui lòng đăng nhập hoặc thử lại.');
+        },
+      });
   }
 
   private loadProduct(slug: string) {
@@ -231,6 +311,17 @@ export class ProductDetailComponent {
             this.product.set(p);
             this.selectedImage.set(p.imageUrls[0] || '');
             this.seo.setProduct(p);
+            this.jsonLd.setProductSchema({
+              name: p.name,
+              description: p.specs ? Object.values(p.specs).join(', ') : undefined,
+              imageUrls: p.imageUrls,
+              price: p.price,
+              brandName: p.brandName,
+              sku: p.id,
+              inStock: p.status === 'ACTIVE',
+              rating: p.rating,
+              reviewCount: p.reviewCount,
+            });
             this.trackView(p);
             this.loadReviews();
             this.loadRelated(slug);

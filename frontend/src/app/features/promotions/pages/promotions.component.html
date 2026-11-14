@@ -68,7 +68,8 @@
             type="button"
             hlmBtn
             size="sm"
-            (click)="copyVoucher(vc.code)"
+            [cdkCopyToClipboard]="vc.code"
+            (cdkCopyToClipboardCopied)="onVoucherCopied(vc.code, $event)"
             [class]="copiedCode() === vc.code ? 'bg-emerald-500 hover:bg-emerald-500/90' : ''"
           >
             @if (copiedCode() === vc.code) {

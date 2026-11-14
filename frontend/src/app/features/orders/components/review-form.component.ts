@@ -32,7 +32,7 @@ import { OrderItem } from '@core/models/common.model';
     HlmDialogFooterDirective,
   ],
   templateUrl: './review-form.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './review-form.component.css',
 })
 export class ReviewFormComponent {
@@ -110,7 +110,7 @@ export class ReviewFormComponent {
         orderItemId: this.item().id,
         skuId: this.item().skuId || this.item().id,
         rating: this.rating(),
-        comment: this.comment(),
+        comment: this.comment().trim().replace(/<[^>]*>/g, '').slice(0, 1000),
         images: this.uploadedImages(),
       })
       .subscribe({

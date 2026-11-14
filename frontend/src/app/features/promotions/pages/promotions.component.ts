@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, of } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { RouterLink } from '@angular/router';
+import { ClipboardModule } from '@angular/cdk/clipboard';
 import { LucideAngularModule, ChevronRight, Ticket, Copy, Check } from 'lucide-angular';
 import { HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective } from '@shared/ui/breadcrumb';
 import { FlashSaleSectionComponent } from '@features/home/components/flash-sale-section.component';
@@ -23,8 +24,18 @@ interface VoucherItem {
 @Component({
   selector: 'app-promotions',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, FlashSaleSectionComponent, FallbackImageDirective, HlmButtonDirective, HlmBreadcrumbDirective, HlmBreadcrumbLinkDirective, HlmBreadcrumbCurrentDirective],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [
+    RouterLink,
+    LucideAngularModule,
+    FlashSaleSectionComponent,
+    FallbackImageDirective,
+    HlmButtonDirective,
+    HlmBreadcrumbDirective,
+    HlmBreadcrumbLinkDirective,
+    HlmBreadcrumbCurrentDirective,
+    ClipboardModule,
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './promotions.component.html',
 })
 export class PromotionsComponent {
@@ -81,6 +92,18 @@ export class PromotionsComponent {
       .get<unknown[]>(ApiEndpoints.promotion.flashSalesActive)
       .pipe(catchError(() => of([])))
       .subscribe((list) => this.activeFlashSales.set(Array.isArray(list) ? list : []));
+  }
+
+  onVoucherCopied(code: string, success: boolean): void {
+    if (success) {
+      this.copiedCode.set(code);
+      this.toast.success(`Đã sao chép mã voucher ${code}! Dán tại giỏ hàng để nhận giảm giá.`);
+      setTimeout(() => {
+        if (this.copiedCode() === code) this.copiedCode.set(null);
+      }, 3000);
+    } else {
+      this.copyVoucher(code);
+    }
   }
 
   copyVoucher(code: string): void {

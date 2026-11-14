@@ -1,24 +1,36 @@
-<div class="flex items-start gap-3 sm:gap-4 p-4 sm:p-5 bg-surface dark:bg-surface-dark rounded-xl border border-border/80 dark:border-border-dark/80 shadow-xs hover:shadow-sm transition-all duration-300">
-  <input
-    type="checkbox"
-    [checked]="item().selected"
-    (change)="toggleSelect()"
-    [attr.aria-label]="'Chọn sản phẩm ' + item().name"
-    class="size-4.5 rounded border-border text-primary focus:ring-primary mt-1.5 cursor-pointer accent-primary"
-  />
+<div class="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 p-3.5 sm:p-5 bg-surface dark:bg-surface-dark rounded-xl border border-border/80 dark:border-border-dark/80 shadow-xs hover:shadow-sm transition-all duration-300">
+  <div class="flex items-center gap-3 w-full sm:w-auto">
+    <input
+      type="checkbox"
+      [checked]="item().selected"
+      (change)="toggleSelect()"
+      [attr.aria-label]="'Chọn sản phẩm ' + item().name"
+      class="size-4.5 rounded border-border text-primary focus:ring-primary cursor-pointer accent-primary shrink-0"
+    />
 
-  <a [routerLink]="['/products', item().slug]" class="shrink-0 group">
-    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-bg dark:bg-bg-dark flex items-center justify-center overflow-hidden border border-border/60">
-      <img
-        [src]="item().imageUrl"
-        [alt]="item().name"
-        loading="lazy"
-        class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-300"
-      />
+    <a [routerLink]="['/products', item().slug]" class="shrink-0 group">
+      <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-bg dark:bg-bg-dark flex items-center justify-center overflow-hidden border border-border/60">
+        <img
+          [src]="item().imageUrl"
+          [alt]="item().name"
+          loading="lazy"
+          class="w-full h-full object-contain p-1 group-hover:scale-105 transition-transform duration-300"
+        />
+      </div>
+    </a>
+
+    <div class="flex-1 min-w-0 sm:hidden">
+      <a
+        [routerLink]="['/products', item().slug]"
+        class="font-medium text-xs line-clamp-2 hover:text-primary transition-colors duration-200 text-foreground"
+      >
+        {{ item().name }}
+      </a>
+      <p class="text-[11px] text-muted dark:text-muted-dark mt-0.5 font-medium">{{ item().brandName }}</p>
     </div>
-  </a>
+  </div>
 
-  <div class="flex-1 min-w-0">
+  <div class="flex-1 min-w-0 hidden sm:block">
     <a
       [routerLink]="['/products', item().slug]"
       class="font-medium text-sm sm:text-base line-clamp-2 hover:text-primary transition-colors duration-200 text-foreground"
@@ -28,11 +40,11 @@
     <p class="text-xs text-muted dark:text-muted-dark mt-1 font-medium">{{ item().brandName }}</p>
   </div>
 
-  <div class="text-right shrink-0 min-w-0 flex flex-col items-end">
+  <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40 shrink-0">
     <p class="text-primary font-bold text-sm sm:text-base">{{ item().price | currencyFormat }}</p>
 
     <!-- Stepper Quantity Input -->
-    <div class="flex items-center border border-border dark:border-border-dark rounded-lg overflow-hidden bg-bg dark:bg-bg-dark mt-2.5">
+    <div class="flex items-center border border-border dark:border-border-dark rounded-lg overflow-hidden bg-bg dark:bg-bg-dark sm:mt-2.5">
       <button
         hlmBtn
         variant="ghost"
@@ -70,7 +82,7 @@
       size="sm"
       (click)="remove()"
       [hlmTooltip]="'Xóa khỏi giỏ hàng'"
-      class="mt-2 h-7 px-1.5 text-xs text-muted hover:text-destructive hover:bg-destructive/10 cursor-pointer"
+      class="sm:mt-2 h-7 px-1.5 text-xs text-muted hover:text-destructive hover:bg-destructive/10 cursor-pointer inline-flex items-center gap-1"
       aria-label="Xóa sản phẩm"
     >
       <lucide-icon [img]="Trash2Icon" class="size-3.5" />

@@ -14,7 +14,7 @@
            role="region" aria-roledescription="carousel" aria-label="Hero banner carousel"
            (mouseenter)="pause()" (mouseleave)="resume()"
            (focusin)="pause()" (focusout)="resume()">
-        <div class="relative h-[220px] md:h-[320px] xl:h-[380px] overflow-hidden will-change-transform"
+        <div class="relative h-[200px] sm:h-[260px] md:h-[320px] xl:h-[380px] overflow-hidden will-change-transform"
              tabindex="0" role="group"
              (keydown.arrowLeft)="prev(); $event.preventDefault()"
              (keydown.arrowRight)="next(); $event.preventDefault()"
@@ -26,11 +26,11 @@
                  [attr.aria-hidden]="i !== activeIndex()">
               <img [src]="slide.image" loading="lazy" appFallbackImage alt="{{ slide.title }}" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent"></div>
-              <div class="absolute left-0 top-0 bottom-0 flex flex-col justify-center p-6 xl:p-10 max-w-lg">
-                <p class="text-primary font-bold text-xs tracking-wider uppercase mb-2">{{ slide.tag }}</p>
-                <h2 class="text-white text-xl xl:text-3xl font-black leading-tight mb-2 tracking-tight">{{ slide.title }}</h2>
-                <p class="text-white/80 text-xs sm:text-sm mb-5 line-clamp-2 leading-relaxed">{{ slide.subtitle }}</p>
-                <a [routerLink]="slide.cta.path" [queryParams]="slide.cta.queryParams" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white rounded-xl px-5 py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-primary/30 hover:shadow-lg transition-all w-fit">
+              <div class="absolute left-0 top-0 bottom-0 flex flex-col justify-center p-4 sm:p-6 xl:p-10 max-w-lg">
+                <p class="text-primary font-bold text-[10px] sm:text-xs tracking-wider uppercase mb-1 sm:mb-2">{{ slide.tag }}</p>
+                <h2 class="text-white text-lg sm:text-xl xl:text-3xl font-black leading-tight mb-1 sm:mb-2 tracking-tight line-clamp-2">{{ slide.title }}</h2>
+                <p class="text-white/80 text-xs sm:text-sm mb-3 sm:mb-5 line-clamp-2 leading-relaxed">{{ slide.subtitle }}</p>
+                <a [routerLink]="slide.cta.path" [queryParams]="slide.cta.queryParams" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white rounded-xl px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-primary/30 hover:shadow-lg transition-all w-fit">
                   {{ slide.ctaLabel }}
                   <lucide-angular [img]="ChevronRightIcon" class="w-4 h-4" />
                 </a>

@@ -107,7 +107,7 @@
               </span>
             }
           </div>
-          <div class="mt-2.5 pt-2.5 border-t border-border/50 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="mt-2.5 pt-2.5 border-t border-border/50 flex flex-col xs:flex-row flex-wrap items-start xs:items-center justify-between gap-1.5 text-xs">
             <button
               type="button"
               (click)="showInstallmentModal.set(true)"
@@ -121,17 +121,27 @@
           </div>
         </div>
 
-        <!-- Stock Status & Showroom Availability Matrix -->
-        @if (p.stockAvailable !== undefined) {
-          <div class="flex items-center gap-1.5 text-xs mb-3">
+        <!-- Stock Status & Pre-order Status -->
+        <div class="flex flex-wrap items-center gap-2 text-xs mb-3">
+          @if (isPreOrder()) {
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
+              <lucide-angular [img]="CalendarClockIcon" class="size-3.5" />
+              Hàng sắp về (Pre-order)
+              @if (p.expectedArrivalDate) {
+                — Dự kiến: {{ p.expectedArrivalDate | date:'dd/MM/yyyy' }}
+              }
+            </span>
+          } @else if (p.stockAvailable !== undefined) {
             @if (p.stockAvailable > 0) {
-              <lucide-angular [img]="CheckCircle2Icon" class="size-4 text-emerald-500" />
-              <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Còn hàng ({{ p.stockAvailable }} sản phẩm sẵn kho)</span>
+              <div class="flex items-center gap-1.5">
+                <lucide-angular [img]="CheckCircle2Icon" class="size-4 text-emerald-500" />
+                <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Còn hàng ({{ p.stockAvailable }} sản phẩm sẵn kho)</span>
+              </div>
             } @else {
               <span class="text-destructive font-semibold">Tạm hết hàng</span>
             }
-          </div>
-        }
+          }
+        </div>
 
         <!-- Showroom Inventory Box (GearVN / HACOM In-Store Pickup) -->
         <div class="mb-4 rounded-xl border border-border/80 dark:border-border-dark/80 bg-surface dark:bg-surface-dark p-3.5">
@@ -141,29 +151,24 @@
           >
             <div class="flex items-center gap-2">
               <lucide-angular [img]="MapPinIcon" class="size-4 text-primary" />
-              <span class="text-xs font-bold text-foreground">Xem 5 Showroom có sẵn hàng trải nghiệm</span>
+              <span class="text-xs font-bold text-foreground">Hệ thống {{ storeList().length || 4 }} Showroom DAWN chính hãng</span>
             </div>
             <span class="text-xs font-semibold text-primary hover:underline">
-              {{ showShowroomList() ? 'Thu gọn ▲' : 'Xem chi tiết ▼' }}
+              {{ showShowroomList() ? 'Thu gọn ▲' : 'Xem chi nhánh ▼' }}
             </span>
           </div>
 
           @if (showShowroomList()) {
             <div class="mt-3 pt-3 border-t border-border/50 space-y-2.5 animate-in fade-in duration-200">
-              @for (sr of showrooms; track sr.name) {
+              @for (sr of storeList(); track sr.id) {
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs p-2 rounded-lg bg-bg dark:bg-bg-dark border border-border/40">
                   <div>
                     <div class="flex items-center gap-1.5">
                       <span class="font-bold text-foreground">{{ sr.name }}</span>
                       <span
-                        class="text-[10px] px-1.5 py-0.2 rounded font-semibold"
-                        [class.bg-emerald-500/10]="sr.inStock"
-                        [class.text-emerald-600]="sr.inStock"
-                        [class.dark:text-emerald-400]="sr.inStock"
-                        [class.bg-amber-500/10]="!sr.inStock"
-                        [class.text-amber-600]="!sr.inStock"
+                        class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       >
-                        {{ sr.stock }}
+                        {{ sr.code }} — Trải nghiệm máy trực tiếp
                       </span>
                     </div>
                     <p class="text-[11px] text-muted dark:text-muted-dark mt-0.5">{{ sr.address }}</p>
@@ -253,31 +258,62 @@
 
         <!-- Action Buttons (Chuẩn GearVN / HACOM CTA) -->
         <div class="flex flex-col sm:flex-row gap-3 mb-4">
-          <button
-            type="button"
-            hlmBtn
-            variant="default"
-            class="h-14 px-6 text-sm font-bold flex-1 sm:flex-[2] rounded-xl shadow-md shadow-primary/20 hover:shadow-lg transition-all flex flex-col items-center justify-center gap-0.5 text-white"
-            [disabled]="p.stockAvailable === 0"
-            (click)="buyNow(p)"
-          >
-            <span class="text-sm font-extrabold uppercase tracking-wide text-white">MUA NGAY</span>
-            <span class="text-[11px] font-normal opacity-90 text-white">Giao tận nơi hoặc nhận tại Showroom</span>
-          </button>
+          @if (isPreOrder()) {
+            <button
+              type="button"
+              hlmBtn
+              variant="default"
+              class="h-14 px-6 text-sm font-bold flex-1 sm:flex-[2] rounded-xl shadow-md bg-amber-600 hover:bg-amber-700 shadow-amber-600/20 hover:shadow-lg transition-all flex flex-col items-center justify-center gap-0.5 text-white cursor-pointer"
+              (click)="openPreOrderModal(p)"
+            >
+              <span class="text-sm font-extrabold uppercase tracking-wide text-white inline-flex items-center gap-1.5">
+                <lucide-angular [img]="CalendarClockIcon" class="size-4" />
+                ĐẶT HÀNG TRƯỚC (PRE-ORDER)
+              </span>
+              <span class="text-[11px] font-normal opacity-90 text-white">Ưu tiên nhận hàng đầu tiên khi mở bán</span>
+            </button>
+          } @else {
+            <button
+              type="button"
+              hlmBtn
+              variant="default"
+              class="h-14 px-6 text-sm font-bold flex-1 sm:flex-[2] rounded-xl shadow-md shadow-primary/20 hover:shadow-lg transition-all flex flex-col items-center justify-center gap-0.5 text-white"
+              [disabled]="p.stockAvailable === 0"
+              (click)="buyNow(p)"
+            >
+              <span class="text-sm font-extrabold uppercase tracking-wide text-white">MUA NGAY</span>
+              <span class="text-[11px] font-normal opacity-90 text-white">Giao tận nơi hoặc nhận tại Showroom</span>
+            </button>
+            <button
+              type="button"
+              hlmBtn
+              variant="outline"
+              class="h-14 px-5 text-sm font-bold flex-1 rounded-xl border-2 border-primary text-primary dark:text-red-400 dark:border-red-500 hover:bg-primary/10 flex flex-col items-center justify-center gap-0.5 transition-colors bg-surface dark:bg-surface-dark"
+              [disabled]="p.stockAvailable === 0"
+              (click)="addToCart(p)"
+            >
+              <span class="text-xs font-bold uppercase tracking-wide inline-flex items-center gap-1.5 text-primary dark:text-red-400">
+                <lucide-icon [img]="CartIcon" class="size-3.5" />
+                THÊM VÀO GIỎ
+              </span>
+              <span class="text-[10px] text-muted dark:text-muted-dark font-normal">Thêm để chọn tiếp</span>
+            </button>
+          }
+
+          <!-- Nút Báo giá giảm -->
           <button
             type="button"
             hlmBtn
             variant="outline"
-            class="h-14 px-5 text-sm font-bold flex-1 rounded-xl border-2 border-primary text-primary dark:text-red-400 dark:border-red-500 hover:bg-primary/10 flex flex-col items-center justify-center gap-0.5 transition-colors bg-surface dark:bg-surface-dark"
-            [disabled]="p.stockAvailable === 0"
-            (click)="addToCart(p)"
+            class="size-14 rounded-xl flex items-center justify-center shrink-0 border border-border/80 dark:border-border-dark/80 hover:border-primary hover:text-primary transition-colors bg-surface dark:bg-surface-dark p-0 cursor-pointer"
+            [hlmTooltip]="'Nhận thông báo khi sản phẩm giảm giá'"
+            aria-label="Báo giá giảm"
+            (click)="openPriceAlertModal(p)"
           >
-            <span class="text-xs font-bold uppercase tracking-wide inline-flex items-center gap-1.5 text-primary dark:text-red-400">
-              <lucide-icon [img]="CartIcon" class="size-3.5" />
-              THÊM VÀO GIỎ
-            </span>
-            <span class="text-[10px] text-muted dark:text-muted-dark font-normal">Thêm để chọn tiếp</span>
+            <lucide-icon [img]="BellIcon" class="size-5 text-muted-foreground hover:text-primary transition-colors" />
           </button>
+
+          <!-- Nút Wishlist -->
           <button
             type="button"
             hlmBtn
@@ -465,122 +501,302 @@
 
     <!-- Related Products -->
     @if (relatedProducts.length > 0) {
-      <div hlmSeparator class="my-8 lg:my-10"></div>
-      <h2 class="text-lg lg:text-xl font-bold mb-5 text-foreground">Sản phẩm liên quan</h2>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-        @for (rp of relatedProducts; track rp.id) {
-          <app-product-card [product]="rp" (addToCart)="cartStore.addItem(rp.id, 1)" />
-        }
-      </div>
+      @defer (on viewport) {
+        <div hlmSeparator class="my-8 lg:my-10"></div>
+        <h2 class="text-lg lg:text-xl font-bold mb-5 text-foreground">Sản phẩm liên quan</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+          @for (rp of relatedProducts; track rp.id) {
+            <app-product-card [product]="rp" (addToCart)="cartStore.addItem(rp.id, 1)" />
+          }
+        </div>
+      } @placeholder {
+        <div class="my-8 lg:my-10 h-32 flex items-center justify-center text-xs text-muted">
+          Đang tải sản phẩm liên quan...
+        </div>
+      }
     }
 
     <!-- Collab Recommendations -->
     @if (collabProducts().length > 0) {
-      <div hlmSeparator class="my-8 lg:my-10"></div>
-      <div class="flex items-center gap-2 mb-5">
-        <lucide-icon [img]="SparklesIcon" class="w-5 h-5 text-primary"></lucide-icon>
-        <h2 class="text-lg lg:text-xl font-bold text-foreground">Khách hàng thường mua cùng</h2>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        @for (p of collabProducts(); track p.id) {
-          <app-product-card [product]="p" (addToCart)="cartStore.addItem(p.id, 1)" />
-        }
-      </div>
+      @defer (on viewport) {
+        <div hlmSeparator class="my-8 lg:my-10"></div>
+        <div class="flex items-center gap-2 mb-5">
+          <lucide-icon [img]="SparklesIcon" class="w-5 h-5 text-primary"></lucide-icon>
+          <h2 class="text-lg lg:text-xl font-bold text-foreground">Khách hàng thường mua cùng</h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          @for (p of collabProducts(); track p.id) {
+            <app-product-card [product]="p" (addToCart)="cartStore.addItem(p.id, 1)" />
+          }
+        </div>
+      } @placeholder {
+        <div class="my-8 lg:my-10 h-24 flex items-center justify-center text-xs text-muted">
+          Đang tải gợi ý mua kèm...
+        </div>
+      }
     }
 
     <!-- Installment 0% Calculator Modal (Spartan Dialog) -->
     @if (showInstallmentModal()) {
-      <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-        <div hlmDialogContent class="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl p-6 relative text-card-foreground">
-          <button
-            type="button"
-            hlmBtn
-            variant="ghost"
-            size="sm"
-            (click)="showInstallmentModal.set(false)"
-            class="absolute top-4 right-4 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer"
-            aria-label="Đóng modal"
-          >
-            <lucide-angular [img]="XIcon" class="size-4" />
-          </button>
-
-          <div hlmDialogHeader class="mb-4">
-            <h3 hlmDialogTitle class="text-lg font-black text-foreground">Dự toán trả góp lãi suất 0%</h3>
-            <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">{{ p.name }}</p>
-          </div>
-
-          <div class="space-y-4 text-xs">
-            <!-- Chọn mức trả trước -->
-            <div>
-              <label class="block font-bold mb-2">1. Chọn số tiền trả trước:</label>
-              <div class="grid grid-cols-4 gap-2">
-                @for (rate of [0, 20, 30, 50]; track rate) {
-                  <button
-                    hlmBtn
-                    [variant]="selectedDownPayment() === rate ? 'default' : 'outline'"
-                    size="sm"
-                    type="button"
-                    (click)="selectedDownPayment.set(rate)"
-                    class="py-2 px-1 rounded-xl text-center font-bold text-xs"
-                    [class.text-white]="selectedDownPayment() === rate"
-                  >
-                    {{ rate }}%
-                  </button>
-                }
-              </div>
-              <p class="text-[11px] text-muted mt-1.5">
-                Trả trước: <strong class="text-foreground">{{ downPaymentAmount() | currencyFormat }}</strong>
-              </p>
-            </div>
-
-            <!-- Chọn kỳ hạn -->
-            <div>
-              <label class="block font-bold mb-2">2. Chọn kỳ hạn thanh toán:</label>
-              <div class="grid grid-cols-3 gap-2">
-                @for (m of [6, 9, 12]; track m) {
-                  <button
-                    hlmBtn
-                    [variant]="selectedMonths() === m ? 'default' : 'outline'"
-                    size="sm"
-                    type="button"
-                    (click)="selectedMonths.set(m)"
-                    class="py-2 px-1 rounded-xl text-center font-bold text-xs"
-                    [class.text-white]="selectedMonths() === m"
-                  >
-                    {{ m }} tháng
-                  </button>
-                }
-              </div>
-            </div>
-
-            <!-- Kết quả tính toán -->
-            <div class="p-4 rounded-xl bg-bg dark:bg-bg-dark border border-border/80">
-              <div class="flex justify-between items-center mb-1.5">
-                <span class="text-muted">Góp mỗi tháng ước tính:</span>
-                <span class="text-lg font-black text-primary">{{ installmentMonthly() | currencyFormat }}/tháng</span>
-              </div>
-              <div class="flex justify-between items-center text-[11px] text-muted">
-                <span>Lãi suất:</span>
-                <span class="text-emerald-500 font-bold">0% Ưu đãi</span>
-              </div>
-              <div class="flex justify-between items-center text-[11px] text-muted mt-1">
-                <span>Hình thức:</span>
-                <span>Thẻ tín dụng (Visa, Master) hoặc CCCD qua HD Saison</span>
-              </div>
-            </div>
-
+      @defer (when showInstallmentModal()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div hlmDialogContent class="w-full max-w-lg rounded-2xl bg-card border border-border shadow-2xl p-6 relative text-card-foreground">
             <button
               type="button"
               hlmBtn
-              variant="default"
-              (click)="showInstallmentModal.set(false); buyNow(p)"
-              class="w-full py-3 h-11 rounded-xl text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
+              variant="ghost"
+              size="sm"
+              (click)="showInstallmentModal.set(false)"
+              class="absolute top-4 right-4 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer"
+              aria-label="Đóng modal"
             >
-              Đăng ký trả góp online ngay
+              <lucide-angular [img]="XIcon" class="size-4" />
             </button>
+
+            <div hlmDialogHeader class="mb-4">
+              <h3 hlmDialogTitle class="text-lg font-black text-foreground">Dự toán trả góp lãi suất 0%</h3>
+              <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">{{ p.name }}</p>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <!-- Chọn mức trả trước -->
+              <div>
+                <label class="block font-bold mb-2">1. Chọn số tiền trả trước:</label>
+                <div class="grid grid-cols-4 gap-2 mb-2">
+                  @for (rate of [0, 20, 30, 50]; track rate) {
+                    <button
+                      hlmBtn
+                      [variant]="selectedDownPayment() === rate ? 'default' : 'outline'"
+                      size="sm"
+                      type="button"
+                      (click)="selectedDownPayment.set(rate)"
+                      class="py-2 px-1 rounded-xl text-center font-bold text-xs"
+                      [class.text-white]="selectedDownPayment() === rate"
+                    >
+                      {{ rate }}%
+                    </button>
+                  }
+                </div>
+                <div class="flex items-center gap-3 py-1">
+                  <input
+                    type="range"
+                    min="0"
+                    max="70"
+                    step="10"
+                    [value]="selectedDownPayment()"
+                    (input)="selectedDownPayment.set(+slider.value)"
+                    #slider
+                    class="w-full accent-primary h-1.5 bg-border rounded-lg cursor-pointer"
+                  />
+                  <span class="text-xs font-bold text-primary min-w-[36px] text-right">{{ selectedDownPayment() }}%</span>
+                </div>
+                <p class="text-[11px] text-muted mt-1.5">
+                  Trả trước: <strong class="text-foreground">{{ downPaymentAmount() | currencyFormat }}</strong>
+                </p>
+              </div>
+
+              <!-- Chọn kỳ hạn -->
+              <div>
+                <label class="block font-bold mb-2">2. Chọn kỳ hạn thanh toán:</label>
+                <div class="grid grid-cols-4 gap-2">
+                  @for (m of [3, 6, 9, 12]; track m) {
+                    <button
+                      hlmBtn
+                      [variant]="selectedMonths() === m ? 'default' : 'outline'"
+                      size="sm"
+                      type="button"
+                      (click)="selectedMonths.set(m)"
+                      class="py-2 px-1 rounded-xl text-center font-bold text-xs"
+                      [class.text-white]="selectedMonths() === m"
+                    >
+                      {{ m }} tháng
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <!-- Kết quả tính toán -->
+              <div class="p-4 rounded-xl bg-bg dark:bg-bg-dark border border-border/80">
+                <div class="flex justify-between items-center mb-1.5">
+                  <span class="text-muted">Góp mỗi tháng ước tính:</span>
+                  <span class="text-lg font-black text-primary">{{ installmentMonthly() | currencyFormat }}/tháng</span>
+                </div>
+                <div class="flex justify-between items-center text-[11px] text-muted">
+                  <span>Lãi suất:</span>
+                  <span class="text-emerald-500 font-bold">0% Ưu đãi</span>
+                </div>
+                <div class="flex justify-between items-center text-[11px] text-muted mt-1">
+                  <span>Hình thức:</span>
+                  <span>Thẻ tín dụng (Visa, Master) hoặc CCCD qua HD Saison</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                hlmBtn
+                variant="default"
+                (click)="showInstallmentModal.set(false); buyNow(p)"
+                class="w-full py-3 h-11 rounded-xl text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer"
+              >
+                Đăng ký trả góp online ngay
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      }
+    }
+
+    <!-- Price Alert Modal (Spartan Dialog) -->
+    @if (showPriceAlertModal()) {
+      @defer (when showPriceAlertModal()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div hlmDialogContent class="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 relative text-card-foreground">
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              (click)="showPriceAlertModal.set(false)"
+              class="absolute top-4 right-4 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer"
+              aria-label="Đóng modal"
+            >
+              <lucide-angular [img]="XIcon" class="size-4" />
+            </button>
+
+            <div hlmDialogHeader class="mb-4">
+              <h3 hlmDialogTitle class="text-lg font-black text-foreground flex items-center gap-2">
+                <lucide-icon [img]="BellIcon" class="size-5 text-primary" />
+                Đăng ký nhận báo giá giảm
+              </h3>
+              <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">{{ p.name }}</p>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              <div class="p-3 rounded-xl bg-bg dark:bg-bg-dark border border-border/80 flex justify-between items-center">
+                <span class="text-muted">Giá hiện tại:</span>
+                <span class="font-bold text-foreground text-sm">{{ p.price | currencyFormat }}</span>
+              </div>
+
+              <div>
+                <label class="block font-bold mb-1.5">Mức giá bạn kỳ vọng nhận thông báo (VNĐ):</label>
+                <input
+                  type="number"
+                  hlmInput
+                  class="w-full"
+                  [ngModel]="priceAlertTarget()"
+                  (ngModelChange)="priceAlertTarget.set($event)"
+                />
+                <p class="text-[11px] text-muted mt-1">Hệ thống sẽ gửi email tự động ngay khi giá giảm chạm hoặc dưới mức này.</p>
+              </div>
+
+              <div>
+                <label class="block font-bold mb-1.5">Email nhận thông báo:</label>
+                <input
+                  type="email"
+                  hlmInput
+                  class="w-full"
+                  [ngModel]="priceAlertEmail()"
+                  (ngModelChange)="priceAlertEmail.set($event)"
+                  placeholder="nhap-email-cua-ban@gmail.com"
+                />
+              </div>
+
+              <button
+                type="button"
+                hlmBtn
+                variant="default"
+                (click)="submitPriceAlert(p)"
+                [disabled]="isSubmittingPriceAlert() || !priceAlertTarget() || !priceAlertEmail()"
+                class="w-full py-3 h-11 rounded-xl text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer bg-primary"
+              >
+                @if (isSubmittingPriceAlert()) {
+                  Đang đăng ký...
+                } @else {
+                  Đăng ký theo dõi giá
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+    }
+
+    <!-- Pre-Order Modal (Spartan Dialog) -->
+    @if (showPreOrderModal()) {
+      @defer (when showPreOrderModal()) {
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div hlmDialogContent class="w-full max-w-md rounded-2xl bg-card border border-border shadow-2xl p-6 relative text-card-foreground">
+            <button
+              type="button"
+              hlmBtn
+              variant="ghost"
+              size="sm"
+              (click)="showPreOrderModal.set(false)"
+              class="absolute top-4 right-4 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer"
+              aria-label="Đóng modal"
+            >
+              <lucide-angular [img]="XIcon" class="size-4" />
+            </button>
+
+            <div hlmDialogHeader class="mb-4">
+              <h3 hlmDialogTitle class="text-lg font-black text-foreground flex items-center gap-2">
+                <lucide-icon [img]="CalendarClockIcon" class="size-5 text-amber-500" />
+                Đặt hàng trước (Pre-order)
+              </h3>
+              <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">{{ p.name }}</p>
+            </div>
+
+            <div class="space-y-4 text-xs">
+              @if (p.expectedArrivalDate) {
+                <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400">
+                  <span class="font-bold">Dự kiến hàng về:</span> {{ p.expectedArrivalDate | date:'dd/MM/yyyy' }}
+                </div>
+              }
+
+              <div>
+                <label class="block font-bold mb-1.5">Số lượng đặt trước:</label>
+                <input
+                  type="number"
+                  hlmInput
+                  min="1"
+                  max="10"
+                  class="w-full"
+                  [ngModel]="preOrderQty()"
+                  (ngModelChange)="preOrderQty.set($event)"
+                />
+              </div>
+
+              <div>
+                <label class="block font-bold mb-1.5">Email nhận thông báo giữ hàng:</label>
+                <input
+                  type="email"
+                  hlmInput
+                  class="w-full"
+                  [ngModel]="preOrderEmail()"
+                  (ngModelChange)="preOrderEmail.set($event)"
+                  placeholder="nhap-email-cua-ban@gmail.com"
+                />
+                <p class="text-[11px] text-muted mt-1">Khi hàng về kho, bạn sẽ là người đầu tiên được ưu tiên mua sản phẩm này.</p>
+              </div>
+
+              <button
+                type="button"
+                hlmBtn
+                variant="default"
+                (click)="submitPreOrder(p)"
+                [disabled]="isSubmittingPreOrder() || !preOrderEmail() || preOrderQty() <= 0"
+                class="w-full py-3 h-11 rounded-xl text-white font-black text-xs uppercase tracking-wider shadow-md transition-all cursor-pointer bg-amber-600 hover:bg-amber-700"
+              >
+                @if (isSubmittingPreOrder()) {
+                  Đang gửi yêu cầu...
+                } @else {
+                  Xác nhận đặt trước
+                }
+              </button>
+            </div>
+          </div>
+        </div>
+      }
     }
 
     <!-- Mobile Sticky Bottom Buy Bar (GearVN / HACOM Mobile Conversion) -->
@@ -598,7 +814,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
         <button
           hlmBtn
           variant="outline"
@@ -606,17 +822,29 @@
           type="button"
           (click)="addToCart(p)"
           [disabled]="p.stockAvailable === 0"
-          class="h-10 w-10 rounded-xl border border-primary text-primary hover:bg-primary/10 flex items-center justify-center transition-colors"
+          class="h-10 w-10 rounded-xl border border-primary text-primary hover:bg-primary/10 flex items-center justify-center transition-colors shrink-0"
           aria-label="Thêm vào giỏ"
         >
           <lucide-angular [img]="CartIcon" class="size-4" />
         </button>
+        @if (p.price >= 3000000) {
+          <button
+            hlmBtn
+            variant="outline"
+            type="button"
+            (click)="showInstallmentModal.set(true)"
+            [disabled]="p.stockAvailable === 0"
+            class="h-10 px-2 rounded-xl border border-amber-500/60 text-amber-600 dark:text-amber-400 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap"
+          >
+            TRẢ GÓP 0%
+          </button>
+        }
         <button
           hlmBtn
           type="button"
           (click)="buyNow(p)"
           [disabled]="p.stockAvailable === 0"
-          class="h-10 px-4 rounded-xl text-white text-xs font-black uppercase tracking-wider shadow-md hover:bg-primary-dark transition-all"
+          class="h-10 px-3.5 rounded-xl text-white text-xs font-black uppercase tracking-wider shadow-md hover:bg-primary-dark transition-all shrink-0 cursor-pointer"
         >
           MUA NGAY
         </button>

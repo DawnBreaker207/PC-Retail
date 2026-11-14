@@ -5,27 +5,117 @@
     <span hlmBreadcrumbCurrent>Hệ thống showroom</span>
   </nav>
 
-  <h1 class="text-xl lg:text-2xl font-bold mb-6">Hệ thống showroom</h1>
+  <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <div>
+      <h1 class="text-xl lg:text-2xl font-black tracking-tight text-foreground">Hệ thống Showroom DAWN</h1>
+      <p class="text-xs sm:text-sm text-muted dark:text-muted-dark mt-1">Trải nghiệm thực tế các sản phẩm công nghệ cao cấp tại không gian hiện đại</p>
+    </div>
 
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-    @for (s of showrooms; track s.name) {
-      <div class="rounded-xl border border-border/80 dark:border-border-dark/80 bg-surface dark:bg-surface-dark shadow-sm p-4">
-        <h2 class="text-base font-semibold mb-3 text-ink dark:text-ink-dark">{{ s.name }}</h2>
-        <ul class="space-y-2.5 text-sm text-muted dark:text-muted-dark">
-          <li class="flex items-start gap-2.5">
-            <lucide-angular [img]="MapPin" class="w-4 h-4 mt-0.5 shrink-0 text-primary" />
-            <span>{{ s.address }}</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <lucide-angular [img]="Phone" class="w-4 h-4 mt-0.5 shrink-0 text-primary" />
-            <span>{{ s.phone }}</span>
-          </li>
-          <li class="flex items-start gap-2.5">
-            <lucide-angular [img]="Clock" class="w-4 h-4 mt-0.5 shrink-0 text-primary" />
-            <span>{{ s.hours }}</span>
-          </li>
-        </ul>
-      </div>
-    }
+    <!-- Region Filter Tabs -->
+    <div class="flex items-center gap-2 bg-surface dark:bg-surface-dark p-1.5 rounded-xl border border-border/80 self-start md:self-auto">
+      <button
+        type="button"
+        hlmBtn
+        [variant]="selectedRegion() === 'ALL' ? 'default' : 'ghost'"
+        size="sm"
+        (click)="setRegion('ALL')"
+        class="h-8 px-3 text-xs font-bold rounded-lg"
+      >
+        Tất cả
+      </button>
+      <button
+        type="button"
+        hlmBtn
+        [variant]="selectedRegion() === 'HN' ? 'default' : 'ghost'"
+        size="sm"
+        (click)="setRegion('HN')"
+        class="h-8 px-3 text-xs font-bold rounded-lg"
+      >
+        Hà Nội
+      </button>
+      <button
+        type="button"
+        hlmBtn
+        [variant]="selectedRegion() === 'HCM' ? 'default' : 'ghost'"
+        size="sm"
+        (click)="setRegion('HCM')"
+        class="h-8 px-3 text-xs font-bold rounded-lg"
+      >
+        TP. Hồ Chí Minh
+      </button>
+    </div>
   </div>
+
+  @if (loading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="h-44 rounded-2xl bg-surface/60 border border-border/60 animate-pulse"></div>
+      }
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      @for (s of stores(); track s.id) {
+        <div class="rounded-2xl border border-border/80 dark:border-border-dark/80 bg-surface dark:bg-surface-dark shadow-xs p-5 flex flex-col justify-between hover:border-primary/60 transition-colors h-full">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="inline-flex items-center gap-1.5 font-bold text-sm text-foreground">
+                <lucide-angular [img]="StoreIcon" class="size-4 text-primary" />
+                {{ s.name }}
+              </span>
+              <span
+                class="text-[11px] font-bold px-2 py-0.5 rounded-full"
+                [class.bg-emerald-500/10]="s.active"
+                [class.text-emerald-600]="s.active"
+                [class.dark:text-emerald-400]="s.active"
+                [class.bg-muted/20]="!s.active"
+                [class.text-muted]="!s.active"
+              >
+                {{ s.active ? 'Đang mở cửa' : 'Tạm đóng cửa' }}
+              </span>
+            </div>
+
+            <p class="text-xs font-medium text-primary mb-3">Mã chi nhánh: {{ s.code }}</p>
+
+            <ul class="space-y-2.5 text-xs sm:text-sm text-muted dark:text-muted-dark mb-4">
+              <li class="flex items-start gap-2.5">
+                <lucide-angular [img]="MapPin" class="size-4 mt-0.5 shrink-0 text-primary" />
+                <span>{{ s.address }}</span>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <lucide-angular [img]="Phone" class="size-4 shrink-0 text-primary" />
+                <a [href]="'tel:' + s.phone" class="font-semibold text-foreground hover:text-primary transition-colors">{{ s.phone }}</a>
+              </li>
+              <li class="flex items-center gap-2.5">
+                <lucide-angular [img]="Clock" class="size-4 shrink-0 text-primary" />
+                <span>08:30 - 21:30 (Tất cả các ngày trong tuần)</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="pt-3 border-t border-border/50 flex gap-2">
+            <a
+              [href]="'tel:' + s.phone"
+              hlmBtn
+              variant="outline"
+              size="sm"
+              class="flex-1 text-xs font-bold rounded-xl"
+            >
+              Gọi tư vấn
+            </a>
+            <a
+              [href]="'https://www.google.com/maps/search/?api=1&query=' + s.address"
+              target="_blank"
+              rel="noopener noreferrer"
+              hlmBtn
+              variant="default"
+              size="sm"
+              class="flex-1 text-xs font-bold rounded-xl text-white bg-primary"
+            >
+              Chỉ đường
+            </a>
+          </div>
+        </div>
+      }
+    </div>
+  }
 </div>
