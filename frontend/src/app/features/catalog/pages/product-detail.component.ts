@@ -4,6 +4,7 @@ import {
   signal,
   computed,
   DestroyRef,
+  ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -119,6 +120,7 @@ export class ProductDetailComponent {
   private jsonLd = inject(JsonLdService);
   private http = inject(HttpClient);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
   cartStore = inject(CartStore);
   wishlist = inject(WishlistStore);
   private ratingService = inject(RatingService);
@@ -328,8 +330,12 @@ export class ProductDetailComponent {
             if (p.id != null) this.loadCollabRecs(p.id);
           }
           this.loading = false;
+          this.cdr.markForCheck();
         },
-        error: () => (this.loading = false),
+        error: () => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        },
       });
   }
 
@@ -353,11 +359,15 @@ export class ProductDetailComponent {
             status: 'APPROVED',
             skuId: item.skuId,
           }));
+          this.cdr.markForCheck();
         } else {
           this.mock
             .getReviews()
             .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((mockR) => (this.reviews = mockR));
+            .subscribe((mockR) => {
+              this.reviews = mockR;
+              this.cdr.markForCheck();
+            });
         }
       });
 
@@ -403,7 +413,12 @@ export class ProductDetailComponent {
         catchError(() => of([] as number[])),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((ids) => {
+      .subscribe((rawIds: any) => {
+        const ids: number[] = Array.isArray(rawIds)
+          ? rawIds
+          : Array.isArray(rawIds?.data)
+            ? rawIds.data
+            : [];
         if (!ids || ids.length === 0) return;
         const skuCalls = ids.slice(0, 6).map((id) =>
           this.http.get<Sku>(ApiEndpoints.catalog.skuDetail(id)).pipe(catchError(() => of(null))),
@@ -420,7 +435,10 @@ export class ProductDetailComponent {
     this.mock
       .getRelatedProducts(slug)
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((r) => (this.relatedProducts = r));
+      .subscribe((r) => {
+        this.relatedProducts = r;
+        this.cdr.markForCheck();
+      });
   }
 
   selectImage(index: number) {
