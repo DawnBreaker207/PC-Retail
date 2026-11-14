@@ -21,5 +21,10 @@ public record SkuDetailDto(
         List<String> imageUrls,
         Long brandId,
         Long categoryId,
-        Integer stockQuantity) {
+        Integer stockQuantity,
+        String groupId,
+        String barcode,
+        BigDecimal compareAtPrice,
+        Integer warrantyMonths,
+        Integer weightGrams) {
 }

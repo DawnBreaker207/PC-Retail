@@ -142,7 +142,9 @@ public class SkuCommandService implements CreateSkuUseCase {
                 sku.getStatus(), sku.getProductType(),
                 sku.getAttributes(), sku.getSpecs(), sku.getImageUrls(),
                 sku.getBrandId(), sku.getCategoryId(),
-                null
+                null,
+                sku.getGroupId(), sku.getBarcode(), sku.getCompareAtPrice(),
+                sku.getWarrantyMonths(), sku.getWeightGrams()
         );
     }
 }
