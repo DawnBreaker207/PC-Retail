@@ -6,6 +6,7 @@ import com.dawn.inventory.port.in.QueryInventoryUseCase;
 import com.dawn.inventory.port.in.ReleaseStockUseCase;
 import com.dawn.inventory.port.in.ReserveStockUseCase;
 import com.dawn.inventory.port.in.RestockUseCase;
+import com.dawn.inventory.port.in.RouteWarehouseUseCase;
 import com.dawn.inventory.port.out.InventoryCachePort;
 import com.dawn.common.contract.StockDecrementCommand;
 import org.junit.jupiter.api.BeforeEach;
@@ -37,6 +38,8 @@ class InventoryClientAdapterTest {
     RestockUseCase restockUseCase;
     @Mock
     QueryInventoryUseCase queryInventoryUseCase;
+    @Mock
+    RouteWarehouseUseCase routeWarehouseUseCase;
 
     InventoryClientAdapter adapter;
 
@@ -44,7 +47,7 @@ class InventoryClientAdapterTest {
     void setUp() {
         adapter = new InventoryClientAdapter(
                 cachePort, reserveStockUseCase, releaseStockUseCase,
-                deductStockUseCase, restockUseCase, queryInventoryUseCase);
+                deductStockUseCase, restockUseCase, queryInventoryUseCase, routeWarehouseUseCase);
     }
 
     @Test

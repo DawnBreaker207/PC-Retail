@@ -11,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.*;
@@ -39,29 +40,41 @@ class InventoryQueryServiceTest {
     }
 
     @Test
-    @DisplayName("Redis có số: dùng cache, không đụng DB")
-    void cacheHit_noDb() {
-        when(cachePort.getAvailable(2L)).thenReturn(7);
+    @DisplayName("Lấy tồn kho khả dụng tổng hợp đa kho")
+    void getAvailableQuantity_aggregatesWarehouseStock() {
+        when(inventoryRepository.findBySkuIdIn(List.of(2L))).thenReturn(List.of(
+                Inventory.builder().skuId(2L).stockQuantity(10).reservedQuantity(4).build(),
+                Inventory.builder().skuId(2L).stockQuantity(5).reservedQuantity(1).build()
+        ));
 
-        assertThat(service.getAvailableQuantity(2L)).isEqualTo(7);
-        verifyNoInteractions(inventoryRepository);
+        // (10 - 4) + (5 - 1) = 6 + 4 = 10
+        assertThat(service.getAvailableQuantity(2L)).isEqualTo(10);
     }
 
     @Test
-    @DisplayName("Redis miss: rớt DB")
-    void cacheMiss_fallbackDb() {
-        when(cachePort.getAvailable(2L)).thenReturn(null);
-        when(inventoryRepository.findBySkuId(2L)).thenReturn(Optional.of(inv(10, 4)));
+    @DisplayName("Tồn kho trống: trả về 0")
+    void getAvailableQuantity_empty_returnsZero() {
+        when(inventoryRepository.findBySkuIdIn(List.of(99L))).thenReturn(List.of());
 
-        assertThat(service.getAvailableQuantity(2L)).isEqualTo(6);
+        assertThat(service.getAvailableQuantity(99L)).isZero();
     }
 
     @Test
-    @DisplayName("Redis chết: rớt DB thay vì nổ (graceful degradation)")
-    void redisDown_fallbackDb() {
-        when(cachePort.getAvailable(2L)).thenThrow(new RuntimeException("redis down"));
+    @DisplayName("getBySkuId tìm thấy kho: trả về Dto")
+    void getBySkuId_found() {
         when(inventoryRepository.findBySkuId(2L)).thenReturn(Optional.of(inv(10, 4)));
 
-        assertThat(service.getAvailableQuantity(2L)).isEqualTo(6);
+        var dto = service.getBySkuId(2L);
+        assertThat(dto.skuId()).isEqualTo(2L);
+        assertThat(dto.availableQuantity()).isEqualTo(6);
+    }
+
+    @Test
+    @DisplayName("getBySkuId không tìm thấy: ném ResourceNotFoundException")
+    void getBySkuId_notFound_throwsException() {
+        when(inventoryRepository.findBySkuId(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.getBySkuId(99L))
+                .isInstanceOf(com.dawn.common.exception.wrapper.ResourceNotFoundException.class);
     }
 }
