@@ -13,6 +13,8 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     boolean existsBySlugAndDeletedAtIsNull(String slug);
 
+    Optional<Category> findBySlugAndDeletedAtIsNull(String slug);
+
     Optional<Category> findByIdAndDeletedAtIsNull(Long id);
 
     boolean existsByParentIdAndDeletedAtIsNull(Long parentId);

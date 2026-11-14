@@ -36,6 +36,19 @@ public class SkuController {
     private final SkuCommandService skuCommandService;
     private final SkuQueryService skuQueryService;
     private final ClickstreamPublisher clickstreamPublisher;
+    private final com.dawn.catalog.repository.CategoryRepository categoryRepository;
+
+    private Long resolveCategoryId(Long categoryId, String category) {
+        if (categoryId != null) return categoryId;
+        if (category == null || category.isBlank()) return null;
+        try {
+            return Long.parseLong(category);
+        } catch (NumberFormatException e) {
+            return categoryRepository.findBySlugAndDeletedAtIsNull(category)
+                    .map(com.dawn.catalog.entity.Category::getId)
+                    .orElse(null);
+        }
+    }
 
     @GetMapping("")
     public ResponseObject<ResponsePage<SkuSummaryDto>> search(
@@ -43,11 +56,13 @@ public class SkuController {
             @RequestParam(defaultValue = "20") @Max(100) int size,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search) {
+        Long effectiveCategoryId = resolveCategoryId(categoryId, category);
         return ResponseObject.success(
-                skuQueryService.search(page, size, brandId, categoryId, minPrice, maxPrice, search));
+                skuQueryService.search(page, size, brandId, effectiveCategoryId, minPrice, maxPrice, search));
     }
 
     @GetMapping(value = "", params = {"after"})
@@ -56,12 +71,14 @@ public class SkuController {
             @RequestParam(defaultValue = "20") @Max(100) int limit,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "newest") String sort) {
+        Long effectiveCategoryId = resolveCategoryId(categoryId, category);
         return ResponseObject.success(
-                skuQueryService.browseFeed(after, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
+                skuQueryService.browseFeed(after, limit, brandId, effectiveCategoryId, minPrice, maxPrice, search, sort));
     }
 
     @GetMapping(value = "", params = {"cursor"})
@@ -70,26 +87,32 @@ public class SkuController {
             @RequestParam(defaultValue = "20") @Max(100) int limit,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "newest") String sort) {
+        Long effectiveCategoryId = resolveCategoryId(categoryId, category);
         return ResponseObject.success(
-                skuQueryService.browseFeed(cursor, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
+                skuQueryService.browseFeed(cursor, limit, brandId, effectiveCategoryId, minPrice, maxPrice, search, sort));
     }
 
     @GetMapping("/feed")
     public ResponseObject<CursorResult<SkuSummaryDto>> feed(
             @RequestParam(required = false) String after,
             @RequestParam(defaultValue = "20") @Max(100) int limit,
+            @RequestParam(required = false) Integer size,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "newest") String sort) {
+        int effectiveLimit = size != null ? size : limit;
+        Long effectiveCategoryId = resolveCategoryId(categoryId, category);
         return ResponseObject.success(
-                skuQueryService.browseFeed(after, limit, brandId, categoryId, minPrice, maxPrice, search, sort));
+                skuQueryService.browseFeed(after, effectiveLimit, brandId, effectiveCategoryId, minPrice, maxPrice, search, sort));
     }
 
     @GetMapping("/cursor")
@@ -98,25 +121,27 @@ public class SkuController {
             @RequestParam(defaultValue = "20") @Max(100) int size,
             @RequestParam(required = false) Long brandId,
             @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String category,
             @RequestParam(required = false) BigDecimal minPrice,
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "newest") String sort) {
+        Long effectiveCategoryId = resolveCategoryId(categoryId, category);
         return ResponseObject.success(
-                skuQueryService.searchCursor(cursor, size, brandId, categoryId, minPrice, maxPrice, search, sort));
+                skuQueryService.searchCursor(cursor, size, brandId, effectiveCategoryId, minPrice, maxPrice, search, sort));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ResponseObject<SkuDetailDto> getDetail(@PathVariable Long id) {
         return ResponseObject.success(skuQueryService.getById(id));
     }
 
-    @GetMapping("/{id}/siblings")
+    @GetMapping("/{id:\\d+}/siblings")
     public ResponseObject<List<SkuSummaryDto>> getSiblings(@PathVariable Long id) {
         return ResponseObject.success(skuQueryService.getSiblings(id));
     }
 
-    @PostMapping("/{id}/view")
+    @PostMapping("/{id:\\d+}/view")
     public void view(@PathVariable Long id,
                      @RequestBody(required = false) Map<String, Object> body) {
         Map<String, Object> safe = body == null ? Map.of() : body;
