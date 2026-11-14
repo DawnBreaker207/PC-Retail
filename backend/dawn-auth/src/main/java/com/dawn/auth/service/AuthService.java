@@ -5,7 +5,9 @@ import com.dawn.auth.dto.RegisterRequest;
 import com.dawn.auth.dto.TokenResponse;
 import com.dawn.auth.entity.UserCredential;
 import com.dawn.auth.repository.UserCredentialRepository;
+import com.dawn.common.exception.ApiException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,6 +25,7 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
     private final JdbcTemplate jdbcTemplate;
+    private final AccountLockoutService accountLockoutService;
 
     @Transactional
     public TokenResponse register(RegisterRequest req) {
@@ -55,15 +58,37 @@ public class AuthService {
 
     @Transactional
     public TokenResponse login(LoginRequest req) {
-        UserCredential cred = userCredentialRepository.findByEmail(req.email())
-                .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
-
-        if (cred.isLocked()) throw new IllegalStateException("Account is locked");
-        if (!cred.isEnabled()) throw new IllegalStateException("Account is disabled");
-        if (!passwordEncoder.matches(req.password(), cred.getPasswordHash())) {
-            throw new IllegalArgumentException("Invalid credentials");
+        String identifier = req.email().trim().toLowerCase();
+        if (accountLockoutService.isLocked(identifier)) {
+            throw new ApiException(HttpStatus.LOCKED, "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again after 15 minutes.");
         }
 
+        Optional<UserCredential> credOpt = userCredentialRepository.findByEmail(req.email());
+        if (credOpt.isEmpty()) {
+            accountLockoutService.recordFailedAttempt(identifier);
+            if (accountLockoutService.isLocked(identifier)) {
+                throw new ApiException(HttpStatus.LOCKED, "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again after 15 minutes.");
+            }
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+        }
+
+        UserCredential cred = credOpt.get();
+        if (cred.isLocked()) {
+            throw new ApiException(HttpStatus.LOCKED, "Account is locked");
+        }
+        if (!cred.isEnabled()) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Account is disabled");
+        }
+
+        if (!passwordEncoder.matches(req.password(), cred.getPasswordHash())) {
+            accountLockoutService.recordFailedAttempt(identifier);
+            if (accountLockoutService.isLocked(identifier)) {
+                throw new ApiException(HttpStatus.LOCKED, "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again after 15 minutes.");
+            }
+            throw new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+        }
+
+        accountLockoutService.resetFailedAttempts(identifier);
         return tokenService.issue(cred);
     }
 
