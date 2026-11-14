@@ -15,6 +15,10 @@ public record CheckoutRequest(
         Map<String, Object> taxInfo,
         PaymentMethod paymentMethod  // null defaults to ONLINE
 ) {
+    public CheckoutRequest(String idempotencyKey, FulfillmentType fulfillmentType, Map<String, Object> shippingAddress, String voucherCode, Map<String, Object> taxInfo) {
+        this(idempotencyKey, fulfillmentType, shippingAddress, voucherCode, taxInfo, PaymentMethod.ONLINE);
+    }
+
     public PaymentMethod resolvedPaymentMethod() {
         return paymentMethod != null ? paymentMethod : PaymentMethod.ONLINE;
     }

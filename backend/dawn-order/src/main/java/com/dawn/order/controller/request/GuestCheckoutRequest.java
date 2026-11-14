@@ -17,6 +17,10 @@ public record GuestCheckoutRequest(
         String guestPhone,
         PaymentMethod paymentMethod) {
 
+    public GuestCheckoutRequest(String idempotencyKey, FulfillmentType fulfillmentType, Map<String, Object> shippingAddress, String guestToken, String guestEmail, String guestPhone) {
+        this(idempotencyKey, fulfillmentType, shippingAddress, guestToken, guestEmail, guestPhone, PaymentMethod.ONLINE);
+    }
+
     public PaymentMethod resolvedPaymentMethod() {
         return paymentMethod != null ? paymentMethod : PaymentMethod.ONLINE;
     }
