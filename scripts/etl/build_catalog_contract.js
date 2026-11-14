@@ -393,6 +393,43 @@ function sanitizeDescription(html) {
     });
 }
 
+// 8. Facet Filters Extractor (Socket, Chipset, VRAM, RAM Gen/Bus, Resolution, Refresh Rate, Panel, Wattage, Form Factor, Series, Color, Connection)
+function extractFacets(p, builderSpecs, rawSpecs) {
+  const facets = {};
+  const tags = typeof p.tags === 'string' ? p.tags.split(',') : (Array.isArray(p.tags) ? p.tags : []);
+  for (const tag of tags) {
+    const t = tag.trim();
+    if (t.startsWith('filter_')) {
+      const idx = t.indexOf(':');
+      if (idx > -1) {
+        const k = t.substring(7, idx).trim();
+        const v = t.substring(idx + 1).trim();
+        if (k && v && !k.startsWith('id_') && !k.startsWith('hl_')) {
+          facets[k] = v;
+        }
+      }
+    }
+  }
+
+  // Enrich with builderSpecs if missing in filter tags
+  if (!facets['Socket'] && builderSpecs.socket) facets['Socket'] = builderSpecs.socket;
+  if (!facets['Loại RAM'] && builderSpecs.ramType) facets['Loại RAM'] = builderSpecs.ramType;
+  if (!facets['Bus RAM'] && builderSpecs.speed) facets['Bus RAM'] = builderSpecs.speed + 'MHz';
+  if (!facets['Công suất'] && builderSpecs.wattage) facets['Công suất'] = builderSpecs.wattage + 'W';
+  if (!facets['Kích thước'] && builderSpecs.formFactor) facets['Kích thước'] = builderSpecs.formFactor;
+
+  // Enrich with key rawSpecs
+  for (const [k, v] of Object.entries(rawSpecs)) {
+    const lowerKey = k.toLowerCase();
+    if (!facets['Chipset'] && lowerKey.includes('chipset')) facets['Chipset'] = v;
+    if (!facets['Tấm nền'] && (lowerKey.includes('tấm nền') || lowerKey.includes('panel'))) facets['Tấm nền'] = v;
+    if (!facets['Độ phân giải'] && (lowerKey.includes('độ phân giải') || lowerKey.includes('resolution'))) facets['Độ phân giải'] = v;
+    if (!facets['Tần số quét'] && (lowerKey.includes('tần số quét') || lowerKey.includes('refresh rate'))) facets['Tần số quét'] = v;
+  }
+
+  return facets;
+}
+
 async function runEtl() {
   console.log('🚀 Bắt đầu tiến trình ETL chuẩn hóa Catalog...');
   const files = fs.readdirSync(RAW_DIR).filter(f => f.endsWith('.json'));
@@ -465,13 +502,16 @@ async function runEtl() {
     // E. Family Group ID
     const groupId = extractGroupId(p.handle, brand);
 
-    // F. Specs Resolution (Dual-layer)
+    // F. Specs Resolution (Dual-layer with Facets)
     const rawHtml = p.body_html || '';
     const rawSpecs = parseRawSpecs(rawHtml);
     const builderSpecs = extractBuilderSpecs(p.title, rawHtml);
+    const facetFilters = extractFacets(p, builderSpecs, rawSpecs);
     const fullSpecs = {
+      ...builderSpecs,
+      builder: builderSpecs,
       raw: rawSpecs,
-      builder: builderSpecs
+      facets: facetFilters
     };
 
     // G. Warranty & Weight
@@ -508,7 +548,8 @@ async function runEtl() {
       compare_at_price: compareAtPrice,
       original_slug: p.handle,
       source_id: p.id,
-      available_in_source: p.available !== false
+      available_in_source: p.available !== false,
+      facet_keys: Object.keys(facetFilters)
     };
 
     // J. Sanitized Description (Capped at 32,000 for Excel cell character limit)
