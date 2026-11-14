@@ -98,9 +98,12 @@ export class ProductListComponent implements OnDestroy {
   totalElements = 0;
   totalPages = 0;
   isLoading = true;
-  loadingMore = signal(false);
-  nextCursor: number | null = null;
-  hasNext = true;
+  isLoadingMore = signal(false);
+  cursor: string | null = null;
+  hasMore = signal(true);
+  autoScrollCount = signal<number>(0);
+  readonly maxAutoScrolls = 2;
+  canAutoLoad = computed(() => this.autoScrollCount() < this.maxAutoScrolls);
   drawerOpen = signal(false);
 
   private observer?: IntersectionObserver;
@@ -112,8 +115,14 @@ export class ProductListComponent implements OnDestroy {
     if (el && typeof window !== 'undefined' && 'IntersectionObserver' in window) {
       this.observer = new IntersectionObserver(
         (entries) => {
-          if (entries[0]?.isIntersecting && this.hasNext && !this.loadingMore() && !this.isLoading) {
-            this.loadMore();
+          if (
+            entries[0]?.isIntersecting &&
+            this.hasMore() &&
+            !this.isLoadingMore() &&
+            !this.isLoading &&
+            this.canAutoLoad()
+          ) {
+            this.loadMore(false);
           }
         },
         { threshold: 0.1, rootMargin: '250px' }
@@ -177,8 +186,9 @@ export class ProductListComponent implements OnDestroy {
     if (reset) {
       this.isLoading = true;
       this.products = [];
-      this.nextCursor = null;
-      this.hasNext = true;
+      this.cursor = null;
+      this.hasMore.set(true);
+      this.autoScrollCount.set(0);
     }
     const f = this.filters();
     const params: Record<string, string> = {};
@@ -188,17 +198,16 @@ export class ProductListComponent implements OnDestroy {
     if (f.minPrice > 0) params['minPrice'] = String(f.minPrice);
     if (f.maxPrice < 500_000_000) params['maxPrice'] = String(f.maxPrice);
     if (f.sort) params['sort'] = f.sort;
-    params['size'] = String(f.size);
 
     this.mock
-      .getProductsCursor(params, f.specs, null, f.size)
+      .getProductsFeed(params, f.specs, null, f.size)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.products = res.items;
-          this.nextCursor = res.nextCursor;
-          this.hasNext = res.hasNext;
-          this.totalElements = res.totalElements ?? res.items.length;
+          this.products = res.data;
+          this.cursor = res.nextCursor;
+          this.hasMore.set(res.hasMore);
+          this.totalElements = res.data.length;
           this.totalPages = Math.ceil(this.totalElements / f.size);
           this.isLoading = false;
           this.cdr.markForCheck();
@@ -207,15 +216,21 @@ export class ProductListComponent implements OnDestroy {
           this.products = [];
           this.totalElements = 0;
           this.isLoading = false;
-          this.hasNext = false;
+          this.hasMore.set(false);
           this.cdr.markForCheck();
         },
       });
   }
 
-  loadMore() {
-    if (this.loadingMore() || !this.hasNext || this.isLoading) return;
-    this.loadingMore.set(true);
+  loadMore(isManual: boolean = false) {
+    if (this.isLoadingMore() || !this.hasMore() || this.isLoading) return;
+    this.isLoadingMore.set(true);
+
+    if (!isManual) {
+      this.autoScrollCount.update((c) => c + 1);
+    } else {
+      this.autoScrollCount.set(0);
+    }
 
     const f = this.filters();
     const params: Record<string, string> = {};
@@ -225,24 +240,21 @@ export class ProductListComponent implements OnDestroy {
     if (f.minPrice > 0) params['minPrice'] = String(f.minPrice);
     if (f.maxPrice < 500_000_000) params['maxPrice'] = String(f.maxPrice);
     if (f.sort) params['sort'] = f.sort;
-    params['size'] = String(f.size);
 
     this.mock
-      .getProductsCursor(params, f.specs, this.nextCursor, f.size)
+      .getProductsFeed(params, f.specs, this.cursor, f.size)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.products = [...this.products, ...res.items];
-          this.nextCursor = res.nextCursor;
-          this.hasNext = res.hasNext;
-          if (res.totalElements != null) {
-            this.totalElements = res.totalElements;
-          }
-          this.loadingMore.set(false);
+          this.products = [...this.products, ...res.data];
+          this.cursor = res.nextCursor;
+          this.hasMore.set(res.hasMore);
+          this.totalElements = this.products.length;
+          this.isLoadingMore.set(false);
           this.cdr.markForCheck();
         },
         error: () => {
-          this.loadingMore.set(false);
+          this.isLoadingMore.set(false);
           this.cdr.markForCheck();
         },
       });
