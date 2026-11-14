@@ -9,6 +9,7 @@ import com.dawn.catalog.service.SkuCommandService;
 import com.dawn.catalog.service.SkuQueryService;
 import com.dawn.common.event.ClickstreamEvent;
 import com.dawn.common.event.ClickstreamPublisher;
+import com.dawn.common.response.CursorPage;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
@@ -46,6 +47,20 @@ public class SkuController {
             @RequestParam(required = false) String search) {
         return ResponseObject.success(
                 skuQueryService.search(page, size, brandId, categoryId, minPrice, maxPrice, search));
+    }
+
+    @GetMapping("/cursor")
+    public ResponseObject<CursorPage<SkuSummaryDto>> searchCursor(
+            @RequestParam(required = false) Long cursor,
+            @RequestParam(defaultValue = "20") @Max(100) int size,
+            @RequestParam(required = false) Long brandId,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) String search,
+            @RequestParam(defaultValue = "newest") String sort) {
+        return ResponseObject.success(
+                skuQueryService.searchCursor(cursor, size, brandId, categoryId, minPrice, maxPrice, search, sort));
     }
 
     @GetMapping("/{id}")
