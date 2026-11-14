@@ -111,6 +111,11 @@ public class SkuController {
         return ResponseObject.success(skuQueryService.getById(id));
     }
 
+    @GetMapping("/{id}/siblings")
+    public ResponseObject<List<SkuSummaryDto>> getSiblings(@PathVariable Long id) {
+        return ResponseObject.success(skuQueryService.getSiblings(id));
+    }
+
     @PostMapping("/{id}/view")
     public void view(@PathVariable Long id,
                      @RequestBody(required = false) Map<String, Object> body) {
