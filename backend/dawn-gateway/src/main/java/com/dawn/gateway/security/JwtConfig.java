@@ -9,7 +9,7 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 
 /**
  * Gateway verifies access tokens locally against the auth-service JWKS.
- * The private key never leaves dawn-user; key rotation is picked up automatically.
+ * The private key never leaves dawn-auth; key rotation is picked up automatically.
  */
 @Configuration
 public class JwtConfig {
