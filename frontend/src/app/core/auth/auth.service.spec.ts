@@ -57,6 +57,7 @@ describe('AuthService', () => {
     service.logout();
     expect(service.isAuthenticated()).toBeFalse();
     expect(service.currentUser()).toBeNull();
+    httpMock.expectOne(ApiEndpoints.auth.logout).flush(null);
   });
 
   it('should register a new user', () => {

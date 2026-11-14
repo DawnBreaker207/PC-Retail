@@ -81,11 +81,22 @@ export class AuthService {
   }
 
   logout(): void {
+    const token = this.accessToken;
+    this.clearSession();
+    this.router.navigate(['/auth/login']);
+    // Best-effort revoke; the local session is gone even if the call fails.
+    if (token) {
+      this.http
+        .post<void>(ApiEndpoints.auth.logout, {}, { headers: { Authorization: `Bearer ${token}` } })
+        .subscribe({ error: () => {} });
+    }
+  }
+
+  private clearSession(): void {
     this.accessToken = null;
     this.refreshToken = null;
     this.currentUser.set(null);
     writeStoredSession(null);
-    this.router.navigate(['/auth/login']);
   }
 
   // Single-flight: nhiều 401 cùng lúc chỉ gọi refresh 1 lần
@@ -93,7 +104,9 @@ export class AuthService {
 
   refresh(): Observable<AuthResponse> {
     if (!this.refresh$) {
-      this.refresh$ = this.http.post<AuthResponse>(ApiEndpoints.auth.refresh, {}).pipe(
+      this.refresh$ = this.http
+        .post<AuthResponse>(ApiEndpoints.auth.refresh, { refreshToken: this.refreshToken })
+        .pipe(
         tap((res) => this.setSession(res)),
         finalize(() => {
           this.refresh$ = null;
