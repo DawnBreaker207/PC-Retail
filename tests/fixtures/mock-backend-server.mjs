@@ -543,28 +543,46 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // Products Cursor / Keyset Query
-    if (pathname === '/api/v1/skus/cursor' || ((pathname === '/api/v1/skus' || pathname === '/api/v1/products') && url.searchParams.has('cursor'))) {
-      const cursorParam = url.searchParams.get('cursor');
-      const cursor = cursorParam ? Number(cursorParam) : null;
-      const size = Number(url.searchParams.get('size')) || 10;
-      let filtered = sampleProducts;
-      if (cursor !== null) {
-        filtered = filtered.filter(p => p.id > cursor);
+    // Products Keyset / Feed Query (Best-Practice REST)
+    if (
+      pathname === '/api/v1/skus/feed' ||
+      pathname === '/api/v1/skus/cursor' ||
+      ((pathname === '/api/v1/skus' || pathname === '/api/v1/products') && (url.searchParams.has('after') || url.searchParams.has('cursor')))
+    ) {
+      const cursorParam = url.searchParams.get('after') || url.searchParams.get('cursor');
+      let cursorId = null;
+      if (cursorParam) {
+        try {
+          const decoded = Buffer.from(cursorParam, 'base64url').toString('utf8');
+          const m = decoded.match(/i:(\d+)/);
+          cursorId = m ? Number(m[1]) : Number(cursorParam);
+        } catch {
+          cursorId = Number(cursorParam);
+        }
+        if (isNaN(cursorId)) cursorId = null;
       }
-      const pageSlice = filtered.slice(0, size);
-      const hasNext = filtered.length > size;
-      const nextCursor = hasNext && pageSlice.length > 0 ? pageSlice[pageSlice.length - 1].id : null;
+      const limit = Number(url.searchParams.get('limit')) || Number(url.searchParams.get('size')) || 12;
+      let filtered = sampleProducts;
+      if (cursorId !== null) {
+        filtered = filtered.filter(p => p.id > cursorId);
+      }
+      const slice = filtered.slice(0, limit);
+      const hasMore = filtered.length > limit;
+      let nextCursor = null;
+      if (hasMore && slice.length > 0) {
+        const last = slice[slice.length - 1];
+        nextCursor = Buffer.from(`p:${last.price};i:${last.id}`).toString('base64url');
+      }
 
       res.writeHead(200, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({
         code: 200,
         data: {
-          items: pageSlice,
-          content: pageSlice,
+          data: slice,
+          items: slice,
           nextCursor,
-          hasNext,
-          totalElements: sampleProducts.length
+          hasMore,
+          hasNext: hasMore
         }
       }));
       return;
