@@ -4,6 +4,7 @@ import {
   signal,
   computed,
   DestroyRef,
+  ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -81,6 +82,7 @@ export class ProductListComponent {
   private mock = inject(MockDataService);
   private cartStore = inject(CartStore);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   readonly FilterIcon = Filter;
   readonly FrownIcon = Frown;
@@ -161,11 +163,13 @@ export class ProductListComponent {
           this.totalElements = res.pagination.totalElements;
           this.totalPages = Math.ceil(res.pagination.totalElements / res.pagination.pageSize);
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
         error: () => {
           this.products = [];
           this.totalElements = 0;
           this.isLoading = false;
+          this.cdr.markForCheck();
         },
       });
   }
