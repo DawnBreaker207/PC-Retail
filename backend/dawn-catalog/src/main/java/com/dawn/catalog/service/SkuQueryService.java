@@ -11,6 +11,7 @@ import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.message.Message;
 import com.dawn.common.response.CursorPage;
+import com.dawn.common.response.CursorResult;
 import com.dawn.common.response.ResponsePage;
 import jakarta.persistence.criteria.Predicate;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 
 @Service
@@ -60,14 +63,57 @@ public class SkuQueryService implements QuerySkuUseCase {
 
     @Override
     @Transactional(readOnly = true)
+    public CursorResult<SkuSummaryDto> browseFeed(
+            String after, int limit,
+            Long brandId, Long categoryId,
+            BigDecimal minPrice, BigDecimal maxPrice,
+            String searchTerm, String sort) {
+
+        int safeLimit = Math.max(1, Math.min(limit, 100));
+        KeysetCursor cursor = decodeCursor(after);
+
+        Specification<Sku> spec = buildKeysetSpec(cursor, brandId, categoryId, minPrice, maxPrice, searchTerm, sort);
+        List<Sku> batch = skuRepository.findAll(spec, PageRequest.of(0, safeLimit + 1)).getContent();
+
+        boolean hasMore = batch.size() > safeLimit;
+        List<Sku> content = hasMore ? batch.subList(0, safeLimit) : batch;
+
+        String nextCursor = null;
+        if (hasMore && !content.isEmpty()) {
+            Sku last = content.get(content.size() - 1);
+            boolean isPriceSort = "price-asc".equalsIgnoreCase(sort) || "price-desc".equalsIgnoreCase(sort);
+            nextCursor = encodeCursor(isPriceSort ? last.getPrice() : null, last.getId());
+        }
+
+        List<SkuSummaryDto> items = content.stream().map(this::toSummary).toList();
+        return CursorResult.of(items, nextCursor, hasMore);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public CursorPage<SkuSummaryDto> searchCursor(
             Long cursor, int size,
             Long brandId, Long categoryId,
             BigDecimal minPrice, BigDecimal maxPrice,
             String searchTerm, String sort) {
+        String afterToken = cursor != null ? cursor.toString() : null;
+        CursorResult<SkuSummaryDto> result = browseFeed(afterToken, size, brandId, categoryId, minPrice, maxPrice, searchTerm, sort);
+        Long nextLongCursor = null;
+        if (result.getNextCursor() != null) {
+            KeysetCursor decoded = decodeCursor(result.getNextCursor());
+            if (decoded != null) {
+                nextLongCursor = decoded.id();
+            }
+        }
+        return CursorPage.of(result.getData(), nextLongCursor, result.isHasMore(), 0L);
+    }
 
-        int safeSize = Math.max(1, Math.min(size, 100));
-        Specification<Sku> spec = (root, query, cb) -> {
+    private Specification<Sku> buildKeysetSpec(
+            KeysetCursor cursor,
+            Long brandId, Long categoryId,
+            BigDecimal minPrice, BigDecimal maxPrice,
+            String searchTerm, String sort) {
+        return (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.isNull(root.get("deletedAt")));
             predicates.add(cb.equal(root.get("status"), SkuStatus.ACTIVE));
@@ -89,11 +135,31 @@ public class SkuQueryService implements QuerySkuUseCase {
                 predicates.add(cb.like(cb.lower(root.get("name")), "%" + escaped.toLowerCase() + "%", '\\'));
             }
 
-            if (cursor != null) {
+            if (cursor != null && cursor.id() != null) {
                 if ("price-asc".equalsIgnoreCase(sort)) {
-                    predicates.add(cb.greaterThan(root.get("id"), cursor));
+                    if (cursor.price() != null) {
+                        Predicate higherPrice = cb.greaterThan(root.get("price"), cursor.price());
+                        Predicate samePriceHigherId = cb.and(
+                                cb.equal(root.get("price"), cursor.price()),
+                                cb.greaterThan(root.get("id"), cursor.id())
+                        );
+                        predicates.add(cb.or(higherPrice, samePriceHigherId));
+                    } else {
+                        predicates.add(cb.greaterThan(root.get("id"), cursor.id()));
+                    }
+                } else if ("price-desc".equalsIgnoreCase(sort)) {
+                    if (cursor.price() != null) {
+                        Predicate lowerPrice = cb.lessThan(root.get("price"), cursor.price());
+                        Predicate samePriceLowerId = cb.and(
+                                cb.equal(root.get("price"), cursor.price()),
+                                cb.lessThan(root.get("id"), cursor.id())
+                        );
+                        predicates.add(cb.or(lowerPrice, samePriceLowerId));
+                    } else {
+                        predicates.add(cb.lessThan(root.get("id"), cursor.id()));
+                    }
                 } else {
-                    predicates.add(cb.lessThan(root.get("id"), cursor));
+                    predicates.add(cb.lessThan(root.get("id"), cursor.id()));
                 }
             }
 
@@ -107,32 +173,43 @@ public class SkuQueryService implements QuerySkuUseCase {
 
             return cb.and(predicates.toArray(new Predicate[0]));
         };
+    }
 
-        List<Sku> batch = skuRepository.findAll(spec, PageRequest.of(0, safeSize + 1)).getContent();
-        boolean hasNext = batch.size() > safeSize;
-        List<Sku> content = hasNext ? batch.subList(0, safeSize) : batch;
-        Long nextCursor = null;
-        if (hasNext && !content.isEmpty()) {
-            nextCursor = content.get(content.size() - 1).getId();
+    private record KeysetCursor(BigDecimal price, Long id) {}
+
+    private KeysetCursor decodeCursor(String cursorStr) {
+        if (!StringUtils.hasText(cursorStr)) {
+            return null;
         }
-
-        long totalCount = skuRepository.count((root, query, cb) -> {
-            List<Predicate> p = new ArrayList<>();
-            p.add(cb.isNull(root.get("deletedAt")));
-            p.add(cb.equal(root.get("status"), SkuStatus.ACTIVE));
-            if (brandId != null) p.add(cb.equal(root.get("brandId"), brandId));
-            if (categoryId != null) p.add(cb.equal(root.get("categoryId"), categoryId));
-            if (minPrice != null) p.add(cb.greaterThanOrEqualTo(root.get("price"), minPrice));
-            if (maxPrice != null) p.add(cb.lessThanOrEqualTo(root.get("price"), maxPrice));
-            if (StringUtils.hasText(searchTerm)) {
-                String escaped = searchTerm.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
-                p.add(cb.like(cb.lower(root.get("name")), "%" + escaped.toLowerCase() + "%", '\\'));
+        try {
+            byte[] decodedBytes = Base64.getUrlDecoder().decode(cursorStr);
+            String decoded = new String(decodedBytes, StandardCharsets.UTF_8);
+            BigDecimal price = null;
+            Long id = null;
+            for (String part : decoded.split(";")) {
+                if (part.startsWith("p:")) {
+                    price = new BigDecimal(part.substring(2));
+                } else if (part.startsWith("i:")) {
+                    id = Long.parseLong(part.substring(2));
+                }
             }
-            return cb.and(p.toArray(new Predicate[0]));
-        });
+            if (id != null) {
+                return new KeysetCursor(price, id);
+            }
+        } catch (Exception ignored) {
+            // Fallback for plain numeric string cursor
+        }
+        try {
+            return new KeysetCursor(null, Long.parseLong(cursorStr));
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
-        List<SkuSummaryDto> items = content.stream().map(this::toSummary).toList();
-        return CursorPage.of(items, nextCursor, hasNext, totalCount);
+    private String encodeCursor(BigDecimal price, Long id) {
+        if (id == null) return null;
+        String payload = (price != null ? "p:" + price.toPlainString() + ";" : "") + "i:" + id;
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(payload.getBytes(StandardCharsets.UTF_8));
     }
 
     @Override
