@@ -14,7 +14,7 @@ spring:
     lazy-initialization: true
   data:
     redis:
-      host: ${REDIS_HOST:redis}
+      host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
   cloud:
     gateway:
@@ -112,9 +112,9 @@ spring:
                     rate-limiter: "#{@strictRateLimiter}"
                     key-resolver: "#{@userKeyResolver}"
             - id: dawn-notification
-              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8090}
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8081}
               predicates:
-                - Path=/api/v1/notifications/**
+                - Path=/api/v1/notifications/**,/api/v1/notifications
               filters:
                 - name: RequestRateLimiter
                   args:
@@ -138,6 +138,10 @@ spring:
                   args:
                     rate-limiter: "#{@strictRateLimiter}"
                     key-resolver: "#{@userKeyResolver}"
+            - id: seaweedfs-storage
+              uri: ${SEAWEEDFS_URL:http://localhost:8333}
+              predicates:
+                - Path=/pc-retail/**
             - id: dawn-catalog
               uri: ${CATALOG_SERVICE_URL:http://localhost:8084}
               predicates:

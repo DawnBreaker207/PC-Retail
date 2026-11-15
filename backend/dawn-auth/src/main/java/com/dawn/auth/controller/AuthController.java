@@ -55,9 +55,15 @@ public class AuthController {
     @Operation(summary = "Revoke all tokens and blacklist access token")
     public ResponseEntity<Void> logout(HttpServletRequest request) {
         String bearer = extractBearer(request);
-        Long userId = bearer != null ? jwtUtils.getUserIdFromToken(bearer) : null;
-        if (userId != null) {
-            authService.logout(userId, bearer, 900);
+        if (bearer != null) {
+            try {
+                Long userId = jwtUtils.getUserIdFromToken(bearer);
+                if (userId != null) {
+                    authService.logout(userId, bearer, 900);
+                }
+            } catch (Exception ignored) {
+                // Ignore invalid or already expired tokens on logout
+            }
         }
         return ResponseEntity.noContent().build();
     }

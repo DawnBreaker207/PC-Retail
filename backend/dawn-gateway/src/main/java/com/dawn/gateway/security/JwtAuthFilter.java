@@ -69,6 +69,9 @@ public class JwtAuthFilter implements GlobalFilter, Ordered {
             "/api/v1/orders/guest-checkout",
             "/api/v1/payments/callback/**",
             "/api/v1/payments/webhook/**",
+            "/api/v1/ratings/**",
+            "/api/v1/recommendations/**",
+            "/pc-retail/**",
             "/ws/**");
 
     private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();

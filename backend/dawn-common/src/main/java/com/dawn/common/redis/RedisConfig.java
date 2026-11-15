@@ -34,10 +34,10 @@ import java.time.Duration;
 @RequiredArgsConstructor
 public class RedisConfig {
 
-    @Value("${spring.data.redis.host:redis}")
+    @Value("${spring.data.redis.host:${REDIS_HOST:localhost}}")
     private String redisHost;
 
-    @Value("${spring.data.redis.port:6379}")
+    @Value("${spring.data.redis.port:${REDIS_PORT:6379}}")
     private int redisPort;
 
     private final ObjectMapper mapper;

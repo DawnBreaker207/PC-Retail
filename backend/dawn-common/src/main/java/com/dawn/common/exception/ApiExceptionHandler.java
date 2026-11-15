@@ -21,7 +21,7 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ExceptionMessage> handleApiRequestException(ApiException e) {
-        log.info("**ApiExceptionHandler controller, handler API request*\n");
+        log.warn("**ApiExceptionHandler: status={}, message={}", e.getStatus(), e.getMessage(), e);
         return buildResponse(e.getStatus(), e.getMessage());
     }
 
@@ -132,6 +132,23 @@ public class ApiExceptionHandler {
             final org.springframework.dao.DataIntegrityViolationException ex) {
         log.error("Data integrity violation", ex);
         return buildResponse(DEFAULT_STATUS, "Invalid request: referenced data does not exist");
+    }
+
+    //  401 Invalid or expired JWT
+    @ExceptionHandler(io.jsonwebtoken.JwtException.class)
+    public ResponseEntity<ExceptionMessage> handleJwtException(final io.jsonwebtoken.JwtException ex) {
+        log.warn("Invalid JWT token: {}", ex.getMessage());
+        return buildResponse(HttpStatus.UNAUTHORIZED, "Invalid or expired token");
+    }
+
+    //  400 Bad argument / state
+    @ExceptionHandler({
+            IllegalArgumentException.class,
+            IllegalStateException.class
+    })
+    public ResponseEntity<ExceptionMessage> handleBadRequestExceptions(final RuntimeException ex) {
+        log.warn("Bad request: {}", ex.getMessage());
+        return buildResponse(DEFAULT_STATUS, ex.getMessage() != null ? ex.getMessage() : "Invalid request parameter");
     }
 
     //  500 Error

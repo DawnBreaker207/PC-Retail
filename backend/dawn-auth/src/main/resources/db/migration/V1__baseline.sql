@@ -4,7 +4,7 @@
 -- ============================================================
 
 -- Auth domain
-CREATE TABLE user_credentials
+CREATE TABLE IF NOT EXISTS user_credentials
 (
     id            BIGSERIAL    PRIMARY KEY,
     user_id       BIGINT       NOT NULL UNIQUE,
@@ -17,7 +17,7 @@ CREATE TABLE user_credentials
     updated_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE refresh_tokens
+CREATE TABLE IF NOT EXISTS refresh_tokens
 (
     id         BIGSERIAL    PRIMARY KEY,
     user_id    BIGINT       NOT NULL,
@@ -26,9 +26,9 @@ CREATE TABLE refresh_tokens
     revoked    BOOLEAN      NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_refresh_tokens_user_id ON refresh_tokens (user_id);
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens (user_id);
 
-CREATE TABLE otp_codes
+CREATE TABLE IF NOT EXISTS otp_codes
 (
     id         BIGSERIAL    PRIMARY KEY,
     email      VARCHAR(255) NOT NULL,
@@ -38,13 +38,13 @@ CREATE TABLE otp_codes
     used       BOOLEAN      NOT NULL DEFAULT false,
     created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_otp_email_purpose ON otp_codes (email, purpose);
+CREATE INDEX IF NOT EXISTS idx_otp_email_purpose ON otp_codes (email, purpose);
 
 -- ============================================================
 -- Shared infrastructure (created here; used by all services)
 -- ============================================================
 
-CREATE TABLE audit_logs
+CREATE TABLE IF NOT EXISTS audit_logs
 (
     id            BIGSERIAL    PRIMARY KEY,
     actor_id      BIGINT,
@@ -62,11 +62,11 @@ CREATE TABLE audit_logs
     error_message TEXT,
     created_at    TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_audit_log_entity     ON audit_logs (entity_type, entity_id);
-CREATE INDEX idx_audit_log_actor      ON audit_logs (actor_id);
-CREATE INDEX idx_audit_log_created_at ON audit_logs (created_at);
+CREATE INDEX IF NOT EXISTS idx_audit_log_entity     ON audit_logs (entity_type, entity_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_actor      ON audit_logs (actor_id);
+CREATE INDEX IF NOT EXISTS idx_audit_log_created_at ON audit_logs (created_at);
 
-CREATE TABLE outbox_events
+CREATE TABLE IF NOT EXISTS outbox_events
 (
     id             BIGSERIAL   PRIMARY KEY,
     topic          VARCHAR(80) NOT NULL,
@@ -78,9 +78,9 @@ CREATE TABLE outbox_events
     published_at   TIMESTAMPTZ,
     attempts       INT         NOT NULL DEFAULT 0
 );
-CREATE INDEX idx_outbox_pending ON outbox_events (created_at ASC) WHERE published_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_outbox_pending ON outbox_events (created_at ASC) WHERE published_at IS NULL;
 
-CREATE TABLE dead_letter_records
+CREATE TABLE IF NOT EXISTS dead_letter_records
 (
     id                BIGSERIAL    PRIMARY KEY,
     topic             VARCHAR(255) NOT NULL,
@@ -91,4 +91,4 @@ CREATE TABLE dead_letter_records
     created_at        TIMESTAMPTZ  NOT NULL DEFAULT now(),
     replayed_at       TIMESTAMPTZ
 );
-CREATE INDEX idx_dlt_status_created ON dead_letter_records (status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_dlt_status_created ON dead_letter_records (status, created_at DESC);
