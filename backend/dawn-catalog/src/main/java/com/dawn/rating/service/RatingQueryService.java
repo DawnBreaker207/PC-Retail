@@ -28,7 +28,7 @@ public class RatingQueryService {
 
     @Transactional(readOnly = true)
     public ResponsePage<RatingDto> getSkuRatings(Long skuId, Pageable pageable) {
-        Page<Rating> page = ratingRepository.findBySkuIdAndStatus(skuId, RatingStatus.APPROVED.name(), pageable);
+        Page<Rating> page = ratingRepository.findBySkuIdAndStatus(skuId, RatingStatus.APPROVED, pageable);
         return ResponsePage.of(page.map(this::toDto));
     }
 

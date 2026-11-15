@@ -46,6 +46,15 @@ public class SkuQueryService implements QuerySkuUseCase {
         return toDetail(sku);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public SkuDetailDto getBySlug(String slug) {
+        Sku sku = skuRepository.findFirstBySlugIgnoreCaseAndDeletedAtIsNull(slug)
+                .or(() -> skuRepository.findBySlugAndDeletedAtIsNull(slug))
+                .orElseThrow(() -> new ResourceNotFoundException("SKU not found for slug: " + slug));
+        return toDetail(sku);
+    }
+
     @Transactional(readOnly = true)
     public List<SkuSummaryDto> getSiblings(Long id) {
         Sku current = skuRepository.findByIdAndDeletedAtIsNull(id).orElse(null);

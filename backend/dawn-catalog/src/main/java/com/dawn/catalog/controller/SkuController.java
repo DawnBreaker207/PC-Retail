@@ -38,13 +38,25 @@ public class SkuController {
     private final ClickstreamPublisher clickstreamPublisher;
     private final com.dawn.catalog.repository.CategoryRepository categoryRepository;
 
+    private static final java.util.Map<String, String> SLUG_FALLBACK = java.util.Map.of(
+            "tai-nghe", "tai-nghe-gaming",
+            "case-nguon-tan", "vo-may-tinh-case",
+            "o-cung-ram", "ram",
+            "loa-micro-webcam", "loa",
+            "ghe-ban", "ghe-gaming",
+            "phan-mem-mang", "thiet-bi-mang",
+            "handheld-console", "may-choi-game-cam-tay",
+            "phu-kien", "phu-kien-pc"
+    );
+
     private Long resolveCategoryId(Long categoryId, String category) {
         if (categoryId != null) return categoryId;
         if (category == null || category.isBlank()) return null;
         try {
             return Long.parseLong(category);
         } catch (NumberFormatException e) {
-            return categoryRepository.findBySlugAndDeletedAtIsNull(category)
+            String targetSlug = SLUG_FALLBACK.getOrDefault(category, category);
+            return categoryRepository.findBySlugAndDeletedAtIsNull(targetSlug)
                     .map(com.dawn.catalog.entity.Category::getId)
                     .orElse(null);
         }
@@ -134,6 +146,11 @@ public class SkuController {
     @GetMapping("/{id:\\d+}")
     public ResponseObject<SkuDetailDto> getDetail(@PathVariable Long id) {
         return ResponseObject.success(skuQueryService.getById(id));
+    }
+
+    @GetMapping("/slug/{slug}")
+    public ResponseObject<SkuDetailDto> getBySlug(@PathVariable String slug) {
+        return ResponseObject.success(skuQueryService.getBySlug(slug));
     }
 
     @GetMapping("/{id:\\d+}/siblings")

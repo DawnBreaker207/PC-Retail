@@ -14,6 +14,8 @@ public interface QuerySkuUseCase {
 
     SkuDetailDto getById(Long id);
 
+    SkuDetailDto getBySlug(String slug);
+
     ResponsePage<SkuSummaryDto> search(int page, int size,
                                        Long brandId, Long categoryId,
                                        BigDecimal minPrice, BigDecimal maxPrice,

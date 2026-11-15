@@ -13,12 +13,12 @@ import java.util.List;
  */
 public interface RatingReadRepository extends Repository<Rating, Long> {
 
-    @Query("SELECT AVG(r.score) FROM Rating r WHERE r.skuId = :skuId AND r.status = 'APPROVED'")
+    @Query("SELECT AVG(r.score) FROM Rating r WHERE r.skuId = :skuId AND r.status = com.dawn.rating.entity.enums.RatingStatus.APPROVED")
     Double findAverageScoreBySkuId(@Param("skuId") Long skuId);
 
-    @Query("SELECT COUNT(r) FROM Rating r WHERE r.skuId = :skuId AND r.status = 'APPROVED'")
+    @Query("SELECT COUNT(r) FROM Rating r WHERE r.skuId = :skuId AND r.status = com.dawn.rating.entity.enums.RatingStatus.APPROVED")
     Long countApprovedBySkuId(@Param("skuId") Long skuId);
 
-    @Query("SELECT r.score, COUNT(r) FROM Rating r WHERE r.skuId = :skuId AND r.status = 'APPROVED' GROUP BY r.score")
+    @Query("SELECT r.score, COUNT(r) FROM Rating r WHERE r.skuId = :skuId AND r.status = com.dawn.rating.entity.enums.RatingStatus.APPROVED GROUP BY r.score")
     List<Object[]> findScoreDistributionBySkuId(@Param("skuId") Long skuId);
 }

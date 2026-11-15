@@ -17,6 +17,10 @@ public interface SkuRepository extends JpaRepository<Sku, Long>, JpaSpecificatio
 
     Optional<Sku> findByIdAndDeletedAtIsNull(Long id);
 
+    Optional<Sku> findBySlugAndDeletedAtIsNull(String slug);
+
+    Optional<Sku> findFirstBySlugIgnoreCaseAndDeletedAtIsNull(String slug);
+
     boolean existsBySkuCodeAndDeletedAtIsNull(String skuCode);
 
     boolean existsBySlugAndDeletedAtIsNull(String slug);
