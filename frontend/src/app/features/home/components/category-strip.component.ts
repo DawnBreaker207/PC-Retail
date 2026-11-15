@@ -85,11 +85,5 @@ export class CategoryStripComponent {
   private mock = inject(MockDataService);
   readonly ArrowRightIcon = ArrowRight;
 
-  categories = (() => {
-    const products = this.mock.generateProducts();
-    return STRIP_CATEGORIES.map((s) => ({
-      ...s,
-      count: products.filter((p) => p.categoryName === s.slug).length,
-    }));
-  })();
+  categories = STRIP_CATEGORIES;
 }

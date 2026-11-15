@@ -219,9 +219,9 @@ export class OrderDetailComponent implements OnInit {
       this.orderService
         .requestReturn(subId, {
           reason,
-          bankAccount: '',
-          bankName: '',
-          accountHolder: '',
+          bankAccount: '0999999999',
+          bankName: 'MB Bank',
+          accountHolder: 'Customer',
         })
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {

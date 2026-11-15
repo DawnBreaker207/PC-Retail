@@ -122,35 +122,20 @@
       </div>
     }
 
-    <!-- Infinite Scroll Sentinel & Loading indicator (Hybrid UX) -->
+    <!-- Continuous Infinite Scroll Sentinel & Loading indicator (Facebook-Style) -->
     @if (hasMore()) {
       <div #scrollSentinel id="scrollSentinel" data-testid="scroll-sentinel" class="py-6 flex flex-col items-center justify-center gap-2">
         @if (isLoadingMore()) {
-          <div class="flex items-center gap-2 text-xs text-muted dark:text-muted-dark">
-            <lucide-icon [img]="LoaderIcon" class="size-3.5 animate-spin text-primary" />
+          <div class="flex items-center gap-2 text-xs text-muted dark:text-muted-dark font-medium py-3">
+            <lucide-icon [img]="LoaderIcon" class="size-4 animate-spin text-primary" />
             <span>Đang tải thêm sản phẩm...</span>
           </div>
-        } @else {
-          <button
-            type="button"
-            hlmBtn
-            variant="outline"
-            size="sm"
-            class="h-9 px-5 rounded-xl text-xs font-semibold hover:border-primary hover:text-primary transition-colors shadow-xs"
-            (click)="loadMore(true)"
-          >
-            Tải thêm sản phẩm
-          </button>
-          @if (!canAutoLoad()) {
-            <p class="text-[11px] text-muted dark:text-muted-dark">
-              Đã dừng tự động cuộn để bạn có thể xem thông tin Footer. Nhấn nút để xem thêm.
-            </p>
-          }
         }
       </div>
     } @else if (products.length > 0) {
-      <div class="py-8 text-center text-xs text-muted dark:text-muted-dark">
-        Đã hiển thị tất cả {{ products.length }} sản phẩm
+      <div class="py-10 text-center text-xs text-muted dark:text-muted-dark border-t border-border/40 mt-6 flex items-center justify-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span>Đã hiển thị tất cả {{ products.length }} sản phẩm</span>
       </div>
     }
   }

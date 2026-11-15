@@ -33,14 +33,16 @@ export class CheckoutService {
   initiatePayment(
     orderId: number,
     options?: {
-      method?: 'ONLINE' | 'COD' | 'INSTALLMENT';
+      method?: 'ONLINE' | 'COD' | 'INSTALLMENT' | 'VNPAY';
       installmentProvider?: string;
       installmentMonths?: number;
     }
   ) {
+    const rawMethod = options?.method ?? 'ONLINE';
+    const method = rawMethod === 'ONLINE' ? 'VNPAY' : (rawMethod === 'COD' ? 'CASH' : rawMethod);
     const payload: Record<string, any> = {
       orderId,
-      method: options?.method ?? 'ONLINE',
+      method,
     };
     if (options?.installmentProvider) {
       payload['installmentProvider'] = options.installmentProvider;

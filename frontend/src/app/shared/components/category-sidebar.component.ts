@@ -11,6 +11,11 @@ import {
   Tv,
   Keyboard,
   Mouse,
+  Armchair,
+  Wifi,
+  Gamepad2,
+  Cable,
+  Wrench,
   Layers,
   ChevronRight,
   Flame,
@@ -57,6 +62,11 @@ export class CategorySidebarComponent {
     'ban-phim': Keyboard,
     chuot: Mouse,
     'tai-nghe': Headphones,
+    'ghe-ban': Armchair,
+    'phan-mem-mang': Wifi,
+    'handheld-console': Gamepad2,
+    'phu-kien': Cable,
+    'dich-vu': Wrench,
   };
 
   categories = this.mock.categories.map((cat) => ({

@@ -23,7 +23,7 @@
         class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
       >
         <option value="" disabled>Chọn thương hiệu</option>
-        @for (b of brands; track b.id) {
+        @for (b of brands(); track b.id) {
           <option [value]="b.name">{{ b.name }}</option>
         }
       </select>
@@ -39,7 +39,7 @@
         class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
       >
         <option value="" disabled>Chọn danh mục</option>
-        @for (c of categories; track c.slug) {
+        @for (c of categories(); track c.slug) {
           <option [value]="c.name">{{ c.name }}</option>
         }
       </select>

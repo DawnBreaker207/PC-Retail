@@ -17,6 +17,7 @@ export class PromoCardComponent {
   bgColor = input('');
   badgeText = input('');
   priceText = input('');
+  loading = input<'eager' | 'lazy'>('eager');
 
   dest = computed(() => splitLinkQuery(this.link()));
 }

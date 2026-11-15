@@ -28,7 +28,7 @@
     [src]="image()"
     alt=""
     aria-hidden="true"
-    loading="lazy"
+    [attr.loading]="loading()"
     class="absolute right-1 bottom-1 w-1/2 h-4/5 object-contain opacity-80 group-hover:opacity-100 group-hover:scale-108 transition-all duration-500 pointer-events-none"
   />
   <div class="absolute inset-0 bg-gradient-to-r from-surface/80 via-transparent to-transparent dark:from-surface-dark/90 pointer-events-none"></div>

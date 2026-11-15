@@ -110,20 +110,20 @@ export class HeaderComponent {
     'SSD NVMe 1TB',
   ];
 
-  searchResults = computed(() => {
-    const q = this.searchQuery().trim().toLowerCase();
-    if (!q || q.length < 2) return [];
-    return this.allProducts
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(q) ||
-          (p.brandName && p.brandName.toLowerCase().includes(q)),
-      )
-      .slice(0, 5);
-  });
+  searchResults = signal<Sku[]>([]);
 
   constructor() {
-    this.allProducts = this.mock.generateProducts();
+    effect(() => {
+      const q = this.searchQuery().trim();
+      if (!q || q.length < 2) {
+        this.searchResults.set([]);
+        return;
+      }
+      this.mock.getProductsFeed({ q }, undefined, null, 5).subscribe((res) => {
+        this.searchResults.set(res.data);
+      });
+    });
+
     effect(() => {
       if (this.authService.isAuthenticated()) {
         this.notif.load();

@@ -48,7 +48,7 @@
     class="h-9 px-3 text-xs rounded-md border border-input bg-background text-foreground"
   >
     <option value="">Tất cả danh mục</option>
-    @for (c of categories; track c.slug) {
+    @for (c of categories(); track c.slug) {
       <option [value]="c.slug">{{ c.name }}</option>
     }
   </select>
@@ -60,7 +60,7 @@
     class="h-9 px-3 text-xs rounded-md border border-input bg-background text-foreground"
   >
     <option value="">Tất cả thương hiệu</option>
-    @for (b of brands; track b.id) {
+    @for (b of brands(); track b.id) {
       <option [value]="b.name">{{ b.name }}</option>
     }
   </select>
@@ -103,11 +103,11 @@
         </thead>
         <tbody hlmTableBody>
           @for (p of products(); track p.id) {
-            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors cv-auto-table-row">
+            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors">
               <td hlmTableCell>
                 <div class="flex items-center gap-3">
                   <div class="w-10 h-10 rounded-lg bg-muted/30 border border-border/60 flex items-center justify-center overflow-hidden shrink-0">
-                    <img [src]="p.imageUrls[0]" loading="lazy" appFallbackImage [alt]="p.name" class="w-full h-full object-contain p-1" />
+                    <img [src]="p.imageUrls?.[0] || ''" loading="lazy" appFallbackImage [alt]="p.name" class="w-full h-full object-contain p-1" />
                   </div>
                   <span class="max-w-xs truncate font-medium text-foreground">{{ p.name }}</span>
                 </div>

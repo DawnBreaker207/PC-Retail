@@ -216,7 +216,7 @@ export interface VnpayInitResponse {
 export interface SpecChip {
   label: string;
   value: string;
-  icon: string;
+  icon?: string;
 }
 
 export interface Sku {
@@ -226,6 +226,7 @@ export interface Sku {
   price: number;
   originalPrice?: number;
   imageUrls: string[];
+  primaryImageUrl?: string;
   brandName: string;
   status: string;
   soldCount: number;

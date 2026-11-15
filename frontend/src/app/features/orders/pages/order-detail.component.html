@@ -131,7 +131,7 @@
               <span class="text-xs sm:text-sm text-muted dark:text-muted-dark">{{ item.unitPrice | currencyFormat }}</span>
               <span class="font-bold text-primary text-xs sm:text-sm">{{ item.unitPrice * item.quantity | currencyFormat }}</span>
             </div>
-            @if (sub.status === 'DELIVERED') {
+            @if (sub.status === 'DELIVERED' || sub.status === 'RETURNED' || sub.status === 'RETURN_REQUESTED' || sub.status === 'COMPLETED') {
               <button hlmBtn variant="outline" size="sm" (click)="openReviewForm(item)" class="w-full sm:w-auto text-xs font-medium">
                 Viết đánh giá
               </button>

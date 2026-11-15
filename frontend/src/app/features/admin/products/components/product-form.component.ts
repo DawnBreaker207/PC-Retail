@@ -38,8 +38,8 @@ export class ProductFormComponent implements OnInit {
   readonly saved = output<boolean>();
   readonly cancelled = output<void>();
 
-  categories = this.mock.categories;
-  brands = this.mock.brands;
+  categories = signal<{ id: number; name: string; slug: string }[]>([]);
+  brands = signal<{ id: number; name: string }[]>([]);
   submitting = signal(false);
 
   form = this.fb.nonNullable.group({
@@ -59,6 +59,22 @@ export class ProductFormComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.http
+      .get<any>(ApiEndpoints.catalog.categories)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        const list = res?.data ?? (Array.isArray(res) ? res : []);
+        this.categories.set(list.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })));
+      });
+
+    this.http
+      .get<any>(ApiEndpoints.catalog.brands)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
+        const list = res?.data ?? (Array.isArray(res) ? res : []);
+        this.brands.set(list.map((b: any) => ({ id: b.id, name: b.name })));
+      });
+
     const p = this.product();
     if (p) {
       this.form.patchValue({
@@ -82,9 +98,21 @@ export class ProductFormComponent implements OnInit {
   submit() {
     if (this.form.invalid) return;
     this.submitting.set(true);
-    const { imageUrl, stockAvailable, ...rest } = this.form.getRawValue();
-    const body: Record<string, unknown> = { ...rest, imageUrls: [imageUrl] };
-    if (!this.isEdit) body['stockAvailable'] = stockAvailable;
+    const val = this.form.getRawValue();
+
+    const matchedBrand = this.brands().find((b) => b.name.toLowerCase() === val.brandName.toLowerCase());
+    const matchedCat = this.categories().find((c) => c.name.toLowerCase() === val.categoryName.toLowerCase());
+
+    const body: Record<string, unknown> = {
+      name: val.name,
+      description: val.description,
+      price: val.price,
+      status: val.status,
+      imageUrls: [val.imageUrl],
+      brandId: matchedBrand?.id ?? 1,
+      categoryId: matchedCat?.id ?? 1,
+      skuCode: this.product()?.id ? String(this.product()?.id) : 'SKU-' + Date.now().toString(36).toUpperCase(),
+    };
 
     const currentProd = this.product();
     const request$ =

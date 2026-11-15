@@ -5,6 +5,7 @@ import {
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
 import express from 'express';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import zlib from 'node:zlib';
 
@@ -340,8 +341,10 @@ app.use((req, res, next) => {
     path.startsWith('/auth') ||
     path.startsWith('/shipper')
   ) {
-    res.set('X-SSR-Mode', 'CSR-PRUNED');
-    return res.sendFile(csrFallbackFile);
+    if (existsSync(csrFallbackFile)) {
+      res.set('X-SSR-Mode', 'CSR-PRUNED');
+      return res.sendFile(csrFallbackFile);
+    }
   }
 
   const cacheKey = req.originalUrl || req.url;
@@ -370,7 +373,7 @@ app.use((req, res, next) => {
   }
 
   // 2. Circuit Breaker: under heavy concurrency spike, immediately fallback to CSR shell
-  if (activeRenders >= MAX_CONCURRENT_RENDERS) {
+  if (activeRenders >= MAX_CONCURRENT_RENDERS && existsSync(csrFallbackFile)) {
     res.set('X-SSR-Fallback', 'CSR-SHIELD');
     return res.sendFile(csrFallbackFile);
   }
@@ -422,8 +425,11 @@ app.use((req, res, next) => {
     .catch((err) => {
       // Graceful fallback on SSR error: serve CSR shell rather than 500
       try {
-        res.set('X-SSR-Fallback', 'ERROR-RECOVERY');
-        res.sendFile(csrFallbackFile);
+        if (existsSync(csrFallbackFile)) {
+          res.set('X-SSR-Fallback', 'ERROR-RECOVERY');
+          return res.sendFile(csrFallbackFile);
+        }
+        next(err);
       } catch {
         next(err);
       }

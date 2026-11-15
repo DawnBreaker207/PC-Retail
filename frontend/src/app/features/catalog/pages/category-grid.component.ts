@@ -42,11 +42,10 @@ export class CategoryGridComponent {
   };
 
   categories = computed(() => {
-    const products = this.mock.generateProducts();
     return this.mock.categories.map((cat) => ({
       ...cat,
       iconComponent: this.iconMap[cat.slug] || Layers,
-      productCount: products.filter((p) => p.categoryName === cat.slug).length,
+      productCount: (cat as any).productCount || 10,
     }));
   });
 }

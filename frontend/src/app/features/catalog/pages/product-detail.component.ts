@@ -8,6 +8,7 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -129,6 +130,7 @@ export class ProductDetailComponent {
   private preOrderService = inject(PreOrderService);
   private installmentService = inject(InstallmentService);
   private toast = inject(ToastService);
+  private sanitizer = inject(DomSanitizer);
   auth = inject(AuthService);
   ratingSummary = signal<SkuRatingSummary | null>(null);
 
@@ -311,12 +313,12 @@ export class ProductDetailComponent {
         next: (p) => {
           if (p) {
             this.product.set(p);
-            this.selectedImage.set(p.imageUrls[0] || '');
+            this.selectedImage.set((p.imageUrls && p.imageUrls[0]) || p.primaryImageUrl || '');
             this.seo.setProduct(p);
             this.jsonLd.setProductSchema({
               name: p.name,
               description: p.specs ? Object.values(p.specs).join(', ') : undefined,
-              imageUrls: p.imageUrls,
+              imageUrls: p.imageUrls || (p.primaryImageUrl ? [p.primaryImageUrl] : []),
               price: p.price,
               brandName: p.brandName,
               sku: p.id,
@@ -444,7 +446,11 @@ export class ProductDetailComponent {
   selectImage(index: number) {
     this.selectedIndex = index;
     const p = this.product();
-    if (p?.imageUrls[index]) this.selectedImage.set(p.imageUrls[index]);
+    if (p?.imageUrls?.[index]) {
+      this.selectedImage.set(p.imageUrls[index]);
+    } else if (p?.primaryImageUrl) {
+      this.selectedImage.set(p.primaryImageUrl);
+    }
   }
 
   decrementQty() {
@@ -465,14 +471,60 @@ export class ProductDetailComponent {
     this.router.navigate(['/checkout']);
   }
 
+  sanitizedDescription = computed<SafeHtml>(() => {
+    const p = this.product();
+    let desc = p?.description || '';
+    if (!desc || desc.trim().length === 0) {
+      desc = `<p class="text-muted leading-relaxed">${p?.name || 'Sản phẩm'} — Sản phẩm chính hãng phân phối tại DAWN PC Retail. Được bảo hành chính hãng đầy đủ, kiểm tra kỹ lưỡng trước khi xuất kho.</p>`;
+    } else {
+      desc = desc.replace(/src="\/\//gi, 'src="https://');
+      // Strip dead hstatic.net images and relative broken image paths that 404
+      desc = desc.replace(/<img[^>]*src=["'](?:https?:\/\/file\.hstatic\.net\/[^"']+|(?!\s*https?:\/\/)[^"']+)["'][^>]*>/gi, '');
+      desc = desc.replace(/<img /gi, '<img onerror="this.onerror=null;this.remove();" class="max-w-full h-auto rounded-xl mx-auto my-4 shadow-sm" loading="lazy" ');
+    }
+    return this.sanitizer.bypassSecurityTrustHtml(desc);
+  });
+
   specEntries = computed<{ key: string; value: string }[]>(() => {
     const p = this.product();
-    if (p?.specChips && p.specChips.length > 0) {
-      return p.specChips.map((chip) => ({ key: chip.label, value: chip.value }));
+    if (!p) return [];
+    const entries: { key: string; value: string }[] = [];
+    const seen = new Set<string>();
+
+    const addEntry = (k: string, v: any) => {
+      if (!k) return;
+      const keyLower = k.trim().toLowerCase();
+      if (keyLower === 'raw' || keyLower === 'facets' || keyLower === 'builder') return;
+      if (v != null && typeof v !== 'object') {
+        const trimmedKey = k.trim();
+        const trimmedVal = String(v).trim();
+        if (trimmedKey && trimmedVal && !seen.has(trimmedKey)) {
+          seen.add(trimmedKey);
+          entries.push({ key: trimmedKey, value: trimmedVal });
+        }
+      }
+    };
+
+    if (p.specs && typeof p.specs === 'object') {
+      const rawObj = (p.specs as any).raw;
+      if (rawObj && typeof rawObj === 'object') {
+        for (const [k, v] of Object.entries(rawObj)) addEntry(k, v);
+      }
+      const facetsObj = (p.specs as any).facets;
+      if (facetsObj && typeof facetsObj === 'object') {
+        for (const [k, v] of Object.entries(facetsObj)) addEntry(k, v);
+      }
+      for (const [k, v] of Object.entries(p.specs)) {
+        addEntry(k, v);
+      }
     }
-    if (p?.specs) {
-      return Object.entries(p.specs).map(([key, value]) => ({ key, value }));
+
+    if (entries.length === 0 && p.specChips && p.specChips.length > 0) {
+      for (const chip of p.specChips) {
+        addEntry(chip.label, chip.value);
+      }
     }
-    return [];
+
+    return entries;
   });
 }

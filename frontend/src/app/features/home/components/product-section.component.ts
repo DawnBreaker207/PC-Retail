@@ -52,11 +52,10 @@ export class ProductSectionComponent implements OnInit {
   resetFilter() {
     this.activeSubNav.set('');
     const cat = this.sectionCategory();
-    if (cat) {
-      this.filteredProducts.set(this.mock.getProductsByCategory(cat));
-    } else {
-      this.filteredProducts.set(this.mock.getSectionProducts());
-    }
+    const params = cat ? { category: cat } : undefined;
+    this.mock.getProductsFeed(params, undefined, null, 8).subscribe((res) => {
+      this.filteredProducts.set(res.data);
+    });
   }
 
   filterBy(slug: string) {
@@ -65,14 +64,11 @@ export class ProductSectionComponent implements OnInit {
       return;
     }
     this.activeSubNav.set(slug);
-    const res = this.mock.getSectionProducts(slug);
-    if (res.length > 0) {
-      this.filteredProducts.set(res);
-    } else {
-      const cat = this.sectionCategory();
-      this.filteredProducts.set(
-        cat ? this.mock.getProductsByCategory(cat) : this.mock.getSectionProducts(),
-      );
-    }
+    const cat = this.sectionCategory();
+    const params: Record<string, string> = { q: slug };
+    if (cat) params['category'] = cat;
+    this.mock.getProductsFeed(params, undefined, null, 8).subscribe((res) => {
+      this.filteredProducts.set(res.data);
+    });
   }
 }

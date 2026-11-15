@@ -3,64 +3,50 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { of, Observable, delay, map, catchError, switchMap } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { Sku, Review, ResponsePage, CursorPage, CursorResult, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
-import { PRODUCT_TEMPLATES, ProductTemplate } from '@core/mocks/product-template.mock';
 import { MOCK_CATEGORIES, MOCK_BRANDS } from '@core/mocks/category.mock';
 import { MOCK_FLASH_SALE_CAMPAIGN } from '@core/mocks/flash-sale.mock';
 
 const CATEGORY_IMAGES: Record<string, string[]> = {
   'laptop-gaming': [
-    'https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/man-hinh/viewsonic/man-vie-vx2528/image_1.jpg',
+    'http://localhost:8333/pc-retail/catalog/products/ban-phim/fuhlen/kb-fuhlen-h95s-pd-3m-fuhlen-silver-pro/image_1.png',
   ],
   'laptop': [
-    'https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1588872657578-7efd1f1555ed?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/man-hinh/viewsonic/man-vie-vx2528/image_1.jpg',
   ],
   'pc': [
-    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1624705002806-5d72df19c3ad?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/nguon-may-tinh/asus/pw-asu-tuf-gaming-1000w-80-plus-gold/image_1.jpg',
+    'http://localhost:8333/pc-retail/catalog/products/bo-mach-chu/gigabyte/mb-gig-x299x-desi/image_1.png',
   ],
   'man-hinh': [
-    'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1551645120-d70bfe84c826?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1547082299-de196ea013d6?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/man-hinh/viewsonic/man-vie-vx2528/image_1.jpg',
   ],
   'linh-kien': [
-    'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1587202372573-03c00424a1dc?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1555680202-c86f0e12f086?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/bo-mach-chu/gigabyte/mb-gig-x299x-desi/image_1.png',
+    'http://localhost:8333/pc-retail/catalog/products/ram-desktop/kingston/ram-king-fury-1x8-3200-beast/image_1.png',
+    'http://localhost:8333/pc-retail/catalog/products/nguon-may-tinh/asus/pw-asu-tuf-gaming-1000w-80-plus-gold/image_1.jpg',
   ],
   'case-nguon-tan': [
-    'https://images.unsplash.com/photo-1587202372634-32705e3bf49c?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/nguon-may-tinh/asus/pw-asu-tuf-gaming-1000w-80-plus-gold/image_1.jpg',
+    'http://localhost:8333/pc-retail/catalog/products/tan-nhiet-khi-aio/jonsbo/tn-jonsbo-th360-black/image_1.jpg',
   ],
   'ban-phim': [
-    'https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1595225476474-87563907a212?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/ban-phim/fuhlen/kb-fuhlen-h95s-pd-3m-fuhlen-silver-pro/image_1.png',
   ],
   'chuot': [
-    'https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/chuot/asus/chuot-asus-rog-gladius-iii-wireless-aimpoint-black/image_1.jpg',
   ],
   'tai-nghe': [
-    'https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/tai-nghe-gaming/rapoo/tai-rap-i100/image_1.jpg',
   ],
   'o-cung-ram': [
-    'https://images.unsplash.com/photo-1562976540-1502c2145186?w=600&auto=format&fit=crop&q=80',
-    'https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/ram-desktop/kingston/ram-king-fury-1x8-3200-beast/image_1.png',
   ],
   'ghe-ban': [
-    'https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/phu-kien-gear/steelseries/pk-ao-steel-dragon-edition/image_1.jpg',
   ],
   'phu-kien': [
-    'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=600&auto=format&fit=crop&q=80',
+    'http://localhost:8333/pc-retail/catalog/products/phu-kien-gear/steelseries/pk-ao-steel-dragon-edition/image_1.jpg',
   ],
 };
 
@@ -70,34 +56,13 @@ export class MockDataService {
   categories = MOCK_CATEGORIES;
   brands = MOCK_BRANDS;
 
-  generateProducts(): Sku[] {
-    return PRODUCT_TEMPLATES.map((t: ProductTemplate, i: number) => {
-      const pool = CATEGORY_IMAGES[t.cat] || CATEGORY_IMAGES['linh-kien'];
-      const img1 = pool[i % pool.length];
-      const img2 = pool[(i + 1) % pool.length];
+  constructor() {
+    this.getCategories().subscribe();
+    this.getBrands().subscribe();
+  }
 
-      return {
-        id: i + 1,
-        name: t.name,
-        slug: t.name.toLowerCase()
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/(^-|-$)/g, '')
-          .substring(0, 120),
-        price: t.price,
-        originalPrice: t.origPrice || undefined,
-        imageUrls: [img1, img2],
-        brandName: t.brand,
-        status: 'ACTIVE',
-        soldCount: t.sold,
-        rating: t.rating,
-        reviewCount: t.reviews,
-        specChips: t.specChips as SpecChip[],
-        specs: t.specChips.reduce((acc: Record<string, string>, chip) => ({ ...acc, [chip.label]: chip.value }), {}),
-        description: `${t.name} — Sản phẩm cao cấp chính hãng. Được kiểm tra kỹ lưỡng trước khi bán. Bảo hành 24 tháng. Hỗ trợ đổi trả trong 30 ngày. Miễn phí giao hàng toàn quốc.`,
-        stockAvailable: Math.floor(Math.random() * 50) + 5,
-        categoryName: t.cat,
-      };
-    }) as Sku[];
+  generateProducts(): Sku[] {
+    return [];
   }
 
   getFlashSale() {
@@ -305,24 +270,28 @@ export class MockDataService {
       map(res => {
         const rawList = res?.data?.content || res?.content || (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
         if (rawList.length > 0) {
-          const mapped: Sku[] = rawList.map((raw: any) => ({
-            id: raw.id,
-            name: raw.name,
-            slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : String(raw.id)),
-            price: Number(raw.price || 0),
-            originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
-            imageUrls: raw.imageUrls && raw.imageUrls.length > 0 ? raw.imageUrls : [raw.primaryImageUrl || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80'],
-            brandName: raw.brandName || 'ASUS',
-            status: raw.status || 'ACTIVE',
-            soldCount: raw.soldCount || 0,
-            categoryName: raw.categoryName || 'pc',
-            specs: raw.specs || {},
-            specChips: raw.specChips || [],
-            description: raw.description,
-            stockAvailable: raw.stockAvailable ?? 10,
-            rating: raw.rating ?? 5.0,
-            reviewCount: raw.reviewCount ?? 1,
-          }));
+          const mapped: Sku[] = rawList.map((raw: any) => {
+            const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+            const { specs, specChips } = this.extractSpecs(raw.specs);
+            return {
+              id: raw.id,
+              name: raw.name,
+              slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : String(raw.id)),
+              price: Number(raw.price || 0),
+              originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
+              imageUrls: images,
+              brandName: raw.brandName || 'ASUS',
+              status: raw.status || 'ACTIVE',
+              soldCount: raw.soldCount || 0,
+              categoryName: raw.categoryName || 'pc',
+              specs,
+              specChips,
+              description: raw.description,
+              stockAvailable: raw.stockAvailable ?? 10,
+              rating: raw.rating ?? 5.0,
+              reviewCount: raw.reviewCount ?? 1,
+            };
+          });
           const totalElements = res?.data?.totalElements ?? res?.totalElements ?? mapped.length;
           const pageSize = res?.data?.size ?? res?.size ?? mapped.length;
           const pageNumber = res?.data?.number ?? res?.number ?? 1;
@@ -331,9 +300,9 @@ export class MockDataService {
             pagination: { pageNumber, pageSize, totalElements }
           };
         }
-        return this.getMockProducts(params, specFilters);
+        return { content: [], pagination: { pageNumber: 0, pageSize: 20, totalElements: 0 } };
       }),
-      catchError(() => of(this.getMockProducts(params, specFilters)))
+      catchError(() => of({ content: [], pagination: { pageNumber: 0, pageSize: 20, totalElements: 0 } }))
     );
   }
 
@@ -362,24 +331,28 @@ export class MockDataService {
         const payload = res?.data ?? res;
         const rawList = payload?.data || payload?.items || payload?.content || (Array.isArray(payload) ? payload : []);
         if (rawList.length > 0) {
-          const mapped: Sku[] = rawList.map((raw: any) => ({
-            id: raw.id,
-            name: raw.name,
-            slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : String(raw.id)),
-            price: Number(raw.price || 0),
-            originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
-            imageUrls: raw.imageUrls && raw.imageUrls.length > 0 ? raw.imageUrls : [raw.primaryImageUrl || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80'],
-            brandName: raw.brandName || 'ASUS',
-            status: raw.status || 'ACTIVE',
-            soldCount: raw.soldCount || 0,
-            categoryName: raw.categoryName || 'pc',
-            specs: raw.specs || {},
-            specChips: raw.specChips || [],
-            description: raw.description,
-            stockAvailable: raw.stockAvailable ?? 10,
-            rating: raw.rating ?? 5.0,
-            reviewCount: raw.reviewCount ?? 1,
-          }));
+          const mapped: Sku[] = rawList.map((raw: any) => {
+            const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+            const { specs, specChips } = this.extractSpecs(raw.specs);
+            return {
+              id: raw.id,
+              name: raw.name,
+              slug: raw.slug || (raw.name ? raw.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : String(raw.id)),
+              price: Number(raw.price || 0),
+              originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
+              imageUrls: images,
+              brandName: raw.brandName || 'ASUS',
+              status: raw.status || 'ACTIVE',
+              soldCount: raw.soldCount || 0,
+              categoryName: raw.categoryName || 'pc',
+              specs,
+              specChips,
+              description: raw.description,
+              stockAvailable: raw.stockAvailable ?? 10,
+              rating: raw.rating ?? 5.0,
+              reviewCount: raw.reviewCount ?? 1,
+            };
+          });
           const nextCursor = payload?.nextCursor ?? (mapped.length >= limit ? String(mapped[mapped.length - 1].id) : null);
           const hasMore = payload?.hasMore ?? payload?.hasNext ?? (nextCursor != null);
           return {
@@ -388,9 +361,9 @@ export class MockDataService {
             hasMore
           };
         }
-        return this.getMockProductsFeed(params, specFilters, after, limit);
+        return { data: [], nextCursor: null, hasMore: false };
       }),
-      catchError(() => of(this.getMockProductsFeed(params, specFilters, after, limit)))
+      catchError(() => of({ data: [], nextCursor: null, hasMore: false }))
     );
   }
 
@@ -410,92 +383,83 @@ export class MockDataService {
     );
   }
 
-  private getMockProductsFeed(
-    params?: Record<string, string>,
-    specFilters?: Record<string, string[]>,
-    after?: string | null,
-    limit: number = 12
-  ): CursorResult<Sku> {
-    const pageRes = this.getMockProducts(params, specFilters);
-    let all = pageRes.content;
-    let afterId: number | null = null;
-    if (after) {
-      const match = after.match(/i:(\d+)/);
-      afterId = match ? Number(match[1]) : Number(after);
-      if (isNaN(afterId)) afterId = null;
+  sanitizeImages(rawImages: any[], primaryUrl?: string, category?: string, id: number = 1): string[] {
+    const pool = CATEGORY_IMAGES[category || ''] || CATEGORY_IMAGES['linh-kien'];
+    const inputList = Array.isArray(rawImages) && rawImages.length > 0
+      ? rawImages
+      : primaryUrl ? [primaryUrl] : [];
+
+    const cleaned = inputList
+      .filter((u) => typeof u === 'string' && u.trim().length > 0)
+      .map((u) => {
+        let trimmed = u.trim();
+        if (trimmed.startsWith('//')) {
+          trimmed = 'https:' + trimmed;
+        }
+        if (
+          trimmed.includes('file.hstatic.net') ||
+          (!trimmed.startsWith('http://') && !trimmed.startsWith('https://') && !trimmed.startsWith('data:'))
+        ) {
+          return '';
+        }
+        return trimmed;
+      })
+      .filter((u) => u.length > 0);
+
+    if (cleaned.length > 0) {
+      return cleaned;
     }
-    if (afterId != null) {
-      all = all.filter(p => p.id > afterId);
-    }
-    const data = all.slice(0, limit);
-    const hasMore = all.length > limit;
-    const nextCursor = hasMore && data.length > 0 ? String(data[data.length - 1].id) : null;
-    return {
-      data,
-      nextCursor,
-      hasMore
-    };
+    const offset = Math.abs(id) % pool.length;
+    return [pool[offset], pool[(offset + 1) % pool.length], pool[(offset + 2) % pool.length]];
   }
 
-  private getMockProductsCursor(
-    params?: Record<string, string>,
-    specFilters?: Record<string, string[]>,
-    cursor?: number | string | null,
-    size: number = 20
-  ): CursorPage<Sku> {
-    const feed = this.getMockProductsFeed(params, specFilters, cursor ? String(cursor) : null, size);
-    return {
-      items: feed.data,
-      nextCursor: feed.nextCursor,
-      hasNext: feed.hasMore,
-      totalElements: feed.data.length
-    };
-  }
-
-  private getMockProducts(params?: Record<string, string>, specFilters?: Record<string, string[]>): ResponsePage<Sku> {
-    let filtered = this.generateProducts();
-    if (params) {
-      if (params['category']) filtered = filtered.filter(p => p.categoryName === params['category']);
-      if (params['brand']) filtered = filtered.filter(p => p.brandName.toLowerCase() === params['brand'].toLowerCase());
-      if (params['q']) filtered = filtered.filter(p => p.name.toLowerCase().includes(params['q']!.toLowerCase()));
-      if (params['minPrice']) filtered = filtered.filter(p => p.price >= Number(params['minPrice']));
-      if (params['maxPrice']) filtered = filtered.filter(p => p.price <= Number(params['maxPrice']));
-      if (specFilters) {
-        for (const [label, values] of Object.entries(specFilters)) {
-          if (values.length > 0) filtered = filtered.filter(p => p.specs?.[label] && values.includes(p.specs[label]));
+  private extractSpecs(rawSpecs: any): { specs: Record<string, string>; specChips: SpecChip[] } {
+    const result: Record<string, string> = {};
+    if (rawSpecs && typeof rawSpecs === 'object') {
+      const source = rawSpecs.raw && typeof rawSpecs.raw === 'object' ? rawSpecs.raw : rawSpecs;
+      for (const [k, v] of Object.entries(source)) {
+        if (v != null && typeof v !== 'object') {
+          result[k] = String(v);
         }
       }
-      if (params['sort']) {
-        switch (params['sort']) {
-          case 'price-asc': filtered.sort((a, b) => a.price - b.price); break;
-          case 'price-desc': filtered.sort((a, b) => b.price - a.price); break;
-          case 'sold': filtered.sort((a, b) => b.soldCount - a.soldCount); break;
-          default: break;
+      if (rawSpecs.facets && typeof rawSpecs.facets === 'object') {
+        for (const [k, v] of Object.entries(rawSpecs.facets)) {
+          if (!result[k] && v != null && typeof v !== 'object') {
+            result[k] = String(v);
+          }
         }
       }
     }
-    const page = params?.['page'] ? Number(params['page']) : 0;
-    const size = params?.['size'] ? Number(params['size']) : 20;
-    const start = page * size;
-    const paged = filtered.slice(start, start + size);
-    return { content: paged, pagination: { pageNumber: page, pageSize: size, totalElements: filtered.length } };
+    const specChips: SpecChip[] = Object.entries(result)
+      .slice(0, 6)
+      .map(([label, value]) => ({ label, value, icon: 'sparkles' }));
+
+    return { specs: result, specChips };
   }
 
   private mapRawToSku(raw: any, fallbackSlug: string): Sku {
+    const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+    const { specs, specChips } = this.extractSpecs(raw.specs);
+
+    let desc = raw.description;
+    if (!desc || desc.trim().length === 0) {
+      desc = `${raw.name} — Sản phẩm chính hãng phân phối tại hệ thống DAWN PC Retail. Được bảo hành chính hãng ${raw.warrantyMonths || 24} tháng, kiểm tra kỹ lưỡng trước khi xuất kho. Hỗ trợ 1 đổi 1 trong 30 ngày nếu phát sinh lỗi nhà sản xuất.`;
+    }
+
     return {
       id: raw.id,
       name: raw.name,
       slug: raw.slug || fallbackSlug,
       price: Number(raw.price || 0),
-      originalPrice: raw.originalPrice ? Number(raw.originalPrice) : undefined,
-      imageUrls: raw.imageUrls && raw.imageUrls.length > 0 ? raw.imageUrls : [raw.primaryImageUrl || 'https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80'],
+      originalPrice: raw.originalPrice || raw.compareAtPrice ? Number(raw.originalPrice || raw.compareAtPrice) : undefined,
+      imageUrls: images,
       brandName: raw.brandName || 'ASUS',
       status: raw.status || 'ACTIVE',
       soldCount: raw.soldCount || 0,
       categoryName: raw.categoryName || 'pc',
-      specs: raw.specs || {},
-      specChips: raw.specChips || [],
-      description: raw.description || `${raw.name} — Sản phẩm chính hãng.`,
+      specs,
+      specChips: specChips.length > 0 ? specChips : (raw.specChips || []),
+      description: desc,
       stockAvailable: raw.stockAvailable ?? 10,
       rating: raw.rating ?? 5.0,
       reviewCount: raw.reviewCount ?? 1,
@@ -506,105 +470,48 @@ export class MockDataService {
     const isNum = /^\d+$/.test(slug);
     if (isNum) {
       return this.http.get<any>(ApiEndpoints.catalog.skuDetail(Number(slug))).pipe(
-        map(res => {
+        map((res) => {
           const raw = res?.data ?? res;
           if (!raw || !raw.id) return null;
           return this.mapRawToSku(raw, slug);
         }),
-        catchError(() => of(this.generateProducts().find(p => String(p.id) === slug) || null))
+        catchError(() => of(null))
       );
     }
-    return this.getProducts({ size: '100' }).pipe(
-      map(res => res.content.find(p => p.slug === slug || String(p.id) === slug)),
-      switchMap(found => {
-        if (!found) {
-          const fallback = this.generateProducts().find(p => p.slug === slug || String(p.id) === slug);
-          return of(fallback || null);
-        }
-        return this.http.get<any>(ApiEndpoints.catalog.skuDetail(found.id)).pipe(
-          map(res => {
-            const raw = res?.data ?? res;
-            return raw && raw.id ? this.mapRawToSku(raw, slug) : found;
-          }),
-          catchError(() => of(found))
-        );
+    return this.http.get<any>(ApiEndpoints.catalog.skuDetailBySlug(slug)).pipe(
+      map((res) => {
+        const raw = res?.data ?? res;
+        if (!raw || !raw.id) return null;
+        return this.mapRawToSku(raw, slug);
       }),
-      catchError(() => of(this.generateProducts().find(p => p.slug === slug || String(p.id) === slug) || null))
+      catchError(() => of(null))
     );
   }
 
   getRelatedProducts(slug: string): Observable<Sku[]> {
-    const products = this.generateProducts();
-    const idx = products.findIndex(p => p.slug === slug);
-    const related = products.filter((_, i) => i !== idx).slice(0, 4);
-    return of(related).pipe(delay(100));
+    return this.getProductsFeed(undefined, undefined, null, 4).pipe(
+      map(res => res.data.filter(p => p.slug !== slug).slice(0, 4)),
+      catchError(() => of([]))
+    );
   }
 
   getReviews(): Observable<Review[]> {
-    const reviewers = ['Nguyễn Văn A', 'Trần Thị B', 'Lê Văn C', 'Phạm Thị D', 'Hoàng Văn E'];
-    const comments = ['Sản phẩm rất tốt, đóng gói cẩn thận', 'Chất lượng tuyệt vời, giá hợp lý', 'Hàng chính hãng, giao nhanh', 'Máy chạy mượt, nhiệt độ thấp', 'Màn hình đẹp, màu sắc trung thực'];
-    const reviews: Review[] = Array.from({ length: 5 }, (_, i) => ({
-      id: i + 1,
-      userId: i + 1,
-      fullName: reviewers[i],
-      rating: Math.floor(Math.random() * 2) + 4,
-      comment: comments[i],
-      createdAt: new Date(Date.now() - Math.random() * 30 * 86400000).toISOString(),
-    }));
-    return of(reviews).pipe(delay(100));
+    return of([]);
   }
 
   getSpecFilterOptions(category?: string): { label: string; values: string[] }[] {
-    const products = this.generateProducts().filter(p => !category || p.categoryName === category);
-    const byLabel = new Map<string, Set<string>>();
-    for (const p of products) {
-      for (const [label, value] of Object.entries(p.specs || {})) {
-        if (!byLabel.has(label)) byLabel.set(label, new Set());
-        byLabel.get(label)!.add(value);
-      }
-    }
-    return Array.from(byLabel.entries())
-      .filter(([, values]) => values.size > 1)
-      .map(([label, values]) => ({ label, values: Array.from(values) }));
+    return [
+      { label: 'Thương hiệu', values: ['ASUS', 'ACER', 'GIGABYTE', 'MSI', 'DELL', 'HP', 'LENOVO'] },
+      { label: 'Bảo hành', values: ['12 tháng', '24 tháng', '36 tháng'] },
+    ];
   }
 
   getProductsByCategory(category: string, limit = 8): Sku[] {
-    return this.generateProducts().filter(p => p.categoryName === category).slice(0, limit);
+    return [];
   }
 
   getSectionProducts(subNavSlug?: string, limit = 10): Sku[] {
-    const all = this.generateProducts();
-    if (!subNavSlug) return all.slice(0, limit);
-
-    const byCpuTier = (tier: string, category: string) =>
-      all.filter(p => p.categoryName === category && (p.specs?.['CPU']?.toLowerCase().includes(tier) ?? false)).slice(0, limit);
-
-    const byBrand = (brand: string, category: string) =>
-      all.filter(p => p.categoryName === category && p.brandName.toUpperCase() === brand.toUpperCase()).slice(0, limit);
-
-    switch (subNavSlug) {
-      case 'pc-i3': return byCpuTier('i3', 'pc');
-      case 'pc-i5': return byCpuTier('i5', 'pc');
-      case 'pc-i7': return byCpuTier('i7', 'pc');
-      case 'pc-i9': return byCpuTier('i9', 'pc');
-      case 'pc-r3': return byCpuTier('r3', 'pc');
-      case 'pc-r5': return byCpuTier('r5', 'pc');
-      case 'pc-r7': return byCpuTier('r7', 'pc');
-      case 'pc-r9': return byCpuTier('r9', 'pc');
-      case 'asus-rog': return byBrand('ASUS', 'laptop-gaming');
-      case 'acer-predator': return byBrand('ACER', 'laptop-gaming');
-      case 'msi-gaming': return byBrand('MSI', 'laptop-gaming');
-      case 'lenovo-legion': return byBrand('LENOVO', 'laptop-gaming');
-      case 'gigabyte': return byBrand('GIGABYTE', 'laptop-gaming');
-      case 'dell-gaming': return byBrand('DELL', 'laptop-gaming');
-      case 'laptop-asus': return byBrand('ASUS', 'laptop');
-      case 'laptop-acer': return byBrand('ACER', 'laptop');
-      case 'laptop-msi': return byBrand('MSI', 'laptop');
-      case 'laptop-dell': return byBrand('DELL', 'laptop');
-      case 'laptop-hp': return byBrand('HP', 'laptop');
-      case 'laptop-lenovo': return byBrand('LENOVO', 'laptop');
-      default: return all.slice(0, limit);
-    }
+    return [];
   }
 
   getOrders(): Observable<{ content: Order[] }> {

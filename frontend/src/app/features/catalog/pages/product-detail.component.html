@@ -50,7 +50,7 @@
             </span>
           }
         </div>
-        @if (p.imageUrls.length > 1) {
+        @if (p.imageUrls && p.imageUrls.length > 1) {
           <div class="flex gap-2 overflow-x-auto pb-2">
             @for (img of p.imageUrls; track img; let i = $index) {
               <button
@@ -436,9 +436,10 @@
       <!-- Tab Content -->
       @switch (activeTab()) {
         @case ('desc') {
-          <div class="prose dark:prose-invert max-w-none text-sm text-foreground/90 leading-relaxed">
-            <p>{{ p.description || 'Chưa có mô tả cho sản phẩm này.' }}</p>
-          </div>
+          <div
+            class="prose dark:prose-invert max-w-none text-sm text-foreground/90 leading-relaxed product-description"
+            [innerHTML]="sanitizedDescription()"
+          ></div>
         }
         @case ('specs') {
           @if (specEntries().length > 0) {
@@ -805,7 +806,7 @@
       class="fixed bottom-0 left-0 right-0 z-40 bg-surface/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-border/80 dark:border-border-dark/80 p-3 sm:hidden shadow-xl flex items-center justify-between gap-3 print:hidden"
     >
       <div class="flex items-center gap-2 min-w-0">
-        <img [src]="p.imageUrls[0]" appFallbackImage [alt]="p.name" class="w-10 h-10 object-contain rounded-lg border border-border/60 p-0.5 bg-bg dark:bg-bg-dark shrink-0" />
+        <img [src]="(p.imageUrls && p.imageUrls[0]) || p.primaryImageUrl || ''" appFallbackImage [alt]="p.name" class="w-10 h-10 object-contain rounded-lg border border-border/60 p-0.5 bg-bg dark:bg-bg-dark shrink-0" />
         <div class="min-w-0">
           <p class="text-xs font-black text-primary leading-tight">{{ p.price | currencyFormat }}</p>
           @if (p.originalPrice && p.originalPrice > p.price) {

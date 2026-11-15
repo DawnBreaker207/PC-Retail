@@ -101,9 +101,6 @@ export class ProductListComponent implements OnDestroy {
   isLoadingMore = signal(false);
   cursor: string | null = null;
   hasMore = signal(true);
-  autoScrollCount = signal<number>(0);
-  readonly maxAutoScrolls = 2;
-  canAutoLoad = computed(() => this.autoScrollCount() < this.maxAutoScrolls);
   drawerOpen = signal(false);
 
   private observer?: IntersectionObserver;
@@ -119,13 +116,12 @@ export class ProductListComponent implements OnDestroy {
             entries[0]?.isIntersecting &&
             this.hasMore() &&
             !this.isLoadingMore() &&
-            !this.isLoading &&
-            this.canAutoLoad()
+            !this.isLoading
           ) {
-            this.loadMore(false);
+            this.loadMore();
           }
         },
-        { threshold: 0.1, rootMargin: '250px' }
+        { threshold: 0, rootMargin: '500px 0px' }
       );
       this.observer.observe(el.nativeElement);
     }
@@ -188,7 +184,6 @@ export class ProductListComponent implements OnDestroy {
       this.products = [];
       this.cursor = null;
       this.hasMore.set(true);
-      this.autoScrollCount.set(0);
     }
     const f = this.filters();
     const params: Record<string, string> = {};
@@ -222,15 +217,9 @@ export class ProductListComponent implements OnDestroy {
       });
   }
 
-  loadMore(isManual: boolean = false) {
+  loadMore() {
     if (this.isLoadingMore() || !this.hasMore() || this.isLoading) return;
     this.isLoadingMore.set(true);
-
-    if (!isManual) {
-      this.autoScrollCount.update((c) => c + 1);
-    } else {
-      this.autoScrollCount.set(0);
-    }
 
     const f = this.filters();
     const params: Record<string, string> = {};

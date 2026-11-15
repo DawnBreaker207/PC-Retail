@@ -96,8 +96,8 @@ export class AdminProductListComponent {
   readonly UploadIcon = Upload;
   readonly FileSpreadsheetIcon = FileSpreadsheet;
 
-  categories = this.mock.categories;
-  brands = this.mock.brands;
+  categories = signal<{ id: number; name: string; slug: string }[]>([]);
+  brands = signal<{ id: number; name: string }[]>([]);
 
   products = signal<Sku[]>([]);
   loading = signal(false);
@@ -122,7 +122,32 @@ export class AdminProductListComponent {
   deleteTargetId = signal<number | null>(null);
 
   constructor() {
+    this.loadFilters();
     this.loadData();
+  }
+
+  private loadFilters() {
+    this.http
+      .get<any>(ApiEndpoints.catalog.categories)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          const list = res?.data ?? (Array.isArray(res) ? res : []);
+          this.categories.set(list.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })));
+        },
+        error: () => {},
+      });
+
+    this.http
+      .get<any>(ApiEndpoints.catalog.brands)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (res) => {
+          const list = res?.data ?? (Array.isArray(res) ? res : []);
+          this.brands.set(list.map((b: any) => ({ id: b.id, name: b.name })));
+        },
+        error: () => {},
+      });
   }
 
   onSearch() {
@@ -151,20 +176,72 @@ export class AdminProductListComponent {
   private loadData() {
     this.loading.set(true);
     let params = new HttpParams().set('page', this.page - 1).set('size', this.size);
-    if (this.search()) params = params.set('q', this.search());
-    if (this.categoryFilter()) params = params.set('category', this.categoryFilter());
-    if (this.brandFilter()) params = params.set('brand', this.brandFilter());
-    if (this.statusFilter()) params = params.set('status', this.statusFilter());
+    if (this.search()) {
+      params = params.set('search', this.search().trim());
+      params = params.set('q', this.search().trim());
+    }
+    if (this.categoryFilter()) {
+      params = params.set('category', this.categoryFilter());
+    }
+    if (this.brandFilter()) {
+      const matchBrand = this.brands().find((b) => b.name.toLowerCase() === this.brandFilter().toLowerCase());
+      if (matchBrand) {
+        params = params.set('brandId', String(matchBrand.id));
+      } else {
+        params = params.set('brand', this.brandFilter());
+      }
+    }
+    if (this.statusFilter()) {
+      params = params.set('status', this.statusFilter());
+    }
+
     this.http
-      .get<SkuResponse>(ApiEndpoints.admin.products, { params })
+      .get<any>(ApiEndpoints.admin.products, { params })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          this.products.set(res.content ?? []);
-          this.total.set(res.totalElements ?? 0);
+          const payload = res?.data ?? res;
+          const content = payload?.content ?? (Array.isArray(payload) ? payload : []);
+          const total = payload?.pagination?.totalElements ?? payload?.totalElements ?? content.length;
+
+          const brandMap = new Map(this.brands().map((b) => [b.id, b.name]));
+          const catMap = new Map(this.categories().map((c) => [c.id, c.name]));
+
+          const mapped: Sku[] = content.map((item: any) => {
+            const images = this.mock.sanitizeImages(
+              item.imageUrls,
+              item.primaryImageUrl,
+              item.categoryName,
+              item.id || 1,
+            );
+            return {
+              id: item.id,
+              name: item.name,
+              slug: item.slug || String(item.id),
+              price: Number(item.price || 0),
+              originalPrice: item.originalPrice ? Number(item.originalPrice) : undefined,
+              imageUrls: images,
+              brandName: item.brandName || brandMap.get(item.brandId) || 'DAWN',
+              categoryName: item.categoryName || catMap.get(item.categoryId) || 'Linh kiện',
+              status: item.status || 'ACTIVE',
+              soldCount: item.soldCount || 0,
+              stockAvailable: item.stockAvailable ?? 10,
+              specs: item.specs || {},
+              rating: item.rating ?? 5.0,
+              reviewCount: item.reviewCount ?? 0,
+            };
+          });
+
+          this.products.set(mapped);
+          this.total.set(total);
           this.loading.set(false);
         },
-        error: () => this.loading.set(false),
+        error: (err) => {
+          console.error('Failed to load admin products:', err);
+          this.products.set([]);
+          this.total.set(0);
+          this.loading.set(false);
+        },
       });
   }
 

@@ -46,4 +46,17 @@ export class ProductCardComponent {
     if (!p.originalPrice || p.originalPrice <= p.price) return 0;
     return Math.round((1 - p.price / p.originalPrice) * 100);
   });
+
+  cardImages = computed<string[]>(() => {
+    const p = this.product();
+    if (!p) return [];
+    if (Array.isArray(p.imageUrls) && p.imageUrls.length > 0) {
+      const valid = p.imageUrls.filter((url) => Boolean(url && typeof url === 'string' && url.trim()));
+      if (valid.length > 0) return valid;
+    }
+    if (p.primaryImageUrl && typeof p.primaryImageUrl === 'string' && p.primaryImageUrl.trim()) {
+      return [p.primaryImageUrl.trim()];
+    }
+    return [];
+  });
 }

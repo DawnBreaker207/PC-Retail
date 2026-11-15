@@ -16,7 +16,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       // Trên SSR (Server), không điều hướng toàn trang sang /error/500 khi API gặp sự cố,
       // mà để trang render shell HTML bình thường cho browser tiến hành hydrate.
       if (!isServer) {
-        if (error.status === 500) {
+        // Không điều hướng toàn trang sang /error/500 đối với các API phụ trợ/gợi ý/đánh giá/thông báo
+        const isAuxiliary = req.url.includes('/ai/') || req.url.includes('/ratings/') || req.url.includes('/recommendations/') || req.url.includes('/stores') || req.url.includes('/notifications');
+        if (error.status === 500 && !isAuxiliary) {
           router.navigate(['/error/500']);
         } else if (error.status === 403) {
           router.navigate(['/error/403']);
