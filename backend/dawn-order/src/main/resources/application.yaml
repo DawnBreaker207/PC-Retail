@@ -8,6 +8,7 @@ logging:
 spring:
   main:
     allow-bean-definition-overriding: true
+    lazy-initialization: true
   lifecycle:
     timeout-per-shutdown-phase: 30s
   config:
@@ -17,8 +18,6 @@ spring:
   threads:
     virtual:
       enabled: true
-  main:
-    lazy-initialization: true
   datasource:
     hikari:
       maximum-pool-size: 10
@@ -75,7 +74,7 @@ app:
     mode: distributed
     catalog-url: ${CATALOG_SERVICE_URL:http://localhost:8084}
     inventory-url: ${INVENTORY_SERVICE_URL:http://localhost:8082}
-    user-url: ${USER_SERVICE_URL:http://localhost:8084}
+    user-url: ${USER_SERVICE_URL:http://localhost:8086}
   invoice:
     seller-name: ${INVOICE_SELLER_NAME:Công ty TNHH PC Retail}
     seller-tax-code: ${INVOICE_SELLER_TAX_CODE:}

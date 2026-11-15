@@ -1,6 +1,6 @@
 -- dawn-user: user profiles, wishlist, preferences
 
-CREATE TABLE users
+CREATE TABLE IF NOT EXISTS users
 (
     id            BIGSERIAL    PRIMARY KEY,
     email         VARCHAR(255) NOT NULL UNIQUE,
@@ -23,7 +23,7 @@ VALUES (3, 'staff@test.vn', 'x', 'Staff', 'STAFF', 'ACTIVE', '[]')
 ON CONFLICT (id) DO NOTHING;
 SELECT setval('users_id_seq', (SELECT MAX(id) FROM users), true);
 
-CREATE TABLE wishlist_items
+CREATE TABLE IF NOT EXISTS wishlist_items
 (
     id       BIGSERIAL   PRIMARY KEY,
     user_id  BIGINT      NOT NULL,
@@ -31,10 +31,10 @@ CREATE TABLE wishlist_items
     added_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_wishlist_user_sku UNIQUE (user_id, sku_id)
 );
-CREATE INDEX idx_wishlist_items_user ON wishlist_items (user_id, added_at DESC);
-CREATE INDEX idx_wishlist_items_sku  ON wishlist_items (sku_id);
+CREATE INDEX IF NOT EXISTS idx_wishlist_items_user ON wishlist_items (user_id, added_at DESC);
+CREATE INDEX IF NOT EXISTS idx_wishlist_items_sku  ON wishlist_items (sku_id);
 
-CREATE TABLE user_preference
+CREATE TABLE IF NOT EXISTS user_preference
 (
     user_id           BIGINT         PRIMARY KEY,
     preference_vector JSONB          NOT NULL DEFAULT '{}',

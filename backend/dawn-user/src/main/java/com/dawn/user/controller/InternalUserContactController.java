@@ -8,7 +8,7 @@ import java.util.Map;
 
 /** Internal endpoint for notification-service to resolve user contact info (email, phone). */
 @RestController
-@RequestMapping("/internal/users")
+@RequestMapping({"/api/v1/internal/users", "/internal/users"})
 @RequiredArgsConstructor
 public class InternalUserContactController {
 

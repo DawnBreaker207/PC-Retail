@@ -3,6 +3,7 @@ package com.dawn.ai.infra.messaging;
 import com.dawn.ai.port.out.EmbeddingPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -14,6 +15,7 @@ import tools.jackson.databind.ObjectMapper;
  */
 @Slf4j
 @Component
+@Lazy(false)
 @RequiredArgsConstructor
 public class ProductEventConsumer {
 

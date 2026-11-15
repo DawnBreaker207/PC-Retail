@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-@RestController
+@RestController("rmaReturnController")
 @RequiredArgsConstructor
 public class ReturnController {
 

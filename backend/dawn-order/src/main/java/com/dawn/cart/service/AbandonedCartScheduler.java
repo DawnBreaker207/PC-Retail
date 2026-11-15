@@ -3,8 +3,7 @@ package com.dawn.cart.service;
 import com.dawn.cart.entity.CartAbandonNotification;
 import com.dawn.cart.infra.persistence.CartAbandonNotificationRepository;
 import com.dawn.cart.infra.persistence.JpaCartItemRepository;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -63,7 +62,7 @@ public class AbandonedCartScheduler {
                         .notifiedAt(Instant.now())
                         .build();
                 notificationRepository.save(record);
-            } catch (JsonProcessingException e) {
+            } catch (Exception e) {
                 log.error("Failed to publish abandoned cart notification for userId={}", userId, e);
             }
         }

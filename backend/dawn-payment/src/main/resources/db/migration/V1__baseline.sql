@@ -1,6 +1,6 @@
 -- dawn-payment: payments and tax invoices
 
-CREATE TABLE payment
+CREATE TABLE IF NOT EXISTS payment
 (
     id                  BIGSERIAL      PRIMARY KEY,
     order_id            BIGINT         NOT NULL,
@@ -14,10 +14,10 @@ CREATE TABLE payment
     settlement_batch_id VARCHAR(100),
     created_at          TIMESTAMPTZ    NOT NULL DEFAULT NOW()
 );
-CREATE INDEX        idx_payment_order_id          ON payment (order_id);
-CREATE UNIQUE INDEX uidx_payment_transaction_ref  ON payment (transaction_ref) WHERE transaction_ref IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_payment_order_id          ON payment (order_id);
+CREATE UNIQUE INDEX IF NOT EXISTS uidx_payment_transaction_ref  ON payment (transaction_ref) WHERE transaction_ref IS NOT NULL;
 
-CREATE TABLE tax_invoices
+CREATE TABLE IF NOT EXISTS tax_invoices
 (
     id                BIGSERIAL      PRIMARY KEY,
     order_id          BIGINT         NOT NULL UNIQUE,
@@ -33,5 +33,5 @@ CREATE TABLE tax_invoices
     issued_at         TIMESTAMPTZ,
     created_at        TIMESTAMPTZ    NOT NULL DEFAULT now()
 );
-CREATE INDEX idx_tax_invoice_user ON tax_invoices (user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_tax_invoice_user ON tax_invoices (user_id, created_at DESC);
 CREATE SEQUENCE IF NOT EXISTS tax_invoice_seq START 1000;

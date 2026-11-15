@@ -42,14 +42,20 @@ public class InventoryCommandService implements ReserveStockUseCase, ReleaseStoc
     private final InventoryCachePort cachePort;
     private final OutboxPublisher outboxPublisher;
 
+    private Inventory findInventory(Long skuId, Long warehouseId) {
+        Long targetWarehouse = (warehouseId != null && warehouseId > 0) ? warehouseId : 1L;
+        return inventoryRepository.findBySkuIdAndWarehouseIdWithLock(skuId, targetWarehouse)
+                .or(() -> inventoryRepository.findBySkuId(skuId))
+                .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Inventory.NOT_FOUND_FOR_SKU, skuId)));
+    }
+
     // RESERVE
     @Override
     @Transactional
     public void reserve(List<StockDecrementCommandDto> items, Long orderId) {
         Map<Long[], Integer> snapshot = new HashMap<>();
         for (StockDecrementCommandDto item : items) {
-            Inventory inv = inventoryRepository.findBySkuIdAndWarehouseIdWithLock(item.skuId(), item.warehouseId())
-                    .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Inventory.NOT_FOUND_FOR_SKU, item.skuId())));
+            Inventory inv = findInventory(item.skuId(), item.warehouseId());
 
             if (inv.getAvailableQuantity() < item.quantity()) {
                 throw new InvalidRequestException(Message.format(Message.Inventory.INSUFFICIENT_STOCK, item.skuId()));
@@ -81,8 +87,7 @@ public class InventoryCommandService implements ReserveStockUseCase, ReleaseStoc
     @Transactional
     public void release(List<StockDecrementCommandDto> items, Long orderId) {
         for (StockDecrementCommandDto item : items) {
-            Inventory inv = inventoryRepository.findBySkuIdAndWarehouseIdWithLock(item.skuId(), item.warehouseId())
-                    .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Inventory.NOT_FOUND_FOR_SKU, item.skuId())));
+            Inventory inv = findInventory(item.skuId(), item.warehouseId());
 
             int newReserved = Math.max(0, inv.getReservedQuantity() - item.quantity());
             inv.setReservedQuantity(newReserved);
@@ -107,8 +112,7 @@ public class InventoryCommandService implements ReserveStockUseCase, ReleaseStoc
     @Transactional
     public void deduct(List<StockDecrementCommandDto> items, Long orderId) {
         for (StockDecrementCommandDto item : items) {
-            Inventory inv = inventoryRepository.findBySkuIdAndWarehouseIdWithLock(item.skuId(), item.warehouseId())
-                    .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Inventory.NOT_FOUND_FOR_SKU, item.skuId())));
+            Inventory inv = findInventory(item.skuId(), item.warehouseId());
 
             int newStock = inv.getStockQuantity() - item.quantity();
             if (newStock < 0) {

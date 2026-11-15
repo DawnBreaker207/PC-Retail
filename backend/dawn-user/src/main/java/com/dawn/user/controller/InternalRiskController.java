@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.*;
 
 /** API nội bộ cho order-service; bảo vệ bằng X-Internal-Token. */
 @RestController
-@RequestMapping("/internal/risk/guest-phone")
+@RequestMapping({"/api/v1/internal/risk/guest-phone", "/internal/risk/guest-phone"})
 @RequiredArgsConstructor
 public class InternalRiskController {
 

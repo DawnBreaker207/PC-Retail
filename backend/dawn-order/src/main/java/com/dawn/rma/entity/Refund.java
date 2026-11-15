@@ -8,7 +8,7 @@ import lombok.experimental.SuperBuilder;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-@Entity
+@Entity(name = "RmaRefund")
 @Table(name = "refund")
 @Data
 @NoArgsConstructor

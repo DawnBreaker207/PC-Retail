@@ -5,6 +5,7 @@ import com.dawn.shipping.service.ShippingCommandService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -12,6 +13,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Component("shippingOrderEventConsumer")
+@Lazy(false)
 @RequiredArgsConstructor
 public class OrderEventConsumer {
 

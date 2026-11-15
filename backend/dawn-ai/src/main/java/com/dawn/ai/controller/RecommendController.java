@@ -18,6 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
+@RequestMapping({"/api/v1", ""})
 @RequiredArgsConstructor
 public class RecommendController {
 
@@ -28,14 +29,14 @@ public class RecommendController {
     private final DemandForecastService demandForecastService;
 
     // Spec-based nearest neighbors via pgvector
-    @GetMapping("/ai/recommendations/{skuId}")
+    @GetMapping({"/ai/recommendations/{skuId}", "/recommendations/{skuId}"})
     public ResponseObject<List<AiSearchResult>> recommend(
             @PathVariable Long skuId,
             @RequestParam(defaultValue = "5") int limit) {
         return ResponseObject.success(searchProductUseCase.similar(skuId, Math.min(limit, 10)));
     }
 
-    @GetMapping("/ai/forecast/{skuId}")
+    @GetMapping({"/ai/forecast/{skuId}", "/forecast/{skuId}"})
     @PreAuthorize(AuthorizationConstants.ADMIN_ONLY)
     public ResponseObject<String> forecast(@PathVariable Long skuId) {
         // Forecast is scheduled — trigger on demand returns last computed result.
@@ -43,29 +44,28 @@ public class RecommendController {
         return ResponseObject.success("Dự báo nhu cầu đang được xử lý qua scheduler lúc 2:00 sáng. Xem log Kafka topic: low-stock-events cho SKU " + skuId);
     }
 
-    @GetMapping("/ai/similar/{skuId}")
-    @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
+    @GetMapping({"/ai/similar/{skuId}", "/similar/{skuId}"})
     public ResponseObject<List<AiSearchResult>> similar(
             @PathVariable Long skuId,
             @RequestParam(defaultValue = "5") int limit) {
         return ResponseObject.success(searchProductUseCase.similar(skuId, limit));
     }
 
-    @PostMapping("/ai/dedup-check")
+    @PostMapping({"/ai/dedup-check", "/dedup-check"})
     @PreAuthorize(AuthorizationConstants.ADMIN_ONLY)
     public ResponseObject<List<AiSearchResult>> dedupCheck(@RequestBody Map<String, String> body) {
         return ResponseObject.success(searchProductUseCase.dedupCheck(
                 body.getOrDefault("name", ""), body.getOrDefault("description", ""), 5));
     }
 
-    @PostMapping("/ai/suggest-categories")
+    @PostMapping({"/ai/suggest-categories", "/suggest-categories"})
     @PreAuthorize(AuthorizationConstants.ADMIN_ONLY)
     public ResponseObject<List<String>> suggestCategories(@RequestBody Map<String, String> body) {
         return ResponseObject.success(searchProductUseCase.suggestCategories(
                 body.getOrDefault("name", ""), body.getOrDefault("description", ""), 3));
     }
 
-    @GetMapping("/ai/recommendations/collab/{skuId}")
+    @GetMapping({"/ai/recommendations/collab/{skuId}", "/recommendations/collab/{skuId}"})
     public ResponseObject<List<Long>> collaborativeRecommend(
             @PathVariable Long skuId,
             @RequestParam(defaultValue = "5") int limit) {

@@ -5,6 +5,7 @@ public enum PaymentMethod {
     CARD,
     MOMO,
     VNPAY,
+    ONLINE,
     INSTALLMENT,
     // stub gateway for dev/demo replacing real MoMo/VNPay
     MOCK

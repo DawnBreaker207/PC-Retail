@@ -10,7 +10,7 @@ import org.hibernate.type.SqlTypes;
 import java.time.Instant;
 import java.util.List;
 
-@Entity
+@Entity(name = "RmaReturnRequest")
 @Table(name = "return_request")
 @Data
 @NoArgsConstructor

@@ -2,7 +2,7 @@
 
 CREATE EXTENSION IF NOT EXISTS vector;
 
-CREATE TABLE product_embedding
+CREATE TABLE IF NOT EXISTS product_embedding
 (
     id             BIGSERIAL    PRIMARY KEY,
     sku_id         BIGINT       NOT NULL UNIQUE,
@@ -11,5 +11,5 @@ CREATE TABLE product_embedding
     model_version  VARCHAR(50)  NOT NULL,
     updated_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
-CREATE INDEX idx_product_embedding_hnsw
+CREATE INDEX IF NOT EXISTS idx_product_embedding_hnsw
     ON product_embedding USING hnsw (embedding vector_cosine_ops);

@@ -20,6 +20,9 @@ public class PaymentGatewayRegistry {
     }
 
     public PaymentGateway get(PaymentMethod method) {
+        if (method == PaymentMethod.ONLINE) {
+            method = PaymentMethod.VNPAY;
+        }
         PaymentGateway gateway = gateways.get(method);
         if (gateway == null) {
             throw new IllegalArgumentException(Message.format(Message.Payment.GATEWAY_NOT_FOUND, method));

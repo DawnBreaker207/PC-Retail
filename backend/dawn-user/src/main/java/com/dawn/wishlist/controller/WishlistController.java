@@ -30,6 +30,13 @@ public class WishlistController {
         return ResponseObject.created(wishlistCommandService.addItem(userId, skuId));
     }
 
+    @PostMapping
+    public ResponseObject<WishlistItemDto> addItemFromBody(@RequestBody java.util.Map<String, Object> body) {
+        Long userId = SecurityUtils.getCurrentUserId();
+        Long skuId = Long.valueOf(body.get("skuId").toString());
+        return ResponseObject.created(wishlistCommandService.addItem(userId, skuId));
+    }
+
     @DeleteMapping("/{skuId}")
     public ResponseObject<Void> removeItem(@PathVariable Long skuId) {
         Long userId = SecurityUtils.getCurrentUserId();

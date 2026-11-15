@@ -39,7 +39,8 @@ public class InventoryCacheAdapter implements InventoryCachePort {
     }
 
     private String cacheKey(Long warehouseId, Long skuId) {
-        return "{warehouse:" + warehouseId + "}:" + skuId;
+        long wid = (warehouseId != null && warehouseId > 0) ? warehouseId : 1L;
+        return "{warehouse:" + wid + "}:" + skuId;
     }
 
     @Override

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
+@Repository("jpaRmaReturnRequestRepository")
 public interface JpaReturnRequestRepository extends JpaRepository<ReturnRequest, Long>, ReturnRequestRepository {
     List<ReturnRequest> findBySubOrderId(Long subOrderId);
 

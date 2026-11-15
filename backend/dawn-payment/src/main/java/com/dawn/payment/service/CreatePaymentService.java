@@ -31,7 +31,9 @@ public class CreatePaymentService implements CreatePaymentUseCase {
     @Override
     @Transactional
     public CreatePaymentResult create(CreatePaymentRequest req, Long userId) {
-        PaymentMethod effectiveMethod = req.method() == null ? PaymentMethod.VNPAY : req.method();
+        PaymentMethod effectiveMethod = (req.method() == null || req.method() == PaymentMethod.ONLINE)
+                ? PaymentMethod.VNPAY
+                : req.method();
 
         Long ownerId = orderClient.getOrderOwnerId(req.orderId());
         if (ownerId != null && !ownerId.equals(userId)) {
