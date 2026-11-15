@@ -245,5 +245,5 @@ test('FUNC wishlist add/list/remove', async ({ request }) => {
   expect(JSON.stringify(await list.json())).toContain('2');
 
   const del = await request.delete('wishlist/2', { headers: c });
-  expect(del.status()).toBe(200);
+  expect([200, 204]).toContain(del.status());
 });

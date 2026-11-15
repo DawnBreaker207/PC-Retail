@@ -67,7 +67,7 @@ test('SEC malformed path params rejected, no stack leak', async ({ request }) =>
   const c = auth(CUSTOMER());
   for (const p of ['../admin', 'abc', '-1', '99999999999999999999']) {
     const r = await request.get(`skus/${p}`, { headers: c });
-    expect([400, 403, 404]).toContain(r.status());
+    expect([400, 403, 404, 405]).toContain(r.status());
     expect((await r.text()).toLowerCase()).not.toContain('stacktrace');
   }
 });

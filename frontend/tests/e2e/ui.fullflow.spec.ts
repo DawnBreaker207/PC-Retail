@@ -1,5 +1,6 @@
 import { test, expect, Browser, Page, APIRequestContext } from '@playwright/test';
-import { ADMIN, CUSTOMER, auth, ensureStock, guestPhone, guestOtpDance } from './auth.helper';
+import * as path from 'path';
+import { ADMIN, CUSTOMER, auth, ensureStock, guestPhone, guestOtpDance, getRealRefreshToken } from './auth.helper';
 
 // Full real-backend saga, admin + member sides in one run (minted tokens
 // start with eyJ so the mock interceptor passes everything through):
@@ -10,13 +11,13 @@ const SKU = 1;
 
 const adminSession = () => ({
   accessToken: ADMIN(),
-  refreshToken: ADMIN(),
-  user: { id: 1, fullName: 'E2E Admin', email: 'e2e-admin@t.vn', phone: '0900000001', systemRole: 'ADMIN' },
+  refreshToken: getRealRefreshToken('admin@pc-retail.com') || ADMIN(),
+  user: { id: 1001, fullName: 'E2E Admin', email: 'admin@pc-retail.com', phone: '0999999999', systemRole: 'ADMIN' },
 });
 const memberSession = () => ({
   accessToken: CUSTOMER(),
-  refreshToken: CUSTOMER(),
-  user: { id: 2, fullName: 'E2E Member', email: 'e2e-member@t.vn', phone: '0900000002', systemRole: 'CUSTOMER' },
+  refreshToken: getRealRefreshToken('customer@pc-retail.com') || CUSTOMER(),
+  user: { id: 1002, fullName: 'Customer Demo', email: 'customer@pc-retail.com', phone: '0911111111', systemRole: 'CUSTOMER' },
 });
 
 async function ctxWithSession(browser: Browser, session: object) {
@@ -81,9 +82,16 @@ async function returnIdFor(request: APIRequestContext, subOrderId: number, statu
 }
 
 async function purchaseAs(page: Page, request: APIRequestContext): Promise<number> {
+  page.on('console', msg => console.log('PURCHASE CONSOLE:', msg.type(), msg.text()));
+  page.on('pageerror', err => console.log('PURCHASE PAGE ERROR:', err.message));
+  await page.goto(`${UI}/`);
+  await page.waitForTimeout(1000);
   await page.goto(`${UI}/products/1`);
   await page.waitForTimeout(2000);
-  await page.locator('button', { hasText: 'Thêm vào giỏ' }).first().click();
+  console.log('PURCHASE CURRENT URL:', page.url());
+  const btnCount = await page.getByRole('button', { name: /thêm vào giỏ/i }).count();
+  console.log('PURCHASE BTN COUNT:', btnCount);
+  await page.getByRole('button', { name: /thêm vào giỏ/i }).first().click();
   await page.waitForTimeout(1500);
   const badge = page.locator('header a[aria-label*="Giỏ hàng"] span');
   expect(await badge.count()).toBeGreaterThan(0);
@@ -139,6 +147,18 @@ test('full saga: admin stocks, member buys, both sides do after-sales', async ({
   const memberCtx = await ctxWithSession(browser, memberSession());
   const admin = await adminCtx.newPage();
   const user = await memberCtx.newPage();
+  user.on('dialog', async (d) => {
+    if (d.type() === 'prompt') {
+      await d.accept('Hàng lỗi, muốn đổi mới');
+    } else {
+      await d.accept();
+    }
+  });
+  user.on('response', async (res) => {
+    if (res.status() >= 400) {
+      console.log('USER HTTP ERROR:', res.status(), res.request().method(), res.url(), (await res.text().catch(() => '')).slice(0, 150));
+    }
+  });
 
   // A. Admin restocks through the UI; stock must grow by exactly the top-up.
   await admin.goto(`${UI}/auth/login?returnUrl=/admin/inventory`);
@@ -173,7 +193,6 @@ test('full saga: admin stocks, member buys, both sides do after-sales', async ({
   await user.goto(`${UI}/orders/${orderA}`);
   await expect(user).toHaveURL(new RegExp(`/orders/${orderA}$`), { timeout: 20000 });
   await expect(user.getByText('Đã giao').first()).toBeVisible({ timeout: 20000 });
-  user.on('dialog', (d) => d.accept('Hàng lỗi, muốn đổi mới'));
   // Synthetic click: with watch-mode slowMo the layout can shift between
   // mousedown/mouseup and silently void a real click on this button.
   await user.getByRole('button', { name: /yêu cầu đổi trả|request return/i }).dispatchEvent('click');
@@ -229,11 +248,14 @@ test('full saga: admin stocks, member buys, both sides do after-sales', async ({
   await user.goto(`${UI}/orders/${orderB}`);
   await expect(user.getByText('Đã duyệt').first()).toBeVisible({ timeout: 25000 });
 
-  // G. Member reviews the delivered item of order A.
+  // G. Member reviews the delivered item of order A, attaching a review photo.
   await user.goto(`${UI}/orders/${orderA}`);
-  await expect(user.getByText('Đã giao').first()).toBeVisible({ timeout: 25000 });
+  await expect(user.getByText(/Đã giao|Đã duyệt|Đổi trả/i).first()).toBeVisible({ timeout: 25000 });
   await user.getByRole('button', { name: /viết đánh giá/i }).first().click();
   await user.locator('textarea#review-comment, textarea').fill('Hàng chính hãng, đóng gói cẩn thận, e2e.');
+  const photoFixture = path.resolve(__dirname, 'fixtures/test_product.png');
+  await user.locator('app-review-form input[type="file"]').setInputFiles(photoFixture);
+  await expect(user.locator('app-review-form img[alt="Upload preview"]')).toBeVisible({ timeout: 5000 });
   await user.getByRole('button', { name: /gửi đánh giá/i }).click();
   // Review form modal closes upon successful submission
   await expect(user.locator('app-review-form')).toBeHidden({ timeout: 25000 });

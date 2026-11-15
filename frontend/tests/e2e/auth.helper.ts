@@ -37,7 +37,7 @@ export function mintToken(id: number, role: 'ADMIN' | 'STAFF' | 'CUSTOMER'): str
   return `${data}.${sig}`;
 }
 
-const tokenCache: Record<string, { token: string; exp: number }> = {};
+const tokenCache: Record<string, { token: string; refreshToken: string; exp: number }> = {};
 
 function getRealToken(email: string, password: string, fallbackId: number, fallbackRole: 'ADMIN' | 'STAFF' | 'CUSTOMER'): string {
   const now = Math.floor(Date.now() / 1000);
@@ -61,6 +61,7 @@ function getRealToken(email: string, password: string, fallbackId: number, fallb
     if (parsed.accessToken) {
       tokenCache[email] = {
         token: parsed.accessToken,
+        refreshToken: parsed.refreshToken || parsed.accessToken,
         exp: now + (parsed.expiresIn || 900),
       };
       return parsed.accessToken;
@@ -71,9 +72,13 @@ function getRealToken(email: string, password: string, fallbackId: number, fallb
   return mintToken(fallbackId, fallbackRole);
 }
 
-export const ADMIN = () => getRealToken('admin@pc-retail.com', 'AdminPassword123!', 1, 'ADMIN');
-export const CUSTOMER = () => getRealToken('customer@pc-retail.com', 'CustomerPassword123!', 2, 'CUSTOMER');
-export const STAFF = () => getRealToken('staff@pc-retail.com', 'StaffPassword123!', 3, 'STAFF');
+export function getRealRefreshToken(email: string): string {
+  return tokenCache[email]?.refreshToken || '';
+}
+
+export const ADMIN = () => getRealToken('admin@pc-retail.com', 'AdminPassword123!', 1001, 'ADMIN');
+export const CUSTOMER = () => getRealToken('customer@pc-retail.com', 'CustomerPassword123!', 1002, 'CUSTOMER');
+export const STAFF = () => getRealToken('staff@pc-retail.com', 'StaffPassword123!', 1003, 'STAFF');
 export const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
 export const uuid = () =>
   'xxxxxxxx-xxxx-4xxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
@@ -87,7 +92,11 @@ export async function guestOtpDance(
   request: import('@playwright/test').APIRequestContext,
   phone: string,
 ): Promise<void> {
-  const ch = await request.get('auth/otp/challenge');
+  let ch = await request.get('auth/otp/challenge');
+  if (ch.status() === 429) {
+    await new Promise((r) => setTimeout(r, 600));
+    ch = await request.get('auth/otp/challenge');
+  }
   if (ch.status() !== 200) throw new Error(`challenge failed: ${ch.status()}`);
   const { challengeId, question } = await ch.json().then((b: { data: { challengeId: string; question: string } }) => b.data);
   const m = question.match(/(\d+)\s*\+\s*(\d+)/);
