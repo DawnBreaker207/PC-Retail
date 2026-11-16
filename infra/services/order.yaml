@@ -30,6 +30,8 @@ spec:
         env:
         - name: SERVER_PORT
           value: '8081'
+        - name: DB_URL
+          value: "jdbc:postgresql://postgres:5432/dawn_order_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
         - name: CATALOG_SERVICE_URL
           value: http://dawn-catalog:8084
         - name: INVENTORY_SERVICE_URL
@@ -45,7 +47,7 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: 384Mi
+            memory: 256Mi
             cpu: 100m
           limits:
             memory: 640Mi

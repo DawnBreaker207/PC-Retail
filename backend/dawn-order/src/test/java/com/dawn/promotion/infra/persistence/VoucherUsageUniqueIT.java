@@ -7,9 +7,9 @@ import com.dawn.promotion.entity.VoucherUsage;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -18,6 +18,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -34,10 +35,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class VoucherUsageUniqueIT {
 
     @Container
-    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer("postgres:16")
+    @SuppressWarnings("unchecked")
+    static PostgreSQLContainer<?> postgres = (PostgreSQLContainer<?>) new PostgreSQLContainer<>("postgres:16")
             .withDatabaseName("dawn_voucher_test")
             .withUsername("dawn")
-            .withPassword("dawn");
+            .withPassword("dawn")
+            .withStartupTimeout(Duration.ofMinutes(3));
 
     @DynamicPropertySource
     static void props(DynamicPropertyRegistry registry) {

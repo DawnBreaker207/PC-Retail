@@ -2,7 +2,6 @@ package com.dawn.inventory.infra.messaging;
 
 import com.dawn.common.dlt.DeadLetterService;
 import com.dawn.common.event.InventoryFailedEvent;
-import com.dawn.common.event.InventoryLine;
 import com.dawn.common.event.InventoryReservedEvent;
 import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.common.lock.AdvisoryLocks;
@@ -79,15 +78,19 @@ public class OrderEventConsumer {
     private void processReservation(OrderCreatedEvent event) {
         Long orderId = event.orderId();
 
-        // Idempotency check: skip if already reserved
-        if (checkAlreadyReserved(orderId)) {
-            log.info("Inventory already reserved for orderId={}, skipping (idempotent)", orderId);
+        // Rule 2 (ECST): items are self-contained in event — no cross-service DB query allowed (Rule 1)
+        if (event.items() == null || event.items().isEmpty()) {
+            log.warn("OrderCreatedEvent missing items for orderId={}, skipping reservation", orderId);
             return;
         }
 
-        List<StockDecrementCommandDto> cartItems = queryOrderItems(orderId);
-        if (cartItems.isEmpty()) {
-            log.warn("No order items found for orderId={}, skipping reservation", orderId);
+        List<StockDecrementCommandDto> cartItems = event.items().stream()
+                .map(line -> new StockDecrementCommandDto(line.skuId(), line.quantity(), null))
+                .toList();
+
+        // Idempotency check: skip if already reserved (uses own inventory_transaction table)
+        if (checkAlreadyReserved(orderId)) {
+            log.info("Inventory already reserved for orderId={}, skipping (idempotent)", orderId);
             return;
         }
 
@@ -96,11 +99,8 @@ public class OrderEventConsumer {
             log.info("Inventory reserved for orderId={}, skus={}", orderId,
                     cartItems.stream().map(StockDecrementCommandDto::skuId).toList());
 
-            List<InventoryLine> lines = cartItems.stream()
-                    .map(c -> new InventoryLine(c.skuId(), c.quantity()))
-                    .toList();
             outboxPublisher.publish("inventory-events", "ORDER", orderId,
-                    new InventoryReservedEvent(orderId, lines));
+                    new InventoryReservedEvent(orderId, event.items()));
 
         } catch (Exception e) {
             log.error("Inventory reservation failed for orderId={}: {}", orderId, e.getMessage());
@@ -111,19 +111,8 @@ public class OrderEventConsumer {
         }
     }
 
-    private List<StockDecrementCommandDto> queryOrderItems(Long orderId) {
-        return jdbcTemplate.query(
-                """
-                SELECT oi.sku_id, oi.quantity
-                FROM order_item oi
-                JOIN sub_order so ON oi.sub_order_id = so.id
-                WHERE so.order_id = ?
-                """,
-                (rs, rowNum) -> new StockDecrementCommandDto(rs.getLong("sku_id"), rs.getInt("quantity")),
-                orderId);
-    }
-
     private boolean checkAlreadyReserved(Long orderId) {
+        // Queries own inventory_transaction table — no cross-service SQL (Rule 1 compliant)
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM inventory_transaction WHERE reference_id = ? AND type = 'RESERVE' AND reference_type = 'ORDER_ITEM'",
                 Integer.class, orderId);

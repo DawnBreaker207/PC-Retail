@@ -30,6 +30,8 @@ spec:
         env:
         - name: SERVER_PORT
           value: '8083'
+        - name: DB_URL
+          value: "jdbc:postgresql://postgres:5432/dawn_payment_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
         - name: ORDER_SERVICE_URL
           value: http://dawn-order:8081
         envFrom:
@@ -39,7 +41,7 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: 256Mi
+            memory: 128Mi
             cpu: 100m
           limits:
             memory: 384Mi

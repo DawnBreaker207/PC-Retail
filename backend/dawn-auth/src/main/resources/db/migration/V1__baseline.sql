@@ -1,6 +1,5 @@
 -- ============================================================
--- dawn-auth: auth domain + shared infrastructure tables
--- (auth starts first; shared tables created here for all services)
+-- dawn-auth: auth domain + infrastructure tables (dawn_auth_db only)
 -- ============================================================
 
 -- Auth domain
@@ -41,7 +40,7 @@ CREATE TABLE IF NOT EXISTS otp_codes
 CREATE INDEX IF NOT EXISTS idx_otp_email_purpose ON otp_codes (email, purpose);
 
 -- ============================================================
--- Shared infrastructure (created here; used by all services)
+-- Infrastructure tables (dawn_auth_db — Rule 1: each service owns its own)
 -- ============================================================
 
 CREATE TABLE IF NOT EXISTS audit_logs

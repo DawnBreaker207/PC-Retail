@@ -30,6 +30,8 @@ spec:
         env:
         - name: SERVER_PORT
           value: '8087'
+        - name: DB_URL
+          value: "jdbc:postgresql://postgres:5432/dawn_ai_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -37,7 +39,7 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: 384Mi
+            memory: 256Mi
             cpu: 100m
           limits:
             memory: 640Mi

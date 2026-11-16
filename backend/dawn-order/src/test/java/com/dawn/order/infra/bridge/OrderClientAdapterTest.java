@@ -75,8 +75,8 @@ class OrderClientAdapterTest {
     }
 
     @Test
-    @DisplayName("markOrderPaid: CAS thắng thì deduct kho")
-    void paid_casWin_deducts() {
+    @DisplayName("markOrderPaid: CAS thắng thì chuyển SubOrder sang PAID; deduct kho do dawn-inventory xử lý async qua Kafka")
+    void paid_casWin_transitionsSubOrder() {
         when(orderRepository.findById(1L)).thenReturn(Optional.of(order()));
         SubOrder so = subOrder(SubOrderStatus.PENDING_PAYMENT);
         when(subOrderRepository.findByOrderId(1L)).thenReturn(List.of(so));
@@ -86,7 +86,9 @@ class OrderClientAdapterTest {
 
         adapter().markOrderPaid(1L);
 
-        verify(inventoryClient).deduct(anyList(), eq(1L));
+        // Deduction is handled async by dawn-inventory's PaymentEventConsumer (Rule 3: no Feign inside @Transactional)
+        verify(inventoryClient, never()).deduct(anyList(), anyLong());
+        verify(subOrderRepository).transitionIfStatus(11L, SubOrderStatus.PENDING_PAYMENT, SubOrderStatus.PAID);
     }
 
     @Test

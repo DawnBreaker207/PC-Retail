@@ -1,21 +1,22 @@
 package com.dawn.order.infra.bridge;
 
+import com.dawn.common.contract.GuestRiskPort;
+import com.dawn.common.contract.InventoryClientPort;
+import com.dawn.common.contract.OrderClientPort;
+import com.dawn.common.contract.StockDecrementCommand;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.message.Message;
-import com.dawn.common.contract.StockDecrementCommand;
+import com.dawn.common.util.AfterCommit;
 import com.dawn.order.entity.Order;
 import com.dawn.order.entity.OrderItem;
 import com.dawn.order.entity.SubOrder;
 import com.dawn.order.entity.enums.PaymentStatus;
 import com.dawn.order.entity.enums.SubOrderStatus;
-import com.dawn.common.contract.InventoryClientPort;
-import com.dawn.common.contract.GuestRiskPort;
 import com.dawn.order.port.out.OrderItemRepository;
 import com.dawn.order.port.out.OrderRepository;
 import com.dawn.order.port.out.SubOrderRepository;
 import com.dawn.order.statemachine.SubOrderStateMachine;
-import com.dawn.common.contract.OrderClientPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,11 +83,8 @@ public class OrderClientAdapter implements OrderClientPort {
                     "createdAt", Instant.now().toString()));
             subOrderRepository.save(fresh);
         }
-        List<StockDecrementCommand> deductItems = subOrders.stream()
-                .flatMap(so -> orderItemRepository.findBySubOrderId(so.getId()).stream()
-                        .map(i -> new StockDecrementCommand(i.getSkuId(), i.getQuantity(), so.getWarehouseId())))
-                .toList();
-        inventoryClient.deduct(deductItems, orderId);
+        // Inventory deduction is handled asynchronously by dawn-inventory's PaymentEventConsumer
+        // which listens to payment-events (PaymentCompletedEvent) — Rule 3: no Feign inside @Transactional
     }
 
     @Transactional
@@ -121,10 +119,12 @@ public class OrderClientAdapter implements OrderClientPort {
                     "createdAt", Instant.now().toString()));
             subOrderRepository.save(fresh);
         }
+        // Build release list while still inside transaction (reading own DB tables is fine)
         List<StockDecrementCommand> releaseItems = subOrders.stream()
                 .flatMap(so -> orderItemRepository.findBySubOrderId(so.getId()).stream()
                         .map(i -> new StockDecrementCommand(i.getSkuId(), i.getQuantity(), so.getWarehouseId())))
                 .toList();
-        inventoryClient.release(releaseItems, orderId);
+        // Rule 3: Feign HTTP call must run AFTER DB commit — use AfterCommit hook
+        AfterCommit.run(() -> inventoryClient.release(releaseItems, orderId));
     }
 }

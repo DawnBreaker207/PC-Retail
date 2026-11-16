@@ -6,6 +6,16 @@ metadata:
 data:
   01-init.sql: |
     CREATE EXTENSION IF NOT EXISTS vector;
+    CREATE DATABASE dawn_auth_db;
+    CREATE DATABASE dawn_user_db;
+    CREATE DATABASE dawn_catalog_db;
+    CREATE DATABASE dawn_order_db;
+    CREATE DATABASE dawn_inventory_db;
+    CREATE DATABASE dawn_payment_db;
+    CREATE DATABASE dawn_notification_db;
+    CREATE DATABASE dawn_ai_db;
+    \connect dawn_ai_db
+    CREATE EXTENSION IF NOT EXISTS vector;
 ---
 apiVersion: v1
 kind: Service

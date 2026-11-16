@@ -24,6 +24,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import java.time.Duration;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
@@ -46,11 +47,13 @@ public class CheckoutFlowIT {
             new PostgreSQLContainer("pgvector/pgvector:pg17")
             .withDatabaseName("dawn_test")
             .withUsername("dawn")
-            .withPassword("dawn");
+            .withPassword("dawn")
+            .withStartupTimeout(Duration.ofMinutes(3));
 
     @Container
     static GenericContainer<?> redis = new GenericContainer<>("redis:7-alpine")
-            .withExposedPorts(6379);
+            .withExposedPorts(6379)
+            .withStartupTimeout(Duration.ofMinutes(2));
 
     @DynamicPropertySource
     static void overrideProps(DynamicPropertyRegistry registry) {

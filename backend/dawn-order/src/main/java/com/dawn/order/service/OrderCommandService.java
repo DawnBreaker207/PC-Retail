@@ -1,5 +1,6 @@
 package com.dawn.order.service;
 
+import com.dawn.common.event.InventoryLine;
 import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.common.outbox.OutboxPublisher;
 import com.dawn.order.controller.request.CheckoutRequest;
@@ -142,14 +143,18 @@ public class OrderCommandService {
                     order.getTotalAmount());
         }
 
-        eventPublisher.publishEvent(new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail()));
+        List<InventoryLine> inventoryLines = cartItems.stream()
+                .map(item -> new InventoryLine(item.skuId(), item.quantity()))
+                .toList();
+
+        eventPublisher.publishEvent(new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail(), inventoryLines));
 
         // Transactional Outbox: same transaction as order; relay publishes to Kafka after commit
         outboxPublisher.publish(
                 "order-events",
                 "ORDER",
                 order.getId(),
-                new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail()));
+                new OrderCreatedEvent(order.getId(), userId, order.getGuestEmail(), inventoryLines));
 
         return orderQueryService.toOrderDto(order);
     }

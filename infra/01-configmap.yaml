@@ -4,13 +4,14 @@ metadata:
   name: dawn-common
   namespace: pc-retail
 data:
-  DB_URL: "jdbc:postgresql://postgres:5432/dawn_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
   DB_USER: "admin"
   DB_DRIVER: "org.postgresql.Driver"
+  DB_PARAMS: "socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
   REDIS_HOST: "valkey"
   REDIS_PORT: "6379"
   KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
   KAFKA_LOG_TOPIC: "app-logs"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=60.0 -XX:MaxMetaspaceSize=96m -XX:+UseZGC -XX:+ZGenerational -XX:+ExitOnOutOfMemoryError"
   SPRING_KAFKA_CONSUMER_PROPERTIES_MAX_POLL_INTERVAL_MS: "300000"
   SPRING_KAFKA_CONSUMER_PROPERTIES_PARTITION_ASSIGNMENT_STRATEGY: "org.apache.kafka.clients.consumer.CooperativeStickyAssignor"
   OUTBOX_RELAY_ENABLED: "true"
