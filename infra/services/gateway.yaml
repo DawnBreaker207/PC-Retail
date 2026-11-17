@@ -13,7 +13,7 @@ spec:
       labels:
         app: dawn-gateway
     spec:
-      terminationGracePeriodSeconds: 45
+      terminationGracePeriodSeconds: 20
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -23,7 +23,8 @@ spec:
           runAsNonRoot: true
           runAsUser: 10001
           allowPrivilegeEscalation: false
-        image: dawn-gateway:local
+        # Go binary image — ~20 MB vs ~384 MB for Spring Cloud Gateway (JVM)
+        image: dawn-gateway-go:local
         imagePullPolicy: Never
         ports:
         - containerPort: 8080
@@ -32,6 +33,8 @@ spec:
           value: '8080'
         - name: AUTH_SERVICE_URL
           value: http://dawn-auth:8085
+        - name: JWKS_URI
+          value: http://dawn-auth:8085/api/v1/auth/jwks
         - name: ORDER_SERVICE_URL
           value: http://dawn-order:8081
         - name: INVENTORY_SERVICE_URL
@@ -40,44 +43,49 @@ spec:
           value: http://dawn-payment:8083
         - name: CATALOG_SERVICE_URL
           value: http://dawn-catalog:8084
+        # NOTE: customer notifications endpoint is in dawn-order, not dawn-notification (see OPS.md)
         - name: NOTIFICATION_SERVICE_URL
-          value: http://dawn-notification:8090
+          value: http://dawn-order:8081
+        - name: FRONTEND_URL
+          value: http://dawn-frontend:4000
         - name: USER_SERVICE_URL
           value: http://dawn-user:8086
         - name: AI_SERVICE_URL
           value: http://dawn-ai:8087
+        - name: SEAWEEDFS_URL
+          value: http://seaweedfs:8333
         envFrom:
         - configMapRef:
-            name: dawn-common
+            name: dawn-common   # provides REDIS_HOST, REDIS_PORT
         - secretRef:
             name: dawn-secrets
         resources:
           requests:
-            memory: 128Mi
-            cpu: 100m
+            memory: 32Mi   # was 128Mi for Spring Cloud Gateway
+            cpu: 50m       # was 100m
           limits:
-            memory: 384Mi
-            cpu: 500m
+            memory: 96Mi   # was 384Mi — ~4x reduction (no JVM, no Spring, no Netty)
+            cpu: 300m
         startupProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8080
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          failureThreshold: 30
+          initialDelaySeconds: 2
+          periodSeconds: 1
+          failureThreshold: 20   # Go starts in <1s; Java needed 90*5s
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8080
-          initialDelaySeconds: 90
+          initialDelaySeconds: 5
           periodSeconds: 20
           failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8080
-          initialDelaySeconds: 60
-          periodSeconds: 10
+          initialDelaySeconds: 3
+          periodSeconds: 5
           failureThreshold: 5
         lifecycle:
           preStop:
@@ -85,7 +93,7 @@ spec:
               command:
               - /bin/sh
               - -c
-              - sleep 10
+              - sleep 5
         volumeMounts:
         - name: tmp-dir
           mountPath: /tmp
@@ -97,7 +105,7 @@ spec:
       - name: tmp-dir
         emptyDir:
           medium: Memory
-          sizeLimit: 64Mi
+          sizeLimit: 16Mi
 ---
 apiVersion: v1
 kind: Service
