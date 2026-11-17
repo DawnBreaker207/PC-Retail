@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><title>Hoàn tiền đã xử lý</title>
+<style>body{font-family:Arial,sans-serif;background:#f4f4f4;margin:0;padding:20px}.wrap{max-width:600px;margin:0 auto;background:#fff;border-radius:8px;overflow:hidden}.header{background:#1565c0;padding:24px;text-align:center;color:#fff;font-size:20px;font-weight:bold}.inner{padding:32px}.badge{display:inline-block;background:#e3f2fd;color:#1565c0;padding:8px 16px;border-radius:4px;font-weight:bold;margin-bottom:16px}.infobox{background:#f9f9f9;border-left:4px solid #1565c0;padding:16px;margin:16px 0;border-radius:0 4px 4px 0}.footer{background:#f4f4f4;padding:16px;text-align:center;color:#888;font-size:12px}</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">PC Retail</div>
+  <div class="inner">
+    <div class="badge">✓ Hoàn tiền đã được xử lý</div>
+    <div class="infobox">
+      Yêu cầu hoàn tiền cho đơn hàng <strong>#{{.orderId}}</strong> đã được xử lý.<br>
+      {{if .amount}}Số tiền hoàn: <strong>{{.amount}} VNĐ</strong><br>{{end}}
+      Thời gian nhận tiền: 3–7 ngày làm việc tùy ngân hàng.
+    </div>
+  </div>
+  <div class="footer">© PC Retail — Hệ thống thông báo tự động.</div>
+</div>
+</body>
+</html>

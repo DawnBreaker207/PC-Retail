@@ -23,15 +23,22 @@ spec:
           runAsNonRoot: true
           runAsUser: 10001
           allowPrivilegeEscalation: false
-        image: dawn-notification:local
+        # Go binary image — ~15 MB vs ~768 MB for the Java image
+        image: dawn-notification-go:local
         imagePullPolicy: Never
         ports:
         - containerPort: 8090
         env:
         - name: SERVER_PORT
           value: '8090'
-        - name: DB_URL
-          value: "jdbc:postgresql://postgres:5432/dawn_notification_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
+        - name: DB_HOST
+          value: "postgres"
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_NAME
+          value: "dawn_notification_db"
+        # DB_USER and DB_PASS come from dawn-secrets via secretRef below.
+        # KAFKA_BOOTSTRAP_SERVERS and MAIL_* vars come from dawn-common configmap + dawn-secrets.
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -39,30 +46,30 @@ spec:
             name: dawn-secrets
         resources:
           requests:
-            memory: 128Mi
-            cpu: 100m
+            memory: 32Mi   # was 256Mi for Java
+            cpu: 50m       # was 100m
           limits:
-            memory: 320Mi
-            cpu: 500m
+            memory: 128Mi  # was 1Gi for Java — ~8x reduction
+            cpu: 200m
         startupProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8090
-          initialDelaySeconds: 10
-          periodSeconds: 5
-          failureThreshold: 30
+          initialDelaySeconds: 2
+          periodSeconds: 2
+          failureThreshold: 15   # Go starts in <1s, Java needed 90*5s
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8090
-          initialDelaySeconds: 90
+          initialDelaySeconds: 5
           periodSeconds: 20
           failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8090
-          initialDelaySeconds: 60
+          initialDelaySeconds: 5
           periodSeconds: 10
           failureThreshold: 5
         lifecycle:
@@ -71,7 +78,7 @@ spec:
               command:
               - /bin/sh
               - -c
-              - sleep 10
+              - sleep 5
         volumeMounts:
         - name: tmp-dir
           mountPath: /tmp
@@ -83,7 +90,7 @@ spec:
       - name: tmp-dir
         emptyDir:
           medium: Memory
-          sizeLimit: 64Mi
+          sizeLimit: 16Mi
 ---
 apiVersion: v1
 kind: Service
