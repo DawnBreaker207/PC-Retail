@@ -191,8 +191,6 @@
         <module>dawn-order</module>
         <module>dawn-payment</module>
         <module>dawn-ai</module>
-        <module>dawn-gateway</module>
-        <module>dawn-notification</module>
         <module>dawn-auth</module>
     </modules>
 
