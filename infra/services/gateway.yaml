@@ -13,7 +13,7 @@ spec:
       labels:
         app: dawn-gateway
     spec:
-      terminationGracePeriodSeconds: 20
+      terminationGracePeriodSeconds: 45
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
@@ -66,10 +66,15 @@ spec:
           limits:
             memory: 96Mi   # was 384Mi — ~4x reduction (no JVM, no Spring, no Netty)
             cpu: 300m
+        # Kubelet probes hit the pod IP, which the gateway's Host allow-list
+        # rejects; set Host: localhost so probes pass the SSRF guard.
         startupProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8080
+            httpHeaders:
+            - name: Host
+              value: localhost
           initialDelaySeconds: 2
           periodSeconds: 1
           failureThreshold: 20   # Go starts in <1s; Java needed 90*5s
@@ -77,6 +82,9 @@ spec:
           httpGet:
             path: /actuator/health/liveness
             port: 8080
+            httpHeaders:
+            - name: Host
+              value: localhost
           initialDelaySeconds: 5
           periodSeconds: 20
           failureThreshold: 3
@@ -84,6 +92,9 @@ spec:
           httpGet:
             path: /actuator/health/readiness
             port: 8080
+            httpHeaders:
+            - name: Host
+              value: localhost
           initialDelaySeconds: 3
           periodSeconds: 5
           failureThreshold: 5
@@ -93,7 +104,7 @@ spec:
               command:
               - /bin/sh
               - -c
-              - sleep 5
+              - sleep 10
         volumeMounts:
         - name: tmp-dir
           mountPath: /tmp

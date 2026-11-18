@@ -72,20 +72,27 @@ spec:
           limits:
             memory: 384Mi
             cpu: 500m
-        livenessProbe:
-          httpGet:
-            path: /
+        startupProbe:
+          tcpSocket:
             port: 4000
-          initialDelaySeconds: 15
+          initialDelaySeconds: 10
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 30
+        livenessProbe:
+          tcpSocket:
+            port: 4000
+          initialDelaySeconds: 30
           periodSeconds: 15
           timeoutSeconds: 5
+          failureThreshold: 3
         readinessProbe:
-          httpGet:
-            path: /
+          tcpSocket:
             port: 4000
-          initialDelaySeconds: 5
+          initialDelaySeconds: 15
           periodSeconds: 10
           timeoutSeconds: 3
+          failureThreshold: 5
         lifecycle:
           preStop:
             exec:

@@ -32,6 +32,8 @@ spec:
           value: '8085'
         - name: DB_URL
           value: "jdbc:postgresql://postgres:5432/dawn_auth_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
+        - name: JAVA_OPTS
+          value: "-Xms128m -Xmx256m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+ExitOnOutOfMemoryError"
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -42,7 +44,7 @@ spec:
             memory: 128Mi
             cpu: 100m
           limits:
-            memory: 384Mi
+            memory: 512Mi
             cpu: 500m
         startupProbe:
           httpGet:
@@ -50,19 +52,19 @@ spec:
             port: 8085
           initialDelaySeconds: 10
           periodSeconds: 5
-          failureThreshold: 30
+          failureThreshold: 90
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8085
-          initialDelaySeconds: 90
+          initialDelaySeconds: 60
           periodSeconds: 20
           failureThreshold: 3
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8085
-          initialDelaySeconds: 60
+          initialDelaySeconds: 40
           periodSeconds: 10
           failureThreshold: 5
         lifecycle:

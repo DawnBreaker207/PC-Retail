@@ -50,7 +50,7 @@ spec:
             port: 8087
           initialDelaySeconds: 10
           periodSeconds: 5
-          failureThreshold: 30
+          failureThreshold: 90
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness

@@ -5,6 +5,8 @@ metadata:
   namespace: pc-retail
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: dawn-order
@@ -40,6 +42,8 @@ spec:
           value: http://dawn-user:8086
         - name: INVOICE_VAT_RATE
           value: '0.10'
+        - name: JAVA_OPTS
+          value: "-Xms128m -Xmx384m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+ExitOnOutOfMemoryError"
         envFrom:
         - configMapRef:
             name: dawn-common
@@ -58,7 +62,7 @@ spec:
             port: 8081
           initialDelaySeconds: 10
           periodSeconds: 5
-          failureThreshold: 30
+          failureThreshold: 90
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness

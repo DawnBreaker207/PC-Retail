@@ -79,27 +79,19 @@ spec:
             memory: "1Gi"
             cpu: "1000m"
         livenessProbe:
-          exec:
-            command:
-            - pg_isready
-            - -U
-            - admin
-            - -d
-            - dawn_db
+          tcpSocket:
+            port: 5432
           initialDelaySeconds: 30
+          periodSeconds: 20
+          timeoutSeconds: 5
+          failureThreshold: 5
+        readinessProbe:
+          tcpSocket:
+            port: 5432
+          initialDelaySeconds: 5
           periodSeconds: 10
           timeoutSeconds: 5
-        readinessProbe:
-          exec:
-            command:
-            - pg_isready
-            - -U
-            - admin
-            - -d
-            - dawn_db
-          initialDelaySeconds: 5
-          periodSeconds: 5
-          timeoutSeconds: 3
+          failureThreshold: 3
       volumes:
       - name: postgres-init
         configMap:
