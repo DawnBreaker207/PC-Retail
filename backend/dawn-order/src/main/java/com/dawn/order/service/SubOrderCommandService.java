@@ -73,36 +73,30 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
             throw new ConflictException(Message.format(Message.Order.INVALID_TRANSITION, "STALE", target));
         }
 
-        try {
-            if (target == SubOrderStatus.PAID) {
-                List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
-                inventoryClient.deduct(items, subOrder.getOrderId());
-            }
-            if (target == SubOrderStatus.CANCELLED || target == SubOrderStatus.EXPIRED) {
-                List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
-                if (subOrder.getStatus() == SubOrderStatus.PENDING_PAYMENT) {
-                    // stock not yet decremented; release reservation only
-                    inventoryClient.release(items, subOrder.getOrderId());
-                } else {
-                    // stock already decremented (from PAID/PROCESSING); restock to compensate
-                    inventoryClient.restock(items, staffId);
-                }
-            }
-            if (target == SubOrderStatus.RETURNED) {
-                // physical item back in warehouse — restock confirmed by staff
-                List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
-                inventoryClient.restock(items, staffId);
-            }
-        } catch (RuntimeException e) {
-            // roll back CAS claim if inventory call fails
-            subOrderRepo.transitionIfStatus(subOrderId, target, subOrder.getStatus());
-            throw e;
-        }
-
+        SubOrderStatus previousStatus = subOrder.getStatus();
         SubOrder fresh = subOrderRepo.findById(subOrderId).orElse(subOrder);
         appendHistory(fresh, target, staffId);
         fresh.setStatus(target);
         subOrderRepo.save(fresh);
+
+        // Rule 3: capture stock commands inside the txn (DB reads), dispatch Feign after commit
+        if (target == SubOrderStatus.PAID) {
+            List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
+            AfterCommit.run(() -> inventoryClient.deduct(items, subOrder.getOrderId()));
+        }
+        if (target == SubOrderStatus.CANCELLED || target == SubOrderStatus.EXPIRED) {
+            List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
+            if (previousStatus == SubOrderStatus.PENDING_PAYMENT) {
+                AfterCommit.run(() -> inventoryClient.release(items, subOrder.getOrderId()));
+            } else {
+                AfterCommit.run(() -> inventoryClient.restock(items, staffId));
+            }
+        }
+        if (target == SubOrderStatus.RETURNED) {
+            List<StockDecrementCommand> items = toStockCommands(subOrder.getId());
+            AfterCommit.run(() -> inventoryClient.restock(items, staffId));
+        }
+
         if (target == SubOrderStatus.CANCELLED || target == SubOrderStatus.EXPIRED) {
             recordGuestAbuse(subOrder.getOrderId());
             publishCancelledRefundEvent(fresh, target);
@@ -159,7 +153,8 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
             if (claimed == 0) continue;
 
             List<StockDecrementCommand> items = itemsMap.getOrDefault(subOrder.getId(), List.of());
-            inventoryClient.release(items, subOrder.getOrderId());
+            // Rule 3: Feign after commit
+            AfterCommit.run(() -> inventoryClient.release(items, subOrder.getOrderId()));
             recordGuestAbuse(subOrder.getOrderId());
 
             SubOrder fresh = subOrderRepo.findById(subOrder.getId()).orElse(subOrder);
