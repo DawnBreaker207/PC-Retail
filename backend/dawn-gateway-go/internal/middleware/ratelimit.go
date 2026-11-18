@@ -20,9 +20,9 @@ type tierConfig struct {
 //   strictRateLimiter:   burst 60   — checkout, mutation endpoints
 //   standardRateLimiter: burst 200  — read-heavy endpoints
 var tiers = map[string]tierConfig{
-	"auth":     {10},
-	"strict":   {60},
-	"standard": {200},
+	"auth":     {100},
+	"strict":   {120},
+	"standard": {500},
 }
 
 // RateLimiter is a per-tier Redis-backed fixed-window rate limiter.

@@ -44,8 +44,9 @@ func NewRouter(cfg *config.Config, rdb *redis.Client) *Router {
 	health, _ := json.Marshal(map[string]string{"status": "UP"})
 
 	routes := []*route{
-		// Auth: OTP and login get the strictest rate limit (brute-force prevention)
-		{prefixes: []string{"/api/v1/auth/otp/"}, handler: authRL.Wrap(auth)},
+		// Phone OTP is served by dawn-user (/auth/otp), login by dawn-auth.
+		// Both get the strictest rate limit (brute-force prevention).
+		{prefixes: []string{"/api/v1/auth/otp/"}, handler: authRL.Wrap(user)},
 		{prefixes: []string{"/api/v1/auth/login"}, handler: authRL.Wrap(auth)},
 		{prefixes: []string{"/api/v1/auth/"}, handler: strictRL.Wrap(auth)},
 
@@ -128,7 +129,8 @@ func matchPath(path, pattern string) bool {
 		return true
 	}
 	if strings.HasSuffix(pattern, "/") {
-		return strings.HasPrefix(path, pattern)
+		// Like Spring's /**, the collection root matches too: /api/v1/cart == /api/v1/cart/**
+		return path == strings.TrimSuffix(pattern, "/") || strings.HasPrefix(path, pattern)
 	}
 	return strings.HasPrefix(path, pattern+"/")
 }
