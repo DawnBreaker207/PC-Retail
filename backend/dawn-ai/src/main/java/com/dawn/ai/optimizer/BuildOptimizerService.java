@@ -136,23 +136,28 @@ public class BuildOptimizerService {
                 LIMIT 5
                 """;
 
-        List<ComponentSlot> candidates = jdbcTemplate.query(sql,
-                (rs, rowNum) -> {
-                    String specs = rs.getString("specs");
-                    double perf = computePerfScore(slotType, specs);
-                    double brandBonus = rs.getDouble("brand_bonus");
-                    return new ComponentSlot(
-                            slotType,
-                            rs.getLong("id"),
-                            rs.getString("name"),
-                            rs.getBigDecimal("price"),
-                            specs,
-                            perf + brandBonus * perf
-                    );
-                },
-                preferBrand == null ? "" : preferBrand,
-                budget,
-                "%" + categoryFilter + "%");
+        List<ComponentSlot> candidates;
+        try {
+            candidates = jdbcTemplate.query(sql,
+                    (rs, rowNum) -> {
+                        String specs = rs.getString("specs");
+                        double perf = computePerfScore(slotType, specs);
+                        double brandBonus = rs.getDouble("brand_bonus");
+                        return new ComponentSlot(
+                                slotType,
+                                rs.getLong("id"),
+                                rs.getString("name"),
+                                rs.getBigDecimal("price"),
+                                specs,
+                                perf + brandBonus * perf
+                        );
+                    },
+                    preferBrand == null ? "" : preferBrand,
+                    budget,
+                    "%" + categoryFilter + "%");
+        } catch (Exception e) {
+            return null;
+        }
 
         // Filter by compatibility with already-selected components
         for (ComponentSlot candidate : candidates) {

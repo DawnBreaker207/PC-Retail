@@ -77,14 +77,19 @@ public class SearchProductService implements SearchProductUseCase {
                 WHERE s.id IN (%s) AND s.deleted_at IS NULL
                 """, SKU_COLS, inClause);
 
-        List<AiSearchResult> results = jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
-                rs.getLong("id"), rs.getString("name"),
-                rs.getString("category_name"), rs.getString("brand_name"),
-                rs.getBigDecimal("price"), rs.getString("thumbnail_url"),
-                scoreMap.getOrDefault(rs.getLong("id"), 0.0)));
+        try {
+            List<AiSearchResult> results = jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
+                    rs.getLong("id"), rs.getString("name"),
+                    rs.getString("category_name"), rs.getString("brand_name"),
+                    rs.getBigDecimal("price"), rs.getString("thumbnail_url"),
+                    scoreMap.getOrDefault(rs.getLong("id"), 0.0)));
 
-        results.sort((a, b) -> Double.compare(b.similarityScore(), a.similarityScore()));
-        return results;
+            results.sort((a, b) -> Double.compare(b.similarityScore(), a.similarityScore()));
+            return results;
+        } catch (Exception e) {
+            log.warn("similar lookup failed for SKU {}: {}", skuId, e.getMessage());
+            return List.of();
+        }
     }
 
     @Override
@@ -133,38 +138,48 @@ public class SearchProductService implements SearchProductUseCase {
     }
 
     private List<AiSearchResult> keywordSearch(String query, int limit) {
-        String like = "%" + query.replace("%", "").replace("_", "") + "%";
-        String sql = String.format("""
-                SELECT %s
-                FROM sku s
-                LEFT JOIN category c ON c.id = s.category_id
-                LEFT JOIN brand b ON b.id = s.brand_id
-                WHERE s.deleted_at IS NULL AND (s.name ILIKE ? OR s.sku_code ILIKE ?)
-                LIMIT ?
-                """, SKU_COLS);
-        return jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
-                rs.getLong("id"), rs.getString("name"),
-                rs.getString("category_name"), rs.getString("brand_name"),
-                rs.getBigDecimal("price"), rs.getString("thumbnail_url"), 0.0),
-                like, like, limit);
+        try {
+            String like = "%" + query.replace("%", "").replace("_", "") + "%";
+            String sql = String.format("""
+                    SELECT %s
+                    FROM sku s
+                    LEFT JOIN category c ON c.id = s.category_id
+                    LEFT JOIN brand b ON b.id = s.brand_id
+                    WHERE s.deleted_at IS NULL AND (s.name ILIKE ? OR s.sku_code ILIKE ?)
+                    LIMIT ?
+                    """, SKU_COLS);
+            return jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
+                    rs.getLong("id"), rs.getString("name"),
+                    rs.getString("category_name"), rs.getString("brand_name"),
+                    rs.getBigDecimal("price"), rs.getString("thumbnail_url"), 0.0),
+                    like, like, limit);
+        } catch (Exception e) {
+            log.warn("keywordSearch failed: {}", e.getMessage());
+            return List.of();
+        }
     }
 
     private List<AiSearchResult> categorySimilar(Long skuId, int limit) {
-        String sql = String.format("""
-                SELECT %s
-                FROM sku s
-                LEFT JOIN category c ON c.id = s.category_id
-                LEFT JOIN brand b ON b.id = s.brand_id
-                WHERE s.category_id = (SELECT category_id FROM sku WHERE id = ?)
-                  AND s.id <> ?
-                  AND s.deleted_at IS NULL
-                ORDER BY s.price
-                LIMIT ?
-                """, SKU_COLS);
-        return jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
-                rs.getLong("id"), rs.getString("name"),
-                rs.getString("category_name"), rs.getString("brand_name"),
-                rs.getBigDecimal("price"), rs.getString("thumbnail_url"), 0.0),
-                skuId, skuId, limit);
+        try {
+            String sql = String.format("""
+                    SELECT %s
+                    FROM sku s
+                    LEFT JOIN category c ON c.id = s.category_id
+                    LEFT JOIN brand b ON b.id = s.brand_id
+                    WHERE s.category_id = (SELECT category_id FROM sku WHERE id = ?)
+                      AND s.id <> ?
+                      AND s.deleted_at IS NULL
+                    ORDER BY s.price
+                    LIMIT ?
+                    """, SKU_COLS);
+            return jdbcTemplate.query(sql, (rs, rowNum) -> new AiSearchResult(
+                    rs.getLong("id"), rs.getString("name"),
+                    rs.getString("category_name"), rs.getString("brand_name"),
+                    rs.getBigDecimal("price"), rs.getString("thumbnail_url"), 0.0),
+                    skuId, skuId, limit);
+        } catch (Exception e) {
+            log.warn("categorySimilar failed for SKU {}: {}", skuId, e.getMessage());
+            return List.of();
+        }
     }
 }

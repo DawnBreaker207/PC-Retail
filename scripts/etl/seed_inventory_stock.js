@@ -9,15 +9,16 @@
 
 const http = require('http');
 
-const INVENTORY_URL = process.env.INVENTORY_URL || 'http://localhost:8084';
+const INVENTORY_URL = process.env.INVENTORY_URL || 'http://localhost:8082';
 const INTERNAL_TOKEN = process.env.INTERNAL_TOKEN || 'dawn-internal-secret';
 const DEFAULT_QTY = parseInt(process.env.STOCK_QUANTITY || '15', 10);
-const TOTAL_SKUS = parseInt(process.env.TOTAL_SKUS || '4356', 10);
+const START_SKU = parseInt(process.env.START_SKU || process.argv[2] || '1', 10);
+const TOTAL_SKUS = parseInt(process.env.TOTAL_SKUS || process.argv[3] || '5000', 10);
 const CHUNK_SIZE = 100;
 
 function restockBatch(items) {
   return new Promise((resolve, reject) => {
-    const url = new URL('/internal/inventory/restock', INVENTORY_URL);
+    const url = new URL('/api/v1/internal/inventory/restock', INVENTORY_URL);
     const postData = JSON.stringify(items);
 
     const options = {
@@ -64,7 +65,7 @@ async function run() {
   console.log('----------------------------------------------------------------\n');
 
   let successCount = 0;
-  for (let start = 1; start <= TOTAL_SKUS; start += CHUNK_SIZE) {
+  for (let start = START_SKU; start <= TOTAL_SKUS; start += CHUNK_SIZE) {
     const end = Math.min(start + CHUNK_SIZE - 1, TOTAL_SKUS);
     const items = [];
     for (let id = start; id <= end; id++) {

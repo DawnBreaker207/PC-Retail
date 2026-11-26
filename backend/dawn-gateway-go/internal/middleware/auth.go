@@ -66,7 +66,6 @@ var publicPrefixes = []string{
 	"/pc-retail/",
 	"/ws/",
 	"/actuator/health/",
-	"/actuator/prometheus",
 }
 
 func isPublic(path string) bool {
@@ -99,15 +98,24 @@ func (m *AuthMiddleware) Handle(next http.Handler) http.Handler {
 			return
 		}
 
+		// Block automated vulnerability scanners at the Gateway
+		ua := strings.ToLower(r.UserAgent())
+		for _, sig := range []string{"sqlmap", "nikto", "dirbuster", "acunetix", "masscan", "zgrab", "wprecon"} {
+			if strings.Contains(ua, sig) {
+				slog.Warn("blocked automated scanner", "ua", r.UserAgent(), "path", path)
+				writeJSON(w, http.StatusForbidden, "Forbidden: Automated scanner blocked")
+				return
+			}
+		}
+
 		// Block internal service paths — these should never be reachable from outside
 		if strings.HasPrefix(path, "/api/v1/internal/") {
 			writeJSON(w, http.StatusNotFound, "Not found")
 			return
 		}
-		// Block non-health actuator endpoints to prevent info leakage
+		// Block non-health actuator endpoints (including prometheus) to prevent info leakage
 		if strings.HasPrefix(path, "/actuator") &&
-			!strings.HasPrefix(path, "/actuator/health") &&
-			!strings.HasPrefix(path, "/actuator/prometheus") {
+			!strings.HasPrefix(path, "/actuator/health") {
 			writeJSON(w, http.StatusNotFound, "Not found")
 			return
 		}
