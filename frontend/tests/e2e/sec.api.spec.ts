@@ -39,7 +39,7 @@ test('SEC sqli in voucher code is inert', async ({ request }) => {
 // SEC3 — XSS lưu trong review: API trả JSON (không execute), BE không 500
 test('SEC xss in review comment stored inert, json content-type', async ({ request }) => {
   const r = await request.post('reviews', {
-    data: { skuId: 2, subOrderId: 1, rating: 1, comment: XSS, images: [] },
+    data: { skuId: 22, subOrderId: 1, rating: 1, comment: XSS, images: [] },
     headers: auth(CUSTOMER()),
   });
   expect([200, 201, 400, 404, 422]).toContain(r.status());
@@ -76,7 +76,7 @@ test('SEC malformed path params rejected, no stack leak', async ({ request }) =>
 test('SEC oversized and mistyped bodies get 400, never 500', async ({ request }) => {
   const c = auth(CUSTOMER());
   const big = await request.post('reviews', {
-    data: { skuId: 2, subOrderId: 1, rating: 1, comment: 'x'.repeat(20000), images: [] },
+    data: { skuId: 22, subOrderId: 1, rating: 1, comment: 'x'.repeat(20000), images: [] },
     headers: c,
   });
   expect([200, 201, 400, 404, 413, 422]).toContain(big.status());

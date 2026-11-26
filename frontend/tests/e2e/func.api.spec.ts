@@ -24,8 +24,8 @@ async function memberCheckout(
 ) {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: {
       idempotencyKey: uuid(),
@@ -45,8 +45,8 @@ test('FUNC idempotent checkout: same key -> same order, single reservation', asy
 }) => {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const key = uuid();
   const base = { idempotencyKey: key, fulfillmentType: 'PICKUP', shippingAddress: {} };
 
@@ -74,10 +74,10 @@ test('FUNC invalid transition PENDING_PAYMENT -> DELIVERED rejected', async ({ r
 test('FUNC payment FAILED releases reserved stock', async ({ request }) => {
   const c = auth(CUSTOMER());
   const a = auth(ADMIN());
-  const before = await avail(request, 2);
+  const before = await avail(request, 23);
 
   const order = await memberCheckout(request);
-  const afterReserve = await avail(request, 2);
+  const afterReserve = await avail(request, 23);
   expect(afterReserve).toBeLessThan(before);
 
   const pay = await request.post('payments/create', {
@@ -99,7 +99,7 @@ test('FUNC payment FAILED releases reserved stock', async ({ request }) => {
   });
   expect(hook.status()).toBe(200);
 
-  const afterFail = await avail(request, 2);
+  const afterFail = await avail(request, 23);
   expect(afterFail).toBe(before);
 });
 
@@ -113,7 +113,7 @@ test('FUNC voucher discounts checkout total', async ({ request }) => {
       discountType: 'PERCENT',
       discountValue: 10,
       totalQuantity: 5,
-      validFrom: new Date().toISOString(),
+      validFrom: new Date(Date.now() - 60000).toISOString(),
       validTo: new Date(Date.now() + 86400000).toISOString(),
     },
     headers: auth(ADMIN()),
@@ -129,8 +129,8 @@ test('FUNC voucher discounts checkout total', async ({ request }) => {
 test('FUNC DELIVERY requires address; fee applied with address', async ({ request }) => {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
 
   const noAddr = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'DELIVERY', shippingAddress: {} },
@@ -156,16 +156,16 @@ test('FUNC DELIVERY requires address; fee applied with address', async ({ reques
 test('FUNC cart add/update/count/remove', async ({ request }) => {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
+  await ensureStock(request, 23);
 
   const add = await request.post('cart/items', {
-    data: { skuId: 2, quantity: 1 },
+    data: { skuId: 23, quantity: 1 },
     headers: c,
   });
   expect(add.status()).toBe(201);
 
   const upd = await request.put('cart/items', {
-    data: { skuId: 2, quantity: 3 },
+    data: { skuId: 23, quantity: 3 },
     headers: c,
   });
   expect(upd.status()).toBe(200);
@@ -176,7 +176,7 @@ test('FUNC cart add/update/count/remove', async ({ request }) => {
   expect(count.status()).toBe(200);
   expect((await count.json()).data).toBe(1);
 
-  const del = await request.delete('cart/items/2', { headers: c });
+  const del = await request.delete('cart/items/23', { headers: c });
   expect([200, 204]).toContain(del.status());
 
   const empty = await request.get('cart/count', { headers: c });
@@ -187,10 +187,10 @@ test('FUNC cart add/update/count/remove', async ({ request }) => {
 test('FUNC guest cart merges into member cart', async ({ request }) => {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
+  await ensureStock(request, 23);
   const token = `merge-${Date.now().toString(36)}`;
   await request.post(`cart/guest/items?token=${token}`, {
-    data: { skuId: 2, quantity: 1 },
+    data: { skuId: 23, quantity: 1 },
   });
 
   const merge = await request.post(`cart/merge?token=${token}`, { headers: c });
@@ -198,7 +198,7 @@ test('FUNC guest cart merges into member cart', async ({ request }) => {
 
   const cart = await request.get('cart', { headers: c });
   const items = ((await cart.json()).data?.items ?? []) as { skuId: number }[];
-  expect(items.some((i) => i.skuId === 2)).toBe(true);
+  expect(items.some((i) => i.skuId === 23)).toBe(true);
   await clearCart(request, c);
 });
 
@@ -235,15 +235,15 @@ test('FUNC notifications read + read-all', async ({ request }) => {
 // F10 — wishlist add/list/remove
 test('FUNC wishlist add/list/remove', async ({ request }) => {
   const c = auth(CUSTOMER());
-  await request.delete('wishlist/2', { headers: c });
+  await request.delete('wishlist/22', { headers: c });
 
-  const add = await request.post('wishlist', { data: { skuId: 2 }, headers: c });
+  const add = await request.post('wishlist', { data: { skuId: 22 }, headers: c });
   expect([200, 201]).toContain(add.status());
 
   const list = await request.get('wishlist', { headers: c });
   expect(list.status()).toBe(200);
   expect(JSON.stringify(await list.json())).toContain('2');
 
-  const del = await request.delete('wishlist/2', { headers: c });
+  const del = await request.delete('wishlist/22', { headers: c });
   expect([200, 204]).toContain(del.status());
 });

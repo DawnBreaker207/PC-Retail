@@ -19,8 +19,8 @@ async function clearCart(request: import('@playwright/test').APIRequestContext, 
 test('UAT cancel releases reserved stock', async ({ request }) => {
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 2 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 2 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -29,13 +29,13 @@ test('UAT cancel releases reserved stock', async ({ request }) => {
   const order = await co.json();
   const subId = order.subOrders[0].id;
 
-  const before = await request.get('inventory/2/transactions?page=0&size=50', { headers: auth(ADMIN()) });
+  const before = await request.get('inventory/23/transactions?page=0&size=50', { headers: auth(ADMIN()) });
   const beforeCount = (await before.json()).data?.pagination?.totalElements ?? 0;
 
   const cancel = await request.post(`orders/sub-orders/${subId}/cancel`, { headers: c });
   expect(cancel.status()).toBe(200);
 
-  const after = await request.get('inventory/2/transactions?page=0&size=50', { headers: auth(ADMIN()) });
+  const after = await request.get('inventory/23/transactions?page=0&size=50', { headers: auth(ADMIN()) });
   const afterCount = (await after.json()).data?.pagination?.totalElements ?? 0;
   expect(afterCount).toBeGreaterThan(beforeCount);
 });
@@ -95,7 +95,7 @@ test('UAT cancel after paid restocks inventory', async ({ request }) => {
   const c = auth(CUSTOMER());
   const s = auth(STAFF());
   await clearCart(request, c);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -141,8 +141,8 @@ test('UAT expired token rejected; order notification created', async ({ request 
 
   const c = auth(CUSTOMER());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -160,9 +160,9 @@ test('UAT delivery to door counts revenue', async ({ request }) => {
   const s = auth(STAFF());
   const a = auth(ADMIN());
   await clearCart(request, c);
-  await ensureStock(request, 2);
+  await ensureStock(request, 23);
 
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: {
       idempotencyKey: uuid(),
@@ -198,9 +198,9 @@ test('UAT staff shift: list, detail, confirm paid', async ({ request }) => {
   const c = auth(CUSTOMER());
   const s = auth(STAFF());
   await clearCart(request, c);
-  await ensureStock(request, 2);
+  await ensureStock(request, 23);
 
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -227,13 +227,13 @@ test('UAT wishlist, buy, receive, review 5 stars', async ({ request }) => {
   const c = auth(CUSTOMER());
   const s = auth(STAFF());
   await clearCart(request, c);
-  await ensureStock(request, 2);
-  await request.delete('wishlist/2', { headers: c });
+  await ensureStock(request, 23);
+  await request.delete('wishlist/22', { headers: c });
 
-  const wish = await request.post('wishlist', { data: { skuId: 2 }, headers: c });
+  const wish = await request.post('wishlist', { data: { skuId: 22 }, headers: c });
   expect([200, 201]).toContain(wish.status());
 
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -250,7 +250,7 @@ test('UAT wishlist, buy, receive, review 5 stars', async ({ request }) => {
   await request.post(`sub-orders/${subId}/deliver`, { headers: s });
 
   const review = await request.post('reviews', {
-    data: { skuId: 2, subOrderId: subId, rating: 5, comment: 'e2e ngon', images: [] },
+    data: { skuId: 22, subOrderId: subId, rating: 5, comment: 'e2e ngon', images: [] },
     headers: c,
   });
   expect(review.status()).toBe(200);

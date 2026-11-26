@@ -12,8 +12,8 @@ async function clearCart(request: any, headers: any) {
 // Flow 1 — checkout + payment mock end-to-end (acceptance chính)
 test('guest checkout -> mock payment SUCCESS -> order PAID, stock deducted', async ({ request }) => {
   const token = `e2e-${Date.now().toString(36)}`;
-  await ensureStock(request, 2);
-  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 2, quantity: 1 } });
+  await ensureStock(request, 22);
+  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 22, quantity: 1 } });
 
   // Risk-gate docs 13.5: SĐT verify OTP trước checkout (mỗi test 1 số riêng)
   const phone = guestPhone();
@@ -67,16 +67,16 @@ test('voucher reuse rejected; over-stock cart rejected', async ({ request }) => 
   expect((await bad.json()).data.valid).toBe(false);
 
   // thêm trước 1 cái rồi mới đẩy vượt tồn
-  await ensureStock(request, 2);
+  await ensureStock(request, 22);
   const pre = await request.post('cart/items', {
-    data: { skuId: 2, quantity: 1 },
+    data: { skuId: 22, quantity: 1 },
     headers: auth(CUSTOMER()),
   });
   expect(pre.status()).toBe(201);
 
   const over = await request.put(
     'cart/items',
-    { data: { skuId: 2, quantity: 999999 }, headers: auth(CUSTOMER()) },
+    { data: { skuId: 22, quantity: 999999 }, headers: auth(CUSTOMER()) },
   );
   expect(over.status()).toBe(422);
 });
@@ -106,10 +106,10 @@ test('return request -> reject -> dispute -> overturn -> approved', async ({ req
   const s = auth(STAFF());
   const a = auth(ADMIN());
   await clearCart(request, c);
-  await ensureStock(request, 2);
+  await ensureStock(request, 22);
 
   // member checkout 1 SKU rẻ để đưa đi giao
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await request.post('cart/items', { data: { skuId: 22, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: {
       idempotencyKey: uuid(),

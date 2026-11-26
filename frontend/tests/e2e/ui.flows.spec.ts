@@ -22,7 +22,7 @@ test('UI login: invalid blocked, mock admin lands home with session', async ({ p
   await page.locator('#password').fill('AdminPassword123!');
   await expect(submit).toBeEnabled({ timeout: 5000 });
   await submit.click();
-  await page.waitForTimeout(2000);
+  await page.waitForURL((u) => !u.pathname.includes('/auth/login'), { timeout: 10_000 });
   expect(page.url()).not.toContain('/auth/login');
   const session = await page.evaluate(() => localStorage.getItem('pc-retail-session'));
   expect(session).toBeTruthy();
@@ -31,8 +31,8 @@ test('UI login: invalid blocked, mock admin lands home with session', async ({ p
 
 // UIF2 — OTP sai: toast lỗi + nút Tiếp tục vẫn bị chặn (không sang bước 2)
 test('UI OTP wrong code: toast error, cannot proceed', async ({ page, request }) => {
-  await ensureStock(request, 1, 15);
-  await page.goto(`${UI}/products/1`);
+  await ensureStock(request, 22, 15);
+  await page.goto(`${UI}/products/22`);
   await page.waitForTimeout(2000);
   await page.getByRole('button', { name: /thêm vào giỏ/i }).first().click();
   await page.waitForTimeout(1500);
@@ -65,8 +65,8 @@ test('UI OTP wrong code: toast error, cannot proceed', async ({ page, request })
 
 // UIF3 — giỏ guest (API thật): tăng số lượng rồi xóa
 test('UI guest cart: qty up then remove', async ({ page, request }) => {
-  await ensureStock(request, 1, 15);
-  await page.goto(`${UI}/products/1`);
+  await ensureStock(request, 22, 15);
+  await page.goto(`${UI}/products/22`);
   await page.waitForTimeout(2000);
   await page.getByRole('button', { name: /thêm vào giỏ/i }).first().click();
   await page.waitForTimeout(1500);

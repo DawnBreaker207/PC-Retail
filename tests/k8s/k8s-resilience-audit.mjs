@@ -29,8 +29,8 @@ const configMapPath = path.join(K8S_DIR, '01-configmap.yaml');
 if (fs.existsSync(configMapPath)) {
   const content = fs.readFileSync(configMapPath, 'utf-8');
   assert(!content.includes('host.docker.internal'), '01-configmap.yaml must NOT contain host.docker.internal');
-  assert(content.includes('postgres:5432/dawn_db'), '01-configmap.yaml DB_URL must point to internal postgres:5432/dawn_db');
-  assert(content.includes('socketTimeout=10') && content.includes('connectTimeout=5'), '01-configmap.yaml DB_URL must configure socketTimeout and connectTimeout to prevent HikariCP hangs');
+  assert(!content.includes('DB_URL'), '01-configmap.yaml must NOT contain shared DB_URL — each service declares its own per-service database URL (Rule 1)');
+  assert(content.includes('socketTimeout=10') && content.includes('connectTimeout=5'), '01-configmap.yaml DB_PARAMS must configure socketTimeout and connectTimeout to prevent HikariCP hangs');
   assert(content.includes('valkey'), '01-configmap.yaml REDIS_HOST must point to valkey');
   assert(content.includes('kafka:9092'), '01-configmap.yaml KAFKA_BOOTSTRAP_SERVERS must point to kafka:9092');
   assert(content.includes('CooperativeStickyAssignor'), '01-configmap.yaml must configure CooperativeStickyAssignor to prevent Kafka rebalance storms');
@@ -97,6 +97,17 @@ if (fs.existsSync(DEPLOY_DIR)) {
       content.includes('emptyDir') && content.includes('/tmp'),
       `${file} must mount an in-memory emptyDir at /tmp for native lib extraction under non-root`
     );
+
+    // Rule 1: Database Isolation — each backend service must declare its own per-service DB_URL
+    const noDbService = ['frontend.yaml', 'gateway.yaml'];
+    if (!noDbService.includes(file)) {
+      const svcName = file.replace('.yaml', '').replace('dawn-', '');
+      const dbName = `dawn_${svcName}_db`;
+      assert(
+        content.includes(dbName),
+        `${file} must declare its own DB_URL pointing to ${dbName} (Rule 1: DB isolation)`
+      );
+    }
   }
 }
 

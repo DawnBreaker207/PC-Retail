@@ -10,12 +10,12 @@ test('UI full guest purchase: browse, add, checkout, pay, result', async ({
   page,
   request,
 }) => {
-  await ensureStock(request, 1, 15);
+  await ensureStock(request, 22, 15);
   const phone = guestPhone();
   await page.goto(`${UI}/`);
   await page.waitForTimeout(1500);
 
-  await page.goto(`${UI}/products/1`);
+  await page.goto(`${UI}/products/22`);
   await page.waitForTimeout(2000);
 
   await page.getByRole('button', { name: /thêm vào giỏ/i }).first().click();

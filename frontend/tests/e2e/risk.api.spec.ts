@@ -5,13 +5,13 @@ import { ensureStock, guestOtpDance, guestPhone, uuid } from './auth.helper';
 // (Rate limit IP + lịch sử bùng phủ ở white-box; E2E cooldown 60s/SĐT nên không spam cùng số được.)
 
 async function guestCart(request: import('@playwright/test').APIRequestContext, token: string) {
-  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 2, quantity: 1 } });
+  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 23, quantity: 1 } });
 }
 
 // R1 — chưa verify OTP: checkout 400, kho không đụng
 test('RISK guest checkout without OTP rejected, stock untouched', async ({ request }) => {
   const token = `risk-${Date.now().toString(36)}`;
-  await ensureStock(request, 2);
+  await ensureStock(request, 23);
   await guestCart(request, token);
 
   const co = await request.post('orders/guest-checkout', {
@@ -79,8 +79,8 @@ test('RISK OTP burned after 5 wrong attempts', async ({ request }) => {
 // R5 — vượt ngưỡng 30M: chặn ngay cả khi đã verify, không trừ kho
 test('RISK over-threshold guest order blocked without stock touch', async ({ request }) => {
   const token = `risk-${Date.now().toString(36)}`;
-  await ensureStock(request, 2, 25);
-  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 2, quantity: 20 } });
+  await ensureStock(request, 23, 25);
+  await request.post(`cart/guest/items?token=${token}`, { data: { skuId: 23, quantity: 20 } });
 
   const phone = guestPhone();
   await guestOtpDance(request, phone);

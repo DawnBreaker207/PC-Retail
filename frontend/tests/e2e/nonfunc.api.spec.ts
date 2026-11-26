@@ -2,10 +2,10 @@ import { test, expect } from '@playwright/test';
 import { ADMIN, CUSTOMER, STAFF, auth, ensureStock, mintToken, uuid } from './auth.helper';
 
 // NF1 — race: vượt quá tồn thì Lua gatekeeper chặn, không bao giờ âm kho, Redis khớp DB
-// Dùng SKU 1 (không file test nào khác đụng) + member checkout/cancel để không tồn đơn PENDING
+// Dùng SKU 22 + member checkout/cancel để không tồn đơn PENDING
 test('NONFUNC race: oversell impossible, redis consistent with db', async ({ request }) => {
-  await ensureStock(request, 1, 15);
-  const inv = await request.get('inventory?page=0&size=10&skuId=1', {
+  await ensureStock(request, 22, 15);
+  const inv = await request.get('inventory?page=0&size=10&skuId=22', {
     headers: auth(ADMIN()),
   });
   const a0 = (await inv.json()).data.content[0].availableQuantity as number;
@@ -13,7 +13,7 @@ test('NONFUNC race: oversell impossible, redis consistent with db', async ({ req
 
   const c = auth(CUSTOMER());
   const attempt = async (i: number) => {
-    await request.post('cart/items', { data: { skuId: 1, quantity: 1 }, headers: c });
+    await request.post('cart/items', { data: { skuId: 22, quantity: 1 }, headers: c });
     const co = await request.post('orders/checkout', {
       data: {
         idempotencyKey: `${uuid()}-${Date.now().toString(36)}-${i}`,
@@ -37,7 +37,7 @@ test('NONFUNC race: oversell impossible, redis consistent with db', async ({ req
   // Cancel nhả lại hết: avail cuối phải về đúng ban đầu (không kẹt reservation)
   expect(ok).toBeGreaterThan(0);
 
-  const after = await request.get('inventory?page=0&size=10&skuId=1', {
+  const after = await request.get('inventory?page=0&size=10&skuId=22', {
     headers: auth(ADMIN()),
   });
   const a1 = (await after.json()).data.content[0].availableQuantity as number;
@@ -116,8 +116,8 @@ test('NONFUNC isolation: stranger cannot read my order', async ({ request }) => 
       await request.delete(`cart/items/${it.skuId}`, { headers: c });
     }
   }
-  await ensureStock(request, 2);
-  await request.post('cart/items', { data: { skuId: 2, quantity: 1 }, headers: c });
+  await ensureStock(request, 23);
+  await request.post('cart/items', { data: { skuId: 23, quantity: 1 }, headers: c });
   const co = await request.post('orders/checkout', {
     data: { idempotencyKey: uuid(), fulfillmentType: 'PICKUP', shippingAddress: {} },
     headers: c,
@@ -139,7 +139,7 @@ test('NONFUNC validation: bad bodies rejected, empty cart cannot checkout', asyn
   const c = auth(CUSTOMER());
 
   const qtyZero = await request.post('cart/items', {
-    data: { skuId: 2, quantity: 0 },
+    data: { skuId: 22, quantity: 0 },
     headers: c,
   });
   expect(qtyZero.status()).toBe(400);

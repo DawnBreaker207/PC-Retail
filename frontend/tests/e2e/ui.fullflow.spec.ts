@@ -7,7 +7,7 @@ import { ADMIN, CUSTOMER, auth, ensureStock, guestPhone, guestOtpDance, getRealR
 //   admin restock -> member purchase -> admin ships to DELIVERED
 //   -> approve-case return -> reject/dispute/resolve-case return -> review.
 const UI = process.env.E2E_UI_URL || 'http://localhost:4200';
-const SKU = 1;
+const SKU = 22;
 
 const adminSession = () => ({
   accessToken: ADMIN(),
@@ -86,7 +86,7 @@ async function purchaseAs(page: Page, request: APIRequestContext): Promise<numbe
   page.on('pageerror', err => console.log('PURCHASE PAGE ERROR:', err.message));
   await page.goto(`${UI}/`);
   await page.waitForTimeout(1000);
-  await page.goto(`${UI}/products/1`);
+  await page.goto(`${UI}/products/22`);
   await page.waitForTimeout(2000);
   console.log('PURCHASE CURRENT URL:', page.url());
   const btnCount = await page.getByRole('button', { name: /thêm vào giỏ/i }).count();

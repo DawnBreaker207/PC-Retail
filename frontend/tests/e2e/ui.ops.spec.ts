@@ -8,7 +8,7 @@ const UI = process.env.E2E_UI_URL || 'http://localhost:4200';
 async function loginAsAdmin(page) {
   // Login on the returnUrl page so post-login navigation stays client-side:
   // a cold goto(/admin) 302s through SSR login (server has no session).
-  await page.goto(`${UI}/auth/login?returnUrl=/admin`);
+  await page.goto(`${UI}/auth/login?returnUrl=/admin`, { waitUntil: 'networkidle' });
   await page.locator('#email').fill('admin@pc-retail.com');
   await page.locator('#password').fill('AdminPassword123!');
   await page.locator('form button[type="submit"]').click();
@@ -24,7 +24,7 @@ test('ops guest cannot enter admin', async ({ page }) => {
 
 test('ops returns: approve a pending request', async ({ page }) => {
   await loginAsAdmin(page);
-  await page.locator('aside a', { hasText: 'Trả hàng' }).first().click();
+  await page.locator('aside a', { hasText: 'Hậu mãi' }).first().click();
   await expect(page).toHaveURL(/\/admin\/returns$/, { timeout: 15000 });
   const select = page.locator('select').first();
   if (await select.isVisible()) {
@@ -45,7 +45,8 @@ test('ops returns: approve a pending request', async ({ page }) => {
 
 test('ops reviews: hide a pending review', async ({ page }) => {
   await loginAsAdmin(page);
-  await page.locator('aside a', { hasText: 'Đánh giá' }).first().click();
+  await page.locator('aside a', { hasText: 'Sản phẩm' }).first().click();
+  await page.locator('nav[aria-label="Chuyển mục con"] a', { hasText: 'Đánh giá' }).first().click();
   await expect(page).toHaveURL(/\/admin\/reviews$/, { timeout: 15000 });
   const select = page.locator('select').first();
   if (await select.isVisible()) {
@@ -66,22 +67,26 @@ test('ops admin tour: dashboard, orders, catalog, staff pages', async ({ page })
   await loginAsAdmin(page);
   await expect(page.getByRole('heading', { name: /Dashboard/ })).toBeVisible({ timeout: 20000 });
 
-  // Sidebar clicks keep navigation client-side: a cold goto() would 302
+  // Sidebar clicks + section-tabs switch keep navigation client-side: a cold goto() would 302
   // through SSR login first (server has no session).
-  const tour: [string, RegExp, RegExp, string][] = [
-    ['Đơn hàng', /\/admin\/orders$/, /Quản lý đơn hàng/i, 'ops-orders.png'],
-    ['Sản phẩm', /\/admin\/products$/, /Sản phẩm/i, 'ops-products.png'],
-    ['Kho hàng', /\/admin\/inventory$/, /Quản lý kho|Quản lý tồn kho/i, 'ops-inventory.png'],
-    ['Khuyến mãi', /\/admin\/vouchers$/, /Quản lý mã giảm giá/i, 'ops-vouchers.png'],
-    ['Người dùng', /\/admin\/users$/, /Người dùng/i, 'ops-users.png'],
-    ['Đánh giá', /\/admin\/reviews$/, /Đánh giá/i, 'ops-reviews.png'],
-    ['Trả hàng', /\/admin\/returns$/, /Yêu cầu trả hàng|Quản lý yêu cầu trả hàng/i, 'ops-returns.png'],
-    ['Danh mục', /\/admin\/categories$/, /Danh mục/i, 'ops-categories.png'],
+  const tour: [string, string | null, RegExp, RegExp, string][] = [
+    ['Đơn hàng', null, /\/admin\/orders$/, /Quản lý đơn hàng/i, 'ops-orders.png'],
+    ['Sản phẩm', null, /\/admin\/products$/, /Sản phẩm/i, 'ops-products.png'],
+    ['Sản phẩm', 'Đánh giá', /\/admin\/reviews$/, /Đánh giá/i, 'ops-reviews.png'],
+    ['Sản phẩm', 'Danh mục', /\/admin\/categories$/, /Danh mục/i, 'ops-categories.png'],
+    ['Kho & Mua hàng', null, /\/admin\/inventory$/, /Quản lý kho|Quản lý tồn kho/i, 'ops-inventory.png'],
+    ['Khuyến mãi', null, /\/admin\/vouchers$/, /Quản lý mã giảm giá/i, 'ops-vouchers.png'],
+    ['Hệ thống', null, /\/admin\/users$/, /Người dùng/i, 'ops-users.png'],
+    ['Hệ thống', 'Cửa hàng', /\/admin\/stores$/, /Cửa hàng/i, 'ops-stores.png'],
+    ['Hậu mãi', null, /\/admin\/returns$/, /Yêu cầu trả hàng|Quản lý yêu cầu trả hàng/i, 'ops-returns.png'],
   ];
 
-  for (const [label, url, heading, shot] of tour) {
+  for (const [label, tabLabel, url, heading, shot] of tour) {
     // Scope to real menu items: section headers share the same text (uppercased by CSS).
     await page.locator('aside a', { hasText: label }).first().click();
+    if (tabLabel) {
+      await page.locator('nav[aria-label="Chuyển mục con"] a', { hasText: tabLabel }).first().click();
+    }
     await expect(page).toHaveURL(url, { timeout: 15000 });
     await expect(page.getByRole('heading', { name: heading }).first()).toBeVisible({ timeout: 20000 });
     // List pages show a table or map — proves data rendered.
