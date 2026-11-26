@@ -196,7 +196,16 @@ export class OrderLookupComponent implements OnInit {
       )
       .subscribe((items) => {
         if (items && items.length > 0) {
-          this.warrantyItems.set(items);
+          const enriched = items.map((itm) => {
+            const matchedItem = o.subOrders
+              .flatMap((s) => s.items || [])
+              .find((i) => i.skuId === itm.skuId || i.id === itm.orderItemId);
+            return {
+              ...itm,
+              skuName: itm.skuName || matchedItem?.name || matchedItem?.skuName || `Linh kiện SKU #${itm.skuId}`,
+            };
+          });
+          this.warrantyItems.set(enriched);
         } else {
           // If BE returned empty, synthesize warranty records based on ordered items
           const synthesized: WarrantyItem[] = [];
@@ -240,6 +249,17 @@ export class OrderLookupComponent implements OnInit {
       default:
         return 0;
     }
+  }
+
+  isExpired(expiresAt?: string): boolean {
+    if (!expiresAt) return false;
+    return new Date(expiresAt).getTime() < Date.now();
+  }
+
+  isEligibleOneToOne(activatedAt?: string): boolean {
+    if (!activatedAt) return false;
+    const diffDays = (Date.now() - new Date(activatedAt).getTime()) / (1000 * 3600 * 24);
+    return diffDays >= 0 && diffDays <= 30;
   }
 
   openWarrantyClaim(item?: WarrantyItem, subOrderId?: number) {

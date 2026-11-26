@@ -22,9 +22,29 @@
   <form (ngSubmit)="onSubmit()" class="space-y-4 text-xs sm:text-sm">
     <!-- Reason -->
     <div class="space-y-1.5">
-      <label hlmLabel class="font-semibold text-foreground">
-        Lý do đổi trả / hoàn tiền <span class="text-destructive">*</span>
-      </label>
+      <div class="flex items-center justify-between">
+        <label hlmLabel class="font-semibold text-foreground">
+          Lý do đổi trả / hoàn tiền <span class="text-destructive">*</span>
+        </label>
+        <span class="text-[11px] text-muted dark:text-muted-dark">Hỗ trợ 1 đổi 1 trong 30 ngày</span>
+      </div>
+      <!-- Quick Reason Pills -->
+      <div class="flex flex-wrap gap-1.5 pb-1">
+        @for (r of popularReasons; track r) {
+          <button
+            type="button"
+            (click)="selectReason(r)"
+            class="px-2.5 py-1 text-[11px] rounded-lg border font-medium transition-all text-left"
+            [class.bg-primary/10]="reason === r"
+            [class.border-primary]="reason === r"
+            [class.text-primary]="reason === r"
+            [class.border-border/60]="reason !== r"
+            [class.text-muted-foreground]="reason !== r"
+          >
+            {{ r }}
+          </button>
+        }
+      </div>
       <textarea
         hlmTextarea
         [(ngModel)]="reason"

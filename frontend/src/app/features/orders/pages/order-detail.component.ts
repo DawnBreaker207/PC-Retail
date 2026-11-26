@@ -214,22 +214,6 @@ export class OrderDetailComponent implements OnInit {
     const o = this.order();
     const subId = o?.subOrders[0]?.id;
     if (!o || !subId) return;
-    const reason = window.prompt('Lý do yêu cầu đổi trả / hoàn tiền:');
-    if (reason) {
-      this.orderService
-        .requestReturn(subId, {
-          reason,
-          bankAccount: '0999999999',
-          bankName: 'MB Bank',
-          accountHolder: 'Customer',
-        })
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe(() => {
-          this.loadOrder(o.id);
-          this.loadReturn(subId);
-        });
-      return;
-    }
     this.returnModalOpen.set(true);
   }
 

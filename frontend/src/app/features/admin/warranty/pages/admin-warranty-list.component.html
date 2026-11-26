@@ -84,7 +84,7 @@
 
     <!-- Warranty Items Table -->
     <div class="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-      <div class="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-border bg-slate-50/90 dark:bg-slate-800/50 flex items-center justify-between">
         <div>
           <h2 class="text-base font-semibold text-foreground">Hồ sơ linh kiện bảo hành trong đơn</h2>
           <p class="text-xs text-muted-foreground">Danh sách mã serial và thời hạn hiệu lực của từng sản phẩm</p>
@@ -108,7 +108,7 @@
           </thead>
           <tbody hlmTableBody>
             @for (item of warrantyItems(); track item.id) {
-              <tr hlmTableRow class="hover:bg-muted/50 transition-colors">
+              <tr hlmTableRow>
                 <td hlmTableCell class="font-medium text-muted-foreground">#{{ item.id }}</td>
                 <td hlmTableCell class="font-mono font-semibold text-foreground">
                   {{ item.serialNumber }}
@@ -138,7 +138,7 @@
 
     <!-- Warranty Claims Table -->
     <div class="rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-      <div class="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-border bg-slate-50/90 dark:bg-slate-800/50 flex items-center justify-between">
         <div>
           <h2 class="text-base font-semibold text-foreground">Phiếu yêu cầu bảo hành đã tạo</h2>
           <p class="text-xs text-muted-foreground">Theo dõi và cập nhật trạng thái xử lý sự cố cho khách hàng</p>
@@ -170,7 +170,7 @@
             </thead>
             <tbody hlmTableBody>
               @for (claim of claims(); track claim.id) {
-                <tr hlmTableRow class="hover:bg-muted/50 transition-colors">
+                <tr hlmTableRow>
                   <td hlmTableCell class="font-bold text-foreground">#{{ claim.id }}</td>
                   <td hlmTableCell class="font-mono text-muted-foreground">Item #{{ claim.warrantyItemId }}</td>
                   <td hlmTableCell>
@@ -194,22 +194,26 @@
                     <span
                       hlmBadge
                       [ngClass]="{
-                        'bg-amber-500 text-white': claim.status === 'CLAIMED',
-                        'bg-blue-600 text-white': claim.status === 'RECEIVED',
-                        'bg-purple-600 text-white': claim.status === 'DIAGNOSING',
-                        'bg-emerald-600 text-white': claim.status === 'REPAIRED' || claim.status === 'REPLACED',
+                        'bg-amber-500 text-white': claim.status === 'SUBMITTED' || claim.status === 'CLAIMED',
+                        'bg-blue-600 text-white': claim.status === 'DIAGNOSING' || claim.status === 'RECEIVED',
+                        'bg-purple-600 text-white': claim.status === 'REPAIRING',
+                        'bg-emerald-600 text-white': claim.status === 'READY' || claim.status === 'REPAIRED' || claim.status === 'REPLACED',
                         'bg-rose-600 text-white': claim.status === 'REJECTED',
-                        'bg-slate-700 text-white': claim.status === 'RETURNED_TO_CUSTOMER'
+                        'bg-slate-700 text-white': claim.status === 'RETURNED' || claim.status === 'RETURNED_TO_CUSTOMER'
                       }"
                       class="text-xs font-semibold px-2 py-0.5"
                     >
                       @switch (claim.status) {
+                        @case ('SUBMITTED') { Tiếp nhận }
                         @case ('CLAIMED') { Tiếp nhận }
                         @case ('RECEIVED') { Đã nhận hàng }
                         @case ('DIAGNOSING') { Đang chẩn đoán }
+                        @case ('REPAIRING') { Đang sửa chữa }
+                        @case ('READY') { Sẵn sàng trả }
                         @case ('REPAIRED') { Đã sửa xong }
                         @case ('REPLACED') { Đổi linh kiện mới }
                         @case ('REJECTED') { Từ chối bảo hành }
+                        @case ('RETURNED') { Đã trả khách }
                         @case ('RETURNED_TO_CUSTOMER') { Đã trả khách }
                         @default { {{ claim.status }} }
                       }
@@ -260,28 +264,31 @@
   }
 </div>
 
-<!-- Spartan Dialog: Update Claim Status Modal -->
+<!-- Spartan Sheet: Update Claim Status Slide-over Drawer -->
 @if (selectedClaim(); as claim) {
-  <div hlmDialogOverlay class="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div hlmDialogContent class="bg-card border border-border rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in fade-in-0 zoom-in-95">
-      <div hlmDialogHeader class="space-y-1">
-        <h3 hlmDialogTitle class="text-lg font-bold text-foreground flex items-center gap-2">
-          <lucide-icon [img]="WrenchIcon" class="h-5 w-5 text-primary"></lucide-icon>
-          Cập nhật tiến trình bảo hành #{{ claim.id }}
-        </h3>
-        <p hlmDialogDescription class="text-xs text-muted-foreground">
-          Linh kiện ID: #{{ claim.warrantyItemId }} | Liên hệ: {{ claim.customerPhone }}
-        </p>
-      </div>
+  <div hlmSheetOverlay (click)="closeUpdateModal()"></div>
+  <div hlmSheetContent side="right" class="w-full sm:max-w-lg bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
+    <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
+      <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark flex items-center gap-2">
+        <lucide-icon [img]="WrenchIcon" class="h-4.5 w-4.5 text-primary"></lucide-icon>
+        Cập nhật tiến trình bảo hành #{{ claim.id }}
+      </h3>
+      <p hlmSheetDescription class="text-xs text-muted dark:text-muted-dark">
+        Linh kiện ID: #{{ claim.warrantyItemId }} | Liên hệ: {{ claim.customerPhone }}
+      </p>
+    </div>
 
-      <div class="space-y-4">
+    <div class="space-y-4">
+      <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3.5">
         <!-- Status Select -->
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
             Trạng thái xử lý <span class="text-destructive">*</span>
           </label>
           <select
-            class="w-full h-10 px-3 rounded-md border border-input bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            hlmSelect
+            size="sm"
+            class="w-full"
             [ngModel]="newStatus()"
             (ngModelChange)="newStatus.set($event)"
           >
@@ -293,14 +300,14 @@
 
         <!-- Diagnosis Note -->
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
             Kết quả chẩn đoán kỹ thuật
           </label>
           <textarea
             hlmTextarea
             rows="3"
             placeholder="Mô tả nguyên nhân hư hỏng, chập cháy, lỗi chip..."
-            class="w-full text-sm"
+            class="w-full text-xs rounded-xl bg-surface dark:bg-surface-dark"
             [ngModel]="diagnosisNote()"
             (ngModelChange)="diagnosisNote.set($event)"
           ></textarea>
@@ -308,45 +315,48 @@
 
         <!-- Resolution -->
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
             Biện pháp giải quyết / Kết quả
           </label>
           <textarea
             hlmTextarea
             rows="2"
             placeholder="Thay linh kiện mới, đóng lại chân chip, gửi trả hãng..."
-            class="w-full text-sm"
+            class="w-full text-xs rounded-xl bg-surface dark:bg-surface-dark"
             [ngModel]="resolution()"
             (ngModelChange)="resolution.set($event)"
           ></textarea>
         </div>
       </div>
+    </div>
 
-      <div hlmDialogFooter class="flex items-center justify-end gap-2 pt-3 border-t border-border">
-        <button
-          hlmBtn
-          variant="outline"
-          (click)="closeUpdateModal()"
-          [disabled]="processing()"
-        >
-          Hủy bỏ
-        </button>
-        <button
-          hlmBtn
-          variant="default"
-          class="text-white flex items-center gap-2"
-          (click)="submitUpdateStatus()"
-          [disabled]="processing()"
-        >
-          @if (processing()) {
-            <lucide-icon [img]="LoaderIcon" class="h-4 w-4 animate-spin"></lucide-icon>
-            Đang lưu...
-          } @else {
-            <lucide-icon [img]="CheckCircleIcon" class="h-4 w-4"></lucide-icon>
-            Lưu thay đổi
-          }
-        </button>
-      </div>
+    <div hlmSheetFooter class="flex items-center justify-end gap-2.5 pt-4 border-t border-border/70 dark:border-border-dark/70">
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        (click)="closeUpdateModal()"
+        [disabled]="processing()"
+        class="h-9 px-4 rounded-xl text-xs"
+      >
+        Hủy bỏ
+      </button>
+      <button
+        hlmBtn
+        variant="default"
+        size="sm"
+        class="h-9 px-4 rounded-xl text-xs text-white flex items-center gap-1.5 font-semibold"
+        (click)="submitUpdateStatus()"
+        [disabled]="processing()"
+      >
+        @if (processing()) {
+          <lucide-icon [img]="LoaderIcon" class="h-3.5 w-3.5 animate-spin"></lucide-icon>
+          Đang lưu...
+        } @else {
+          <lucide-icon [img]="CheckCircleIcon" class="h-3.5 w-3.5"></lucide-icon>
+          Lưu thay đổi
+        }
+      </button>
     </div>
   </div>
 }

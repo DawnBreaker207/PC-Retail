@@ -171,6 +171,16 @@ export const ApiEndpoints = {
     complete: (id: number) => `${API}/api/v1/admin/stock-takes/${id}/complete`,
     variances: (id: number) => `${API}/api/v1/admin/stock-takes/${id}/variances`,
   },
+  warehouseMap: {
+    base: `${API}/api/v1/inventory/warehouse-map`,
+    zones: `${API}/api/v1/inventory/warehouse-map/zones`,
+    zone: (zoneCode: string) => `${API}/api/v1/inventory/warehouse-map/zones/${encodeURIComponent(zoneCode)}`,
+    shelves: (zoneCode: string) => `${API}/api/v1/inventory/warehouse-map/zones/${encodeURIComponent(zoneCode)}/shelves`,
+    bins: (zoneCode: string, shelfCode: string) =>
+      `${API}/api/v1/inventory/warehouse-map/zones/${encodeURIComponent(zoneCode)}/shelves/${encodeURIComponent(shelfCode)}/bins`,
+    bin: (binId: string) => `${API}/api/v1/inventory/warehouse-map/bins/${encodeURIComponent(binId)}`,
+    relocate: `${API}/api/v1/inventory/warehouse-map/relocate`,
+  },
   reviews: {
     create: `${API}/api/v1/ratings`,
   },

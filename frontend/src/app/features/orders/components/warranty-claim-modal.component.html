@@ -91,6 +91,23 @@
       </div>
     </div>
 
+    <!-- Branch / Showroom reception -->
+    <div class="space-y-1">
+      <label hlmLabel class="font-semibold text-foreground">
+        Địa điểm tiếp nhận bảo hành / RMA <span class="text-destructive">*</span>
+      </label>
+      <select
+        class="w-full h-9 px-3 rounded-lg border border-input bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+        [ngModel]="selectedBranchId()"
+        (ngModelChange)="selectedBranchId.set(+$event)"
+        name="branchId"
+      >
+        @for (b of branches; track b.id) {
+          <option [value]="b.id">{{ b.name }}</option>
+        }
+      </select>
+    </div>
+
     <!-- Symptom / Description -->
     <div class="space-y-1.5">
       <label hlmLabel class="font-semibold text-foreground">

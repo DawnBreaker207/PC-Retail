@@ -76,6 +76,17 @@ export class ReturnRequestModalComponent {
     'TPBank',
   ];
 
+  readonly popularReasons = [
+    'Lỗi phần cứng do nhà sản xuất (1 đổi 1)',
+    'Giao sai mã linh kiện / thông số kỹ thuật',
+    'Kiện hàng bị cấn móp / rách tem khi vận chuyển',
+    'Thiếu phụ kiện / cáp kết nối đi kèm',
+  ];
+
+  selectReason(r: string) {
+    this.reason = r;
+  }
+
   selectBank(name: string) {
     this.bankName = name;
   }

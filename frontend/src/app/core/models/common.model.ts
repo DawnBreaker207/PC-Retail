@@ -386,12 +386,16 @@ export interface BuildTemplateDetail {
 
 // Warranty Models
 export type WarrantyClaimStatus =
+  | 'SUBMITTED'
+  | 'DIAGNOSING'
+  | 'REPAIRING'
+  | 'READY'
+  | 'RETURNED'
+  | 'REJECTED'
   | 'CLAIMED'
   | 'RECEIVED'
-  | 'DIAGNOSING'
   | 'REPAIRED'
   | 'REPLACED'
-  | 'REJECTED'
   | 'RETURNED_TO_CUSTOMER';
 
 export interface WarrantyItem {

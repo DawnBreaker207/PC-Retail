@@ -89,10 +89,17 @@ export class WarrantyClaimModalComponent implements OnInit {
 
   customerName = this.auth.currentUser()?.fullName || '';
   customerPhone = this.auth.currentUser()?.phone || '';
+  selectedBranchId = signal<number>(1);
   description = '';
   imageUrlInput = '';
   images: string[] = [];
   submitting = signal(false);
+
+  readonly branches = [
+    { id: 1, name: 'Showroom Hà Nội — 125 Thái Hà, Đống Đa' },
+    { id: 2, name: 'Showroom TP.HCM — 78-80 Hoàng Hoa Thám, Tân Bình' },
+    { id: 3, name: 'Gửi chuyển phát nhanh / Bưu điện về TTBH' },
+  ];
 
   ngOnInit() {
     if (this.warrantyItem()) {
@@ -167,6 +174,7 @@ export class WarrantyClaimModalComponent implements OnInit {
       customerPhone: this.customerPhone.trim(),
       description: this.description.trim(),
       images: this.images,
+      branchId: this.selectedBranchId(),
     };
 
     this.submitting.set(true);

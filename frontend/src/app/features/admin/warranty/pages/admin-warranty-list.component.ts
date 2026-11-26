@@ -25,6 +25,7 @@ import {
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmTextareaDirective } from '@shared/ui/textarea';
 import {
@@ -36,13 +37,13 @@ import {
   HlmTableCellDirective,
 } from '@shared/ui/table';
 import {
-  HlmDialogOverlayDirective,
-  HlmDialogContentDirective,
-  HlmDialogHeaderDirective,
-  HlmDialogTitleDirective,
-  HlmDialogDescriptionDirective,
-  HlmDialogFooterDirective,
-} from '@shared/ui/dialog';
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+  HlmSheetFooterDirective,
+} from '@shared/ui/sheet';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
@@ -58,6 +59,7 @@ import { WarrantyClaim, WarrantyClaimStatus, WarrantyItem } from '@core/models/c
     LucideAngularModule,
     HlmButtonDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTextareaDirective,
     HlmTableDirective,
@@ -66,12 +68,12 @@ import { WarrantyClaim, WarrantyClaimStatus, WarrantyItem } from '@core/models/c
     HlmTableRowDirective,
     HlmTableHeadDirective,
     HlmTableCellDirective,
-    HlmDialogOverlayDirective,
-    HlmDialogContentDirective,
-    HlmDialogHeaderDirective,
-    HlmDialogTitleDirective,
-    HlmDialogDescriptionDirective,
-    HlmDialogFooterDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
+    HlmSheetFooterDirective,
     HlmTooltipDirective,
   ],
   templateUrl: './admin-warranty-list.component.html',
@@ -106,13 +108,12 @@ export class AdminWarrantyListComponent {
   resolution = signal('');
 
   readonly statusOptions: { value: WarrantyClaimStatus; label: string }[] = [
-    { value: 'CLAIMED', label: 'Mới tiếp nhận yêu cầu' },
-    { value: 'RECEIVED', label: 'Đã nhận linh kiện tại trung tâm' },
+    { value: 'SUBMITTED', label: 'Mới tiếp nhận yêu cầu' },
     { value: 'DIAGNOSING', label: 'Đang kiểm tra & chẩn đoán lỗi' },
-    { value: 'REPAIRED', label: 'Đã sửa chữa xong' },
-    { value: 'REPLACED', label: 'Đã đổi mới linh kiện' },
+    { value: 'REPAIRING', label: 'Đang sửa chữa linh kiện' },
+    { value: 'READY', label: 'Đã xử lý xong (Sẵn sàng trả khách)' },
+    { value: 'RETURNED', label: 'Đã bàn giao trả khách' },
     { value: 'REJECTED', label: 'Từ chối bảo hành' },
-    { value: 'RETURNED_TO_CUSTOMER', label: 'Đã bàn giao trả khách' },
   ];
 
   lookupWarrantyBySubOrder() {
