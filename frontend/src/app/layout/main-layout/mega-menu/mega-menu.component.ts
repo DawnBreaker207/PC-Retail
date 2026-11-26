@@ -313,6 +313,11 @@ export class MegaMenuComponent {
   }
 
   onCategoryClick(): void {
+    if (this.hoverOpened) {
+      this.hoverOpened = false;
+      this.menu.isOpen.set(true);
+      return;
+    }
     this.hoverOpened = false;
     this.menu.toggle();
   }

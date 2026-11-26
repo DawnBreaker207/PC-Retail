@@ -8,7 +8,6 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -130,7 +129,6 @@ export class ProductDetailComponent {
   private preOrderService = inject(PreOrderService);
   private installmentService = inject(InstallmentService);
   private toast = inject(ToastService);
-  private sanitizer = inject(DomSanitizer);
   auth = inject(AuthService);
   ratingSummary = signal<SkuRatingSummary | null>(null);
 
@@ -471,7 +469,7 @@ export class ProductDetailComponent {
     this.router.navigate(['/checkout']);
   }
 
-  sanitizedDescription = computed<SafeHtml>(() => {
+  sanitizedDescription = computed<string>(() => {
     const p = this.product();
     let desc = p?.description || '';
     if (!desc || desc.trim().length === 0) {
@@ -480,9 +478,10 @@ export class ProductDetailComponent {
       desc = desc.replace(/src="\/\//gi, 'src="https://');
       // Strip dead hstatic.net images and relative broken image paths that 404
       desc = desc.replace(/<img[^>]*src=["'](?:https?:\/\/file\.hstatic\.net\/[^"']+|(?!\s*https?:\/\/)[^"']+)["'][^>]*>/gi, '');
-      desc = desc.replace(/<img /gi, '<img onerror="this.onerror=null;this.remove();" class="max-w-full h-auto rounded-xl mx-auto my-4 shadow-sm" loading="lazy" ');
+      desc = desc.replace(/<img /gi, '<img class="max-w-full h-auto rounded-xl mx-auto my-4 shadow-sm" loading="lazy" ');
     }
-    return this.sanitizer.bypassSecurityTrustHtml(desc);
+    // Rely on Angular's built-in HTML sanitizer via [innerHTML] (no bypassSecurityTrustHtml — prevents Stored XSS)
+    return desc;
   });
 
   specEntries = computed<{ key: string; value: string }[]>(() => {

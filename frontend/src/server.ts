@@ -51,17 +51,20 @@ interface RateLimitRecord {
   timestamps: number[];
 }
 const ipRateLimitMap = new Map<string, RateLimitRecord>();
+const sensitiveRateLimitMap = new Map<string, RateLimitRecord>();
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute window
-const MAX_REQUESTS_PER_WINDOW = 120; // 120 reqs/min for general routes
+const MAX_REQUESTS_PER_WINDOW = 300; // 300 reqs/min for general routes
 const MAX_SENSITIVE_REQUESTS = 20; // 20 reqs/min for lookup, auth, or fuzz-prone endpoints
 
 // Cleanup old rate limit records periodically
 setInterval(() => {
   const now = Date.now();
-  for (const [ip, record] of ipRateLimitMap.entries()) {
-    record.timestamps = record.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-    if (record.timestamps.length === 0) {
-      ipRateLimitMap.delete(ip);
+  for (const map of [ipRateLimitMap, sensitiveRateLimitMap]) {
+    for (const [ip, record] of map.entries()) {
+      record.timestamps = record.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+      if (record.timestamps.length === 0) {
+        map.delete(ip);
+      }
     }
   }
 }, 30_000).unref();
@@ -102,20 +105,26 @@ app.use((req, res, next) => {
   ) {
     return next();
   }
-  let record = ipRateLimitMap.get(ip);
-  if (!record) {
-    record = { timestamps: [] };
-    ipRateLimitMap.set(ip, record);
+
+  // Bypass rate limiter for loopback (Playwright E2E / local dev)
+  if (ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1') {
+    return next();
   }
-
-  // Prune timestamps older than window
-  record.timestamps = record.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-
   const isSensitive =
     path.startsWith('/tra-cuu') ||
     path.startsWith('/auth') ||
     path.startsWith('/api/v1/auth') ||
     path.startsWith('/api/orders/lookup');
+
+  const bucketMap = isSensitive ? sensitiveRateLimitMap : ipRateLimitMap;
+  let record = bucketMap.get(ip);
+  if (!record) {
+    record = { timestamps: [] };
+    bucketMap.set(ip, record);
+  }
+
+  // Prune timestamps older than window
+  record.timestamps = record.timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
 
   const maxAllowed = isSensitive ? MAX_SENSITIVE_REQUESTS : MAX_REQUESTS_PER_WINDOW;
 
@@ -173,6 +182,7 @@ app.use((req, res, next) => {
     /phpmyadmin/i,
     /\.aws/i,
     /\.ssh/i,
+    /^\/actuator/i,
   ];
 
   if (forbiddenPatterns.some((pattern) => pattern.test(req.path))) {

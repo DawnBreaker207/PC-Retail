@@ -15,24 +15,29 @@
   </button>
 </div>
 
-<!-- Filters -->
-<div class="flex flex-wrap items-center gap-3 mb-5">
+<!-- Filters Toolbar Card -->
+<div class="rounded-2xl bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark p-3.5 shadow-2xs flex flex-wrap items-center gap-3 mb-5">
   <div class="relative w-full sm:w-64">
     <input
       hlmInput
+      size="sm"
       placeholder="Tìm theo tên hoặc email..."
       [(ngModel)]="search"
       (ngModelChange)="onSearch()"
-      class="w-full pl-9 h-9 text-xs"
+      class="w-full pl-9 h-9 text-xs rounded-xl"
     />
-    <lucide-icon [img]="Search" class="w-4 h-4 text-muted-foreground absolute left-3 top-2.5 pointer-events-none"></lucide-icon>
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none text-muted dark:text-muted-dark">
+      <lucide-icon [img]="Search" class="w-3.5 h-3.5"></lucide-icon>
+    </span>
   </div>
 
   <select
+    hlmSelect
+    size="sm"
     [ngModel]="roleFilter()"
     (ngModelChange)="onRoleChange($event)"
     aria-label="Vai trò"
-    class="h-9 px-3 text-xs rounded-md border border-input bg-background text-foreground"
+    class="w-auto min-w-[165px]"
   >
     @for (opt of ROLE_OPTIONS; track opt.value) {
       <option [value]="opt.value">{{ opt.label }}</option>
@@ -41,16 +46,17 @@
 </div>
 
 @if (loading()) {
-  <div class="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-    <lucide-icon [img]="Loader2" class="w-8 h-8 animate-spin text-primary"></lucide-icon>
-    <p class="text-xs">Đang tải danh sách người dùng...</p>
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark p-6 space-y-3 shadow-xs">
+    @for (row of [1, 2, 3, 4, 5]; track row) {
+      <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+    }
   </div>
 } @else {
-  <div class="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
     <div class="overflow-x-auto">
       <table hlmTable class="w-full text-xs">
         <thead hlmTableHeader>
-          <tr hlmTableRow class="border-b border-border bg-muted/40">
+          <tr hlmTableRow>
             <th hlmTableHead>Họ và tên</th>
             <th hlmTableHead>Email</th>
             <th hlmTableHead class="w-32">Số điện thoại</th>
@@ -62,7 +68,7 @@
         </thead>
         <tbody hlmTableBody>
           @for (u of users(); track u.id) {
-            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors">
+            <tr hlmTableRow>
               <td hlmTableCell class="font-medium text-foreground">{{ u.fullName }}</td>
               <td hlmTableCell class="text-muted-foreground font-mono text-[11px]">{{ u.email }}</td>
               <td hlmTableCell class="text-muted-foreground">{{ u.phone || '—' }}</td>
@@ -121,7 +127,7 @@
                     (click)="promptToggleStatus(u)"
                     [class.text-rose-600]="u.status === 'ACTIVE'"
                     [class.text-emerald-600]="u.status !== 'ACTIVE'"
-                    class="h-7 w-7 p-0 hover:bg-muted cursor-pointer"
+                    class="h-7 w-7 p-0 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                     [title]="u.status === 'ACTIVE' ? 'Khóa tài khoản' : 'Kích hoạt tài khoản'"
                   >
                     <lucide-icon [img]="u.status === 'ACTIVE' ? Lock : Unlock" class="w-3.5 h-3.5"></lucide-icon>
@@ -186,25 +192,24 @@
   </div>
 }
 
-<!-- User Form Spartan Dialog -->
+<!-- User Form Slide-over Drawer (Spartan Sheet) -->
 @if (formModalUser(); as item) {
-  <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div hlmDialogContent class="max-w-md w-full bg-card border border-border rounded-xl p-6 shadow-xl space-y-4">
-      <div hlmDialogHeader class="space-y-1">
-        <h3 hlmDialogTitle class="text-base font-semibold text-foreground">
-          {{ item === 'create' ? 'Thêm người dùng mới' : 'Chỉnh sửa người dùng' }}
-        </h3>
-        <p hlmDialogDescription class="text-xs text-muted-foreground">
-          Thiết lập thông tin tài khoản và phân quyền quản trị hệ thống.
-        </p>
-      </div>
-
-      <app-user-form
-        [user]="item === 'create' ? null : item"
-        (saved)="onFormSaved()"
-        (cancelled)="closeFormModal()"
-      ></app-user-form>
+  <div hlmSheetOverlay (click)="closeFormModal()"></div>
+  <div hlmSheetContent side="right" class="w-full sm:max-w-md bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
+    <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
+      <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">
+        {{ item === 'create' ? 'Thêm người dùng mới' : 'Chỉnh sửa người dùng' }}
+      </h3>
+      <p hlmSheetDescription class="text-xs text-muted dark:text-muted-dark">
+        Thiết lập thông tin tài khoản và phân quyền quản trị hệ thống.
+      </p>
     </div>
+
+    <app-user-form
+      [user]="item === 'create' ? null : item"
+      (saved)="onFormSaved()"
+      (cancelled)="closeFormModal()"
+    ></app-user-form>
   </div>
 }
 

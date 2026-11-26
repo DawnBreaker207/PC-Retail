@@ -18,6 +18,7 @@ import {
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import {
   HlmTableDirective,
@@ -34,6 +35,13 @@ import {
   HlmDialogDescriptionDirective,
   HlmDialogFooterDirective,
 } from '@shared/ui/dialog';
+import {
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+} from '@shared/ui/sheet';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { User } from '@core/models/common.model';
@@ -62,6 +70,7 @@ const ROLE_OPTIONS = [
     LucideAngularModule,
     HlmButtonDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTableDirective,
     HlmTableHeaderDirective,
@@ -74,6 +83,11 @@ const ROLE_OPTIONS = [
     HlmDialogTitleDirective,
     HlmDialogDescriptionDirective,
     HlmDialogFooterDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
     UserFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

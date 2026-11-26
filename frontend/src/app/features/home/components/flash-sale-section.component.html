@@ -49,8 +49,8 @@
       <!-- Flash Sale Items Horizontal Carousel -->
       <div class="flex gap-3 sm:gap-4 overflow-x-auto pb-2 -mx-1 px-1 scrollbar-none" id="flash-panel" role="tabpanel" aria-label="Flash sale items">
         @for (item of filteredItems; track item.skuId) {
-          <div class="min-w-[170px] sm:min-w-[190px] bg-bg/50 dark:bg-bg-dark/50 rounded-2xl border border-border/70 dark:border-border-dark/70 p-3.5 flex flex-col shrink-0 hover:shadow-lg hover:-translate-y-1 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300 group">
-            <div class="relative w-full aspect-square rounded-xl bg-surface dark:bg-surface-dark flex items-center justify-center mb-3 overflow-hidden border border-border/40">
+          <div class="w-[195px] sm:w-[215px] bg-bg/50 dark:bg-bg-dark/50 rounded-2xl border border-border/70 dark:border-border-dark/70 p-3.5 flex flex-col shrink-0 hover:shadow-lg hover:-translate-y-1 hover:border-primary/50 dark:hover:border-primary/50 transition-all duration-300 group">
+            <div class="relative w-full h-40 rounded-xl bg-surface dark:bg-surface-dark flex items-center justify-center mb-3 overflow-hidden border border-border/40">
               <img [src]="item.imageUrl" loading="lazy" appFallbackImage alt="{{ item.name }}" class="w-full h-full object-contain p-3 group-hover:scale-108 transition-transform duration-500" />
               <span class="absolute top-1.5 left-1.5 bg-destructive text-white text-[10px] font-black px-2 py-0.5 rounded-md shadow-xs">
                 -{{ item.discountPercent }}%

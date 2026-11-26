@@ -1,8 +1,8 @@
 <div class="bg-bg dark:bg-bg-dark">
-  <div class="max-w-screen-2xl mx-auto px-4 py-4 lg:py-6">
+  <div class="max-w-screen-2xl mx-auto px-4 py-4">
     <div class="flex gap-4 lg:gap-6">
 
-      <aside #categorySidebar class="hidden lg:block scroll-mt-37.5" [class.category-sidebar-elevated]="menu.isOpen()">
+      <aside #categorySidebar class="hidden lg:block scroll-mt-[152px]" [class.category-sidebar-elevated]="menu.isOpen()">
         <app-category-sidebar />
       </aside>
 
@@ -87,9 +87,9 @@
 
     <div class="mt-6 lg:mt-8 space-y-6 lg:space-y-8">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <app-promo-card title="Build PC Cao Cấp" image="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80" link="/products?category=pc" bgColor="linear-gradient(135deg, var(--color-purple), var(--gradient-purple-deep))" badgeText="INTEL" priceText="Intel Core Ultra 9" class="h-[220px]" />
-        <app-promo-card title="Bàn Phím Cơ Gaming" image="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop&q=80" link="/products?category=ban-phim" bgColor="linear-gradient(135deg, var(--color-cyan), var(--gradient-cyan-deep))" badgeText="CƠ" priceText="Giảm đến 35%" class="h-[220px]" />
-        <app-promo-card title="Chuột Không Dây" image="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=80" link="/products?category=chuot" bgColor="linear-gradient(135deg, var(--color-warning), var(--gradient-warning-deep))" badgeText="LOGITECH" priceText="Giảm đến 25%" class="h-[220px]" />
+        <app-promo-card title="Build PC Cao Cấp" image="https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=600&auto=format&fit=crop&q=80" link="/products?category=pc" badgeText="INTEL" priceText="Intel Core Ultra 9" class="h-[180px]" />
+        <app-promo-card title="Bàn Phím Cơ Gaming" image="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=600&auto=format&fit=crop&q=80" link="/products?category=ban-phim" badgeText="CƠ" priceText="Giảm đến 35%" class="h-[180px]" />
+        <app-promo-card title="Chuột Không Dây" image="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=600&auto=format&fit=crop&q=80" link="/products?category=chuot" badgeText="LOGITECH" priceText="Giảm đến 25%" class="h-[180px]" />
       </div>
 
       <app-category-strip />

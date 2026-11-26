@@ -114,31 +114,33 @@
   }
 }
 
-body {
-  font-family: var(--font-sans);
-  background-color: var(--color-bg);
-  color: var(--color-ink);
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-wrap: pretty;
-  overflow-x: hidden;
-}
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-wrap: pretty;
+    overflow-x: hidden;
+  }
 
-h1, h2, h3 {
-  text-wrap: balance;
-}
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 
-.dark body {
-  background-color: var(--color-bg-dark);
-  color: var(--color-ink-dark);
-}
+  .dark body {
+    background-color: var(--color-bg-dark);
+    color: var(--color-ink-dark);
+  }
 
-a {
-  color: var(--color-ink);
-}
-.dark a {
-  color: var(--color-ink-dark);
+  a {
+    color: var(--color-ink);
+  }
+  .dark a {
+    color: var(--color-ink-dark);
+  }
 }
 
 ::selection {
