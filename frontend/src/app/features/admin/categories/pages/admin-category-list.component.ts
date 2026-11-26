@@ -34,6 +34,13 @@ import {
   HlmDialogDescriptionDirective,
   HlmDialogFooterDirective,
 } from '@shared/ui/dialog';
+import {
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+} from '@shared/ui/sheet';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { Category } from '@core/models/common.model';
@@ -56,6 +63,11 @@ import { CategoryFormComponent } from '../components/category-form.component';
     HlmDialogTitleDirective,
     HlmDialogDescriptionDirective,
     HlmDialogFooterDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
     CategoryFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

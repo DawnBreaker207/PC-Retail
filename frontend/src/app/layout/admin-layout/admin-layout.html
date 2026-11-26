@@ -1,4 +1,4 @@
-<div class="flex h-screen w-full overflow-hidden bg-bg dark:bg-bg-dark">
+<div class="flex h-screen w-full overflow-hidden bg-[#f3f5f8] dark:bg-bg-dark">
   <!-- SIDER -->
   <app-admin-sidebar [isCollapsed]="isCollapsed" (triggerCollapsed)="toggleCollapse($event)" />
 
@@ -10,8 +10,10 @@
     </div>
 
     <!-- CONTENT AREA -->
-    <main class="flex-1 overflow-y-auto overflow-x-hidden p-6 bg-bg dark:bg-bg-dark">
-      <router-outlet />
+    <main class="flex-1 overflow-y-auto overflow-x-hidden p-5 sm:p-6 bg-[#f3f5f8] dark:bg-bg-dark">
+      <div class="max-w-[1480px] mx-auto">
+        <router-outlet />
+      </div>
     </main>
   </div>
 </div>

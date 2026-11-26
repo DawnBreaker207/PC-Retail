@@ -25,6 +25,7 @@ import {
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import {
@@ -97,6 +98,7 @@ const STATUS_OPTIONS = [
     LucideAngularModule,
     HlmButtonDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTooltipDirective,
     HlmTableDirective,

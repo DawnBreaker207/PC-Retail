@@ -30,6 +30,13 @@ import {
   HlmDialogDescriptionDirective,
   HlmDialogFooterDirective,
 } from '@shared/ui/dialog';
+import {
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+} from '@shared/ui/sheet';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { VoucherFormComponent } from '../components/voucher-form.component';
@@ -86,6 +93,11 @@ const DISCOUNT_LABEL: Record<string, string> = {
     HlmDialogTitleDirective,
     HlmDialogDescriptionDirective,
     HlmDialogFooterDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
     VoucherFormComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

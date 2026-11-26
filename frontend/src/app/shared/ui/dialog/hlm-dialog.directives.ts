@@ -12,7 +12,7 @@ export class HlmDialogOverlayDirective {
   readonly userClass = input<string>('', { alias: 'class' });
 
   protected readonly _computedClass = computed(() =>
-    hlm('fixed inset-0 z-50 bg-black/80 backdrop-blur-sm animate-in fade-in-0 duration-200', this.userClass())
+    hlm('fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs animate-in fade-in-0 duration-200', this.userClass())
   );
 }
 
@@ -28,7 +28,7 @@ export class HlmDialogContentDirective {
 
   protected readonly _computedClass = computed(() =>
     hlm(
-      'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg duration-200 animate-in fade-in-0 zoom-in-95 sm:rounded-lg',
+      'fixed left-[50%] top-[50%] z-50 grid w-[calc(100%-2rem)] max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark text-ink dark:text-ink-dark p-6 shadow-2xl duration-200 animate-in fade-in-0 zoom-in-95 rounded-2xl max-h-[90vh] overflow-y-auto',
       this.userClass()
     )
   );
@@ -45,7 +45,7 @@ export class HlmDialogHeaderDirective {
   readonly userClass = input<string>('', { alias: 'class' });
 
   protected readonly _computedClass = computed(() =>
-    hlm('flex flex-col space-y-1.5 text-center sm:text-left', this.userClass())
+    hlm('flex flex-col space-y-1 text-left pb-3 border-b border-border/60 dark:border-border-dark/60', this.userClass())
   );
 }
 
@@ -75,7 +75,7 @@ export class HlmDialogTitleDirective {
   readonly userClass = input<string>('', { alias: 'class' });
 
   protected readonly _computedClass = computed(() =>
-    hlm('text-lg font-semibold leading-none tracking-tight', this.userClass())
+    hlm('text-base font-bold leading-tight tracking-tight text-ink dark:text-ink-dark', this.userClass())
   );
 }
 

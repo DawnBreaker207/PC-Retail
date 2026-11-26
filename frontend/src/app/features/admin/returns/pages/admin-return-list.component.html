@@ -3,12 +3,14 @@
   <p class="text-muted-foreground text-sm mt-1">Duyệt và xử lý các yêu cầu đổi mới (DOA) hoặc bảo hành linh kiện</p>
 </div>
 
-<div class="mb-5 flex flex-wrap items-center gap-3">
+<div class="rounded-2xl bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark p-3.5 shadow-2xs mb-5 flex flex-wrap items-center gap-3">
   <select
+    hlmSelect
+    size="sm"
     [ngModel]="statusFilter()"
     (ngModelChange)="onStatusChange($event)"
     aria-label="Lọc trạng thái trả hàng"
-    class="h-9 px-3 py-1 text-xs rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+    class="w-auto min-w-[180px]"
   >
     @for (opt of STATUS_OPTIONS; track opt.value) {
       <option [value]="opt.value">{{ opt.label }}</option>
@@ -33,16 +35,17 @@
 </div>
 
 @if (loading()) {
-  <div class="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-    <lucide-icon [img]="Loader2" class="w-8 h-8 animate-spin text-primary"></lucide-icon>
-    <p class="text-xs">Đang tải danh sách yêu cầu...</p>
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark p-6 space-y-3 shadow-xs">
+    @for (row of [1, 2, 3, 4, 5]; track row) {
+      <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+    }
   </div>
 } @else {
-  <div class="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
     <div class="overflow-x-auto">
       <table hlmTable class="w-full text-xs">
         <thead hlmTableHeader>
-          <tr hlmTableRow class="border-b border-border bg-muted/40">
+          <tr hlmTableRow>
             <th hlmTableHead class="w-28">Mã đơn</th>
             <th hlmTableHead>Sản phẩm</th>
             <th hlmTableHead class="w-36">Loại yêu cầu</th>
@@ -54,7 +57,7 @@
         </thead>
         <tbody hlmTableBody>
           @for (r of filteredReturns(); track r.id) {
-            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors">
+            <tr hlmTableRow>
               <td hlmTableCell class="font-mono font-semibold text-primary">#ORD-{{ r.orderId }}</td>
               <td hlmTableCell class="font-medium text-foreground max-w-xs truncate">{{ r.skuName }}</td>
               <td hlmTableCell>

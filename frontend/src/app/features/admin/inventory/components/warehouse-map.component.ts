@@ -3,6 +3,7 @@ import {
   signal,
   computed,
   inject,
+  OnInit,
   OnDestroy,
   ChangeDetectionStrategy,
 } from '@angular/core';
@@ -11,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { DragDropModule, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import {
   HlmDialogOverlayDirective,
@@ -30,6 +32,13 @@ import {
 } from '@shared/ui/sheet';
 import { HlmProgressComponent } from '@shared/ui/progress';
 import { ToastService } from '@core/services/toast.service';
+import {
+  WarehouseMapService,
+  ZoneItem,
+  ShelfItem,
+  BinItem,
+  ProductInBin,
+} from '../services/warehouse-map.service';
 import {
   LucideAngularModule,
   Warehouse,
@@ -59,713 +68,10 @@ import {
   Trash2,
   Clock,
   ArrowRight,
+  Loader2,
 } from 'lucide-angular';
 
-export interface ProductInBin {
-  skuId: number;
-  name: string;
-  skuCode: string;
-  quantity: number;
-  trackingType: 'SERIALIZED' | 'BULK';
-  serials: string[];
-}
-
-export interface BinItem {
-  id: string;
-  zoneCode: string;
-  shelfCode: string;
-  binCode: string;
-  fullCode: string;
-  productCount: number;
-  maxCapacity: number;
-  isActive: boolean;
-  boxCount: number;
-  products: ProductInBin[];
-}
-
-export interface ShelfItem {
-  shelfCode: string;
-  shelfName: string;
-  bins: BinItem[];
-}
-
-export interface ZoneItem {
-  zoneCode: string;
-  zoneName: string;
-  category: string;
-  description: string;
-  shelves: ShelfItem[];
-}
-
-const INITIAL_ZONES: ZoneItem[] = [
-  {
-    zoneCode: 'A',
-    zoneName: 'Khu A — Card màn hình (VGA / GPU)',
-    category: 'VGA / GPU',
-    description: 'Khu vực lưu trữ các dòng Card đồ họa cao cấp ASUS, MSI, Gigabyte',
-    shelves: [
-      {
-        shelfCode: '01',
-        shelfName: 'Kệ 01 (RTX 40 Series)',
-        bins: [
-          {
-            id: 'A-01-01A',
-            zoneCode: 'A',
-            shelfCode: '01',
-            binCode: '01A',
-            fullCode: 'A-01-01A',
-            productCount: 12,
-            maxCapacity: 15,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 101,
-                name: 'ASUS ROG Strix GeForce RTX 4090 24GB GDDR6X',
-                skuCode: 'VGA-ROG-4090',
-                quantity: 12,
-                trackingType: 'SERIALIZED',
-                serials: [
-                  'SN4090-ROG-0811',
-                  'SN4090-ROG-0812',
-                  'SN4090-ROG-0813',
-                  'SN4090-ROG-0814',
-                  'SN4090-ROG-0815',
-                ],
-              },
-            ],
-          },
-          {
-            id: 'A-01-01B',
-            zoneCode: 'A',
-            shelfCode: '01',
-            binCode: '01B',
-            fullCode: 'A-01-01B',
-            productCount: 8,
-            maxCapacity: 12,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 102,
-                name: 'GIGABYTE GeForce RTX 4080 SUPER GAMING OC 16GB',
-                skuCode: 'VGA-GIGA-4080S',
-                quantity: 8,
-                trackingType: 'SERIALIZED',
-                serials: ['SN4080-GB-1021', 'SN4080-GB-1022', 'SN4080-GB-1023'],
-              },
-            ],
-          },
-          {
-            id: 'A-01-02A',
-            zoneCode: 'A',
-            shelfCode: '01',
-            binCode: '02A',
-            fullCode: 'A-01-02A',
-            productCount: 15,
-            maxCapacity: 15,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 103,
-                name: 'MSI GeForce RTX 4070 Ti SUPER 16G VENTUS 3X OC',
-                skuCode: 'VGA-MSI-4070TIS',
-                quantity: 15,
-                trackingType: 'SERIALIZED',
-                serials: ['SN4070-MSI-3301', 'SN4070-MSI-3302', 'SN4070-MSI-3303'],
-              },
-            ],
-          },
-          {
-            id: 'A-01-02B',
-            zoneCode: 'A',
-            shelfCode: '01',
-            binCode: '02B',
-            fullCode: 'A-01-02B',
-            productCount: 18,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 104,
-                name: 'ASUS Dual GeForce RTX 4060 EVO OC Edition 8GB',
-                skuCode: 'VGA-ASUS-4060',
-                quantity: 18,
-                trackingType: 'SERIALIZED',
-                serials: ['SN4060-AS-991', 'SN4060-AS-992'],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        shelfCode: '02',
-        shelfName: 'Kệ 02 (Radeon RX & Phụ kiện)',
-        bins: [
-          {
-            id: 'A-02-01A',
-            zoneCode: 'A',
-            shelfCode: '02',
-            binCode: '01A',
-            fullCode: 'A-02-01A',
-            productCount: 4,
-            maxCapacity: 10,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 105,
-                name: 'Sapphire NITRO+ AMD Radeon RX 7900 XTX Vapor-X 24GB',
-                skuCode: 'VGA-SAP-7900XTX',
-                quantity: 4,
-                trackingType: 'SERIALIZED',
-                serials: ['SN7900-SP-501', 'SN7900-SP-502'],
-              },
-            ],
-          },
-          {
-            id: 'A-02-01B',
-            zoneCode: 'A',
-            shelfCode: '02',
-            binCode: '01B',
-            fullCode: 'A-02-01B',
-            productCount: 0,
-            maxCapacity: 10,
-            isActive: true,
-            boxCount: 0,
-            products: [],
-          },
-          {
-            id: 'A-02-02A',
-            zoneCode: 'A',
-            shelfCode: '02',
-            binCode: '02A',
-            fullCode: 'A-02-02A',
-            productCount: 18,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 106,
-                name: 'ASUS Dual Radeon RX 7600 V2 OC Edition 8GB',
-                skuCode: 'VGA-ASUS-7600',
-                quantity: 18,
-                trackingType: 'SERIALIZED',
-                serials: ['SN7600-AS-11', 'SN7600-AS-12'],
-              },
-            ],
-          },
-          {
-            id: 'A-02-02B',
-            zoneCode: 'A',
-            shelfCode: '02',
-            binCode: '02B',
-            fullCode: 'A-02-02B',
-            productCount: 45,
-            maxCapacity: 50,
-            isActive: true,
-            boxCount: 5,
-            products: [
-              {
-                skuId: 107,
-                name: 'Giá đỡ Card màn hình chống xệ kim loại ARGB',
-                skuCode: 'ACC-VGA-HOLDER',
-                quantity: 45,
-                trackingType: 'BULK',
-                serials: [],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    zoneCode: 'B',
-    zoneName: 'Khu B — Bo mạch chủ (Mainboard)',
-    category: 'Mainboard',
-    description: 'Khu vực lưu trữ các dòng bo mạch Intel Z790/B760 & AMD AM5',
-    shelves: [
-      {
-        shelfCode: '01',
-        shelfName: 'Kệ 01 (Bo mạch Intel LGA1700)',
-        bins: [
-          {
-            id: 'B-01-01A',
-            zoneCode: 'B',
-            shelfCode: '01',
-            binCode: '01A',
-            fullCode: 'B-01-01A',
-            productCount: 6,
-            maxCapacity: 8,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 201,
-                name: 'Mainboard ASUS ROG MAXIMUS Z790 HERO',
-                skuCode: 'MB-ASUS-Z790H',
-                quantity: 6,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-Z790H-01', 'SN-Z790H-02'],
-              },
-            ],
-          },
-          {
-            id: 'B-01-01B',
-            zoneCode: 'B',
-            shelfCode: '01',
-            binCode: '01B',
-            fullCode: 'B-01-01B',
-            productCount: 14,
-            maxCapacity: 15,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 202,
-                name: 'Mainboard MSI MAG B760M MORTAR WIFI II DDR5',
-                skuCode: 'MB-MSI-B760M',
-                quantity: 14,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-B760M-11', 'SN-B760M-12'],
-              },
-            ],
-          },
-          {
-            id: 'B-01-02A',
-            zoneCode: 'B',
-            shelfCode: '01',
-            binCode: '02A',
-            fullCode: 'B-01-02A',
-            productCount: 0,
-            maxCapacity: 12,
-            isActive: true,
-            boxCount: 0,
-            products: [],
-          },
-        ],
-      },
-      {
-        shelfCode: '02',
-        shelfName: 'Kệ 02 (Bo mạch AMD AM5 & Linh kiện lắp)',
-        bins: [
-          {
-            id: 'B-02-01A',
-            zoneCode: 'B',
-            shelfCode: '02',
-            binCode: '01A',
-            fullCode: 'B-02-01A',
-            productCount: 9,
-            maxCapacity: 10,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 203,
-                name: 'Mainboard GIGABYTE B650 AORUS ELITE AX ICE',
-                skuCode: 'MB-GIGA-B650',
-                quantity: 9,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-B650-881', 'SN-B650-882'],
-              },
-            ],
-          },
-          {
-            id: 'B-02-01B',
-            zoneCode: 'B',
-            shelfCode: '02',
-            binCode: '01B',
-            fullCode: 'B-02-01B',
-            productCount: 85,
-            maxCapacity: 100,
-            isActive: true,
-            boxCount: 4,
-            products: [
-              {
-                skuId: 204,
-                name: 'Bộ ốc vít chân đồng Standoff & Chặn Main I/O Shield đa năng',
-                skuCode: 'ACC-MB-SCREWS',
-                quantity: 85,
-                trackingType: 'BULK',
-                serials: [],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    zoneCode: 'C',
-    zoneName: 'Khu C — Bộ vi xử lý (CPU / Processor)',
-    category: 'CPU',
-    description: 'Khu vực bảo quản an ninh cao cho CPU Intel Core & AMD Ryzen Box',
-    shelves: [
-      {
-        shelfCode: '01',
-        shelfName: 'Kệ 01 (Intel Core 14th Gen)',
-        bins: [
-          {
-            id: 'C-01-01A',
-            zoneCode: 'C',
-            shelfCode: '01',
-            binCode: '01A',
-            fullCode: 'C-01-01A',
-            productCount: 18,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 301,
-                name: 'CPU Intel Core i9-14900K (36M Cache, up to 6.00 GHz)',
-                skuCode: 'CPU-INTEL-14900K',
-                quantity: 18,
-                trackingType: 'SERIALIZED',
-                serials: ['SN149K-001', 'SN149K-002', 'SN149K-003'],
-              },
-            ],
-          },
-          {
-            id: 'C-01-01B',
-            zoneCode: 'C',
-            shelfCode: '01',
-            binCode: '01B',
-            fullCode: 'C-01-01B',
-            productCount: 25,
-            maxCapacity: 25,
-            isActive: true,
-            boxCount: 4,
-            products: [
-              {
-                skuId: 302,
-                name: 'CPU Intel Core i7-14700K (33M Cache, up to 5.60 GHz)',
-                skuCode: 'CPU-INTEL-14700K',
-                quantity: 25,
-                trackingType: 'SERIALIZED',
-                serials: ['SN147K-101', 'SN147K-102'],
-              },
-            ],
-          },
-          {
-            id: 'C-01-02A',
-            zoneCode: 'C',
-            shelfCode: '01',
-            binCode: '02A',
-            fullCode: 'C-01-02A',
-            productCount: 11,
-            maxCapacity: 25,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 303,
-                name: 'CPU Intel Core i5-14600K (24M Cache, up to 5.30 GHz)',
-                skuCode: 'CPU-INTEL-14600K',
-                quantity: 11,
-                trackingType: 'SERIALIZED',
-                serials: ['SN146K-55', 'SN146K-56'],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        shelfCode: '02',
-        shelfName: 'Kệ 02 (AMD Ryzen 7000/8000 & Keo tản nhiệt)',
-        bins: [
-          {
-            id: 'C-02-01A',
-            zoneCode: 'C',
-            shelfCode: '02',
-            binCode: '01A',
-            fullCode: 'C-02-01A',
-            productCount: 19,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 304,
-                name: 'CPU AMD Ryzen 7 7800X3D (8 nhân 16 luồng, 3D V-Cache)',
-                skuCode: 'CPU-AMD-7800X3D',
-                quantity: 19,
-                trackingType: 'SERIALIZED',
-                serials: ['SN783D-88', 'SN783D-89'],
-              },
-            ],
-          },
-          {
-            id: 'C-02-01B',
-            zoneCode: 'C',
-            shelfCode: '02',
-            binCode: '01B',
-            fullCode: 'C-02-01B',
-            productCount: 7,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 305,
-                name: 'CPU AMD Ryzen 5 7600X (6 nhân 12 luồng, up to 5.3 GHz)',
-                skuCode: 'CPU-AMD-7600X',
-                quantity: 7,
-                trackingType: 'SERIALIZED',
-                serials: ['SN760X-12', 'SN760X-13'],
-              },
-            ],
-          },
-          {
-            id: 'C-02-02A',
-            zoneCode: 'C',
-            shelfCode: '02',
-            binCode: '02A',
-            fullCode: 'C-02-02A',
-            productCount: 65,
-            maxCapacity: 100,
-            isActive: true,
-            boxCount: 5,
-            products: [
-              {
-                skuId: 306,
-                name: 'Keo tản nhiệt ARCTIC MX-6 (Tuýp 4g hiệu năng cao)',
-                skuCode: 'ACC-ARCTIC-MX6',
-                quantity: 65,
-                trackingType: 'BULK',
-                serials: [],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    zoneCode: 'D',
-    zoneName: 'Khu D — Bộ nhớ RAM & Ổ cứng SSD',
-    category: 'RAM & SSD',
-    description: 'Khu vực lưu trữ linh kiện nhớ DDR4/DDR5 và SSD NVMe Gen 4/5',
-    shelves: [
-      {
-        shelfCode: '01',
-        shelfName: 'Kệ 01 (RAM DDR4 & DDR5)',
-        bins: [
-          {
-            id: 'D-01-01A',
-            zoneCode: 'D',
-            shelfCode: '01',
-            binCode: '01A',
-            fullCode: 'D-01-01A',
-            productCount: 22,
-            maxCapacity: 30,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 401,
-                name: 'RAM Corsair Vengeance RGB DDR5 32GB (2x16GB) 6000MHz',
-                skuCode: 'RAM-COR-DDR5-32',
-                quantity: 22,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-RAM-6001', 'SN-RAM-6002'],
-              },
-            ],
-          },
-          {
-            id: 'D-01-01B',
-            zoneCode: 'D',
-            shelfCode: '01',
-            binCode: '01B',
-            fullCode: 'D-01-01B',
-            productCount: 35,
-            maxCapacity: 40,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 402,
-                name: 'RAM Kingston FURY Beast 16GB (1x16GB) DDR4 3200MHz',
-                skuCode: 'RAM-KING-DDR4-16',
-                quantity: 35,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-FURY-321', 'SN-FURY-322'],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        shelfCode: '02',
-        shelfName: 'Kệ 02 (SSD NVMe PCIe 4.0)',
-        bins: [
-          {
-            id: 'D-02-01A',
-            zoneCode: 'D',
-            shelfCode: '02',
-            binCode: '01A',
-            fullCode: 'D-02-01A',
-            productCount: 28,
-            maxCapacity: 30,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 403,
-                name: 'Ổ cứng SSD Samsung 990 PRO 2TB PCIe Gen 4.0 NVMe',
-                skuCode: 'SSD-SAM-990P-2T',
-                quantity: 28,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-990P-201', 'SN-990P-202'],
-              },
-            ],
-          },
-          {
-            id: 'D-02-01B',
-            zoneCode: 'D',
-            shelfCode: '02',
-            binCode: '01B',
-            fullCode: 'D-02-01B',
-            productCount: 40,
-            maxCapacity: 40,
-            isActive: true,
-            boxCount: 4,
-            products: [
-              {
-                skuId: 404,
-                name: 'Ổ cứng SSD Kingston NV2 1TB PCIe 4.0 NVMe M.2',
-                skuCode: 'SSD-KING-NV2-1T',
-                quantity: 40,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-NV2-101', 'SN-NV2-102'],
-              },
-            ],
-          },
-          {
-            id: 'D-02-02A',
-            zoneCode: 'D',
-            shelfCode: '02',
-            binCode: '02A',
-            fullCode: 'D-02-02A',
-            productCount: 0,
-            maxCapacity: 20,
-            isActive: true,
-            boxCount: 0,
-            products: [],
-          },
-        ],
-      },
-    ],
-  },
-  {
-    zoneCode: 'E',
-    zoneName: 'Khu E — Nguồn máy tính (PSU) & Tản nhiệt',
-    category: 'Nguồn & Tản nhiệt',
-    description: 'Khu vực lưu trữ nguồn công suất thực và tản nhiệt nước AIO',
-    shelves: [
-      {
-        shelfCode: '01',
-        shelfName: 'Kệ 01 (Nguồn ATX 3.0 & PCIe 5.0)',
-        bins: [
-          {
-            id: 'E-01-01A',
-            zoneCode: 'E',
-            shelfCode: '01',
-            binCode: '01A',
-            fullCode: 'E-01-01A',
-            productCount: 8,
-            maxCapacity: 10,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 501,
-                name: 'Nguồn máy tính Corsair RM850e 850W 80 Plus Gold ATX 3.0',
-                skuCode: 'PSU-COR-RM850E',
-                quantity: 8,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-RM85-801', 'SN-RM85-802'],
-              },
-            ],
-          },
-          {
-            id: 'E-01-01B',
-            zoneCode: 'E',
-            shelfCode: '01',
-            binCode: '01B',
-            fullCode: 'E-01-01B',
-            productCount: 10,
-            maxCapacity: 10,
-            isActive: true,
-            boxCount: 2,
-            products: [
-              {
-                skuId: 502,
-                name: 'Nguồn máy tính MSI MAG A750GL PCIE5 750W 80 Plus Gold',
-                skuCode: 'PSU-MSI-A750GL',
-                quantity: 10,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-A750-101', 'SN-A750-102'],
-              },
-            ],
-          },
-        ],
-      },
-      {
-        shelfCode: '02',
-        shelfName: 'Kệ 02 (Tản nhiệt AIO & Phụ kiện cáp nguồn)',
-        bins: [
-          {
-            id: 'E-02-01A',
-            zoneCode: 'E',
-            shelfCode: '02',
-            binCode: '01A',
-            fullCode: 'E-02-01A',
-            productCount: 4,
-            maxCapacity: 6,
-            isActive: true,
-            boxCount: 1,
-            products: [
-              {
-                skuId: 503,
-                name: 'Tản nhiệt nước NZXT Kraken Elite 360 RGB LCD Display',
-                skuCode: 'COOL-NZXT-360',
-                quantity: 4,
-                trackingType: 'SERIALIZED',
-                serials: ['SN-NZXT-3601', 'SN-NZXT-3602'],
-              },
-            ],
-          },
-          {
-            id: 'E-02-01B',
-            zoneCode: 'E',
-            shelfCode: '02',
-            binCode: '01B',
-            fullCode: 'E-02-01B',
-            productCount: 30,
-            maxCapacity: 50,
-            isActive: true,
-            boxCount: 3,
-            products: [
-              {
-                skuId: 504,
-                name: 'Bộ dây nguồn bọc lưới nối dài CableMod Classic ModMesh',
-                skuCode: 'ACC-CABLEMOD-EXT',
-                quantity: 30,
-                trackingType: 'BULK',
-                serials: [],
-              },
-            ],
-          },
-        ],
-      },
-    ],
-  },
-];
+export type { ProductInBin, BinItem, ShelfItem, ZoneItem };
 
 @Component({
   selector: 'app-warehouse-map',
@@ -776,6 +82,7 @@ const INITIAL_ZONES: ZoneItem[] = [
     DragDropModule,
     HlmButtonDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmDialogOverlayDirective,
     HlmDialogContentDirective,
@@ -795,8 +102,9 @@ const INITIAL_ZONES: ZoneItem[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './warehouse-map.component.html',
 })
-export class WarehouseMapComponent implements OnDestroy {
+export class WarehouseMapComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
+  private mapService = inject(WarehouseMapService);
 
   readonly Warehouse = Warehouse;
   readonly Layers = Layers;
@@ -825,19 +133,22 @@ export class WarehouseMapComponent implements OnDestroy {
   readonly Trash2 = Trash2;
   readonly Clock = Clock;
   readonly ArrowRight = ArrowRight;
+  readonly Loader2 = Loader2;
 
-  // View & Mode State (Chuẩn D:\Code\Projects)
+  // View & Mode State
   viewMode = signal<'zone' | 'overview'>('zone');
   managingMode = signal<boolean>(false);
   selectedZoneCode = signal<string>('A');
   zoomedShelf = signal<{ zoneCode: string; shelfCode: string } | null>(null);
+  loading = signal<boolean>(true);
+  saving = signal<boolean>(false);
 
   // Filter & Search
   filterStatus = signal<'all' | 'empty' | 'stocked' | 'full'>('all');
   searchQuery = signal<string>('');
 
-  // Core Warehouse State
-  zones = signal<ZoneItem[]>(INITIAL_ZONES);
+  // Core Warehouse State (backed by PostgreSQL dawn_inventory_db)
+  zones = signal<ZoneItem[]>([]);
 
   // Drawer detail state
   drawerVisible = signal<boolean>(false);
@@ -851,36 +162,54 @@ export class WarehouseMapComponent implements OnDestroy {
   relocateTarget = signal<BinItem | null>(null);
   relocateQuantity = signal<number>(1);
   relocateCountdown = signal<number>(20);
-  private countdownTimer: any = null;
+  private countdownTimer: ReturnType<typeof setInterval> | null = null;
+
+  ngOnInit(): void {
+    this.loadMap();
+  }
 
   ngOnDestroy(): void {
     this.clearCountdown();
   }
 
-  // Computed metrics
-  allBins = computed(() => {
-    return this.zones().flatMap((z) => z.shelves.flatMap((s) => s.bins));
-  });
+  loadMap(): void {
+    this.loading.set(true);
+    this.mapService.getMap().subscribe({
+      next: (zones) => {
+        this.zones.set(zones);
+        if (zones.length > 0 && !zones.some((z) => z.zoneCode === this.selectedZoneCode())) {
+          this.selectedZoneCode.set(zones[0].zoneCode);
+        }
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.toast.error('Không thể tải sơ đồ kho từ máy chủ.');
+      },
+    });
+  }
 
+  // Computed metrics
+  allBins = computed(() => this.zones().flatMap((z) => z.shelves.flatMap((s) => s.bins)));
   totalBinsCount = computed(() => this.allBins().length);
   emptyBinsCount = computed(() => this.allBins().filter((b) => b.productCount === 0).length);
-  fullBinsCount = computed(
-    () => this.allBins().filter((b) => b.productCount >= b.maxCapacity).length,
-  );
+  fullBinsCount = computed(() => this.allBins().filter((b) => b.productCount >= b.maxCapacity).length);
   totalProductsCount = computed(() => this.allBins().reduce((sum, b) => sum + b.productCount, 0));
   overallCapacityPercent = computed(() => {
     const totalMax = this.allBins().reduce((sum, b) => sum + b.maxCapacity, 0);
     return totalMax > 0 ? Math.round((this.totalProductsCount() / totalMax) * 100) : 0;
   });
 
-  // Current zone in zone view
-  activeZone = computed(() => {
-    return (
-      this.zones().find((z) => z.zoneCode === this.selectedZoneCode()) || this.zones()[0] || null
-    );
+  matchedBins = computed(() => {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return [];
+    return this.allBins().filter((b) => this.binMatchesQuery(b, q));
   });
 
-  // Current shelf in zoomed shelf view
+  activeZone = computed(() => {
+    return this.zones().find((z) => z.zoneCode === this.selectedZoneCode()) || this.zones()[0] || null;
+  });
+
   activeZoomedShelf = computed(() => {
     const target = this.zoomedShelf();
     if (!target) return null;
@@ -890,7 +219,6 @@ export class WarehouseMapComponent implements OnDestroy {
     return shelf ? { zone, shelf } : null;
   });
 
-  // Filtered zones list
   filteredZones = computed(() => {
     if (this.viewMode() === 'zone') {
       const az = this.activeZone();
@@ -899,33 +227,52 @@ export class WarehouseMapComponent implements OnDestroy {
     return this.zones();
   });
 
-  // View navigation
-  switchView(mode: 'zone' | 'overview') {
+  onSearchChange(val: string): void {
+    this.searchQuery.set(val);
+    const q = val.trim().toLowerCase();
+    if (!q) return;
+
+    const firstMatch = this.allBins().find((b) => this.binMatchesQuery(b, q));
+    if (!firstMatch) return;
+
+    // Auto-jump to matching zone when in zone view
+    if (this.viewMode() === 'zone' && firstMatch.zoneCode !== this.selectedZoneCode()) {
+      this.selectedZoneCode.set(firstMatch.zoneCode);
+    }
+
+    // Smooth scroll to highlighted bin
+    setTimeout(() => {
+      const el = document.getElementById('bin-' + firstMatch.id);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }
+
+  switchView(mode: 'zone' | 'overview'): void {
     this.viewMode.set(mode);
     this.zoomedShelf.set(null);
   }
 
-  openShelfZoom(zoneCode: string, shelfCode: string) {
+  openShelfZoom(zoneCode: string, shelfCode: string): void {
     this.zoomedShelf.set({ zoneCode, shelfCode });
   }
 
-  closeShelfZoom() {
+  closeShelfZoom(): void {
     this.zoomedShelf.set(null);
   }
 
-  toggleManagingMode() {
+  toggleManagingMode(): void {
     const next = !this.managingMode();
     this.managingMode.set(next);
     if (next) {
       this.toast.info(
-        'Đã bật chế độ Quản lý vị trí: Bạn có thể thêm ô, thêm kệ, dời hàng hoặc vô hiệu hóa ô.',
+        'Đã bật chế độ Quản lý vị trí: Kéo-thả giữa các ô/kệ để điều chuyển, hoặc thêm/ẩn ô kệ.',
       );
     } else {
       this.toast.success('Đã hoàn tất cấu hình vị trí kho.');
     }
   }
 
-  toggleProductExpand(key: string) {
+  toggleProductExpand(key: string): void {
     this.expandedProductKeys.update((set) => {
       const next = new Set(set);
       if (next.has(key)) next.delete(key);
@@ -934,20 +281,21 @@ export class WarehouseMapComponent implements OnDestroy {
     });
   }
 
-  // Check if a bin matches current filters and search
   isBinVisible(bin: BinItem): boolean {
     const filter = this.filterStatus();
     if (filter === 'empty' && bin.productCount > 0) return false;
-    if (filter === 'stocked' && (bin.productCount === 0 || bin.productCount >= bin.maxCapacity))
-      return false;
+    if (filter === 'stocked' && (bin.productCount === 0 || bin.productCount >= bin.maxCapacity)) return false;
     if (filter === 'full' && bin.productCount < bin.maxCapacity) return false;
     return true;
   }
 
   isBinHighlighted(bin: BinItem): boolean {
     const q = this.searchQuery().trim().toLowerCase();
-    if (!q) return false;
-    if (bin.fullCode.toLowerCase().includes(q)) return true;
+    return q ? this.binMatchesQuery(bin, q) : false;
+  }
+
+  private binMatchesQuery(bin: BinItem, q: string): boolean {
+    if (bin.fullCode.toLowerCase().includes(q) || bin.binCode.toLowerCase().includes(q)) return true;
     return bin.products.some(
       (p) =>
         p.name.toLowerCase().includes(q) ||
@@ -968,10 +316,9 @@ export class WarehouseMapComponent implements OnDestroy {
     if (!bin.isActive) {
       return 'bg-slate-100 dark:bg-slate-900/60 border border-red-300 dark:border-red-900/60 opacity-40 saturate-0 ring-1 ring-red-400/40 text-muted';
     }
-    const level = this.getFillLevel(bin);
-    switch (level) {
+    switch (this.getFillLevel(bin)) {
       case 'empty':
-        return 'bg-bg/60 dark:bg-bg-dark/60 border-dashed border-border dark:border-border-dark text-muted hover:border-primary/50';
+        return 'bg-bg/60 dark:bg-bg-dark/60 border border-dashed border-border dark:border-border-dark text-muted hover:border-primary/50';
       case 'low':
         return 'bg-blue-50/90 dark:bg-blue-950/40 border border-blue-300 dark:border-blue-800 text-blue-950 dark:text-blue-100 hover:border-blue-500';
       case 'medium':
@@ -982,24 +329,34 @@ export class WarehouseMapComponent implements OnDestroy {
   }
 
   getCapacityPercent(bin: BinItem): number {
-    return bin.maxCapacity > 0
-      ? Math.min(100, Math.round((bin.productCount / bin.maxCapacity) * 100))
-      : 0;
+    return bin.maxCapacity > 0 ? Math.min(100, Math.round((bin.productCount / bin.maxCapacity) * 100)) : 0;
   }
 
-  openBinDetail(bin: BinItem) {
+  getZoneMatchCount(zone: ZoneItem): number {
+    const q = this.searchQuery().trim().toLowerCase();
+    if (!q) return 0;
+    return zone.shelves.flatMap((s) => s.bins).filter((b) => this.binMatchesQuery(b, q)).length;
+  }
+
+  getBinTooltip(bin: BinItem): string {
+    const base = `${bin.fullCode} • ${bin.productCount}/${bin.maxCapacity} (${this.getCapacityPercent(bin)}%)`;
+    if (bin.products.length === 0) return `${base} — Trống`;
+    return `${base}\n${bin.products.map((p) => `${p.skuCode}: ${p.quantity}`).join(', ')}`;
+  }
+
+  openBinDetail(bin: BinItem): void {
     this.selectedBin.set(bin);
     this.editingCapacity.set(bin.maxCapacity);
     this.expandedProductKeys.set(new Set());
     this.drawerVisible.set(true);
   }
 
-  closeDrawer() {
+  closeDrawer(): void {
     this.drawerVisible.set(false);
     this.selectedBin.set(null);
   }
 
-  saveCapacity() {
+  saveCapacity(): void {
     const bin = this.selectedBin();
     if (!bin) return;
     const newCap = Number(this.editingCapacity());
@@ -1010,185 +367,126 @@ export class WarehouseMapComponent implements OnDestroy {
       return;
     }
 
-    this.zones.update((zones) =>
-      zones.map((z) => ({
-        ...z,
-        shelves: z.shelves.map((s) => ({
-          ...s,
-          bins: s.bins.map((b) => (b.id === bin.id ? { ...b, maxCapacity: newCap } : b)),
-        })),
-      })),
-    );
-
-    this.selectedBin.update((b) => (b ? { ...b, maxCapacity: newCap } : null));
-    this.toast.success(`Đã cập nhật sức chứa ô ${bin.fullCode} thành ${newCap} đơn vị!`);
+    this.saving.set(true);
+    this.mapService.updateBin(bin.id, { maxCapacity: newCap }).subscribe({
+      next: (updated) => {
+        this.updateBinProperty(bin.id, updated);
+        this.saving.set(false);
+        this.toast.success(`Đã cập nhật sức chứa ô ${bin.fullCode} thành ${newCap} đơn vị!`);
+      },
+      error: (err) => {
+        this.saving.set(false);
+        this.toast.error(err?.error?.message || 'Cập nhật sức chứa thất bại.');
+      },
+    });
   }
 
-  // --- Managing Actions (From D:\Code\Projects) ---
-
-  autoAddShelf(zoneCode: string) {
-    this.zones.update((zones) =>
-      zones.map((z) => {
-        if (z.zoneCode !== zoneCode) return z;
-        const currentCodes = z.shelves
-          .map((s) => parseInt(s.shelfCode, 10))
-          .filter((n) => !isNaN(n));
-        const nextNum = (currentCodes.length > 0 ? Math.max(...currentCodes) : 0) + 1;
-        const nextShelfCode = nextNum < 10 ? `0${nextNum}` : `${nextNum}`;
-
-        const newShelf: ShelfItem = {
-          shelfCode: nextShelfCode,
-          shelfName: `Kệ ${nextShelfCode} (Mới thêm)`,
-          bins: [
-            {
-              id: `${zoneCode}-${nextShelfCode}-01A`,
-              zoneCode: zoneCode,
-              shelfCode: nextShelfCode,
-              binCode: '01A',
-              fullCode: `${zoneCode}-${nextShelfCode}-01A`,
-              productCount: 0,
-              maxCapacity: 15,
-              isActive: true,
-              boxCount: 0,
-              products: [],
-            },
-            {
-              id: `${zoneCode}-${nextShelfCode}-01B`,
-              zoneCode: zoneCode,
-              shelfCode: nextShelfCode,
-              binCode: '01B',
-              fullCode: `${zoneCode}-${nextShelfCode}-01B`,
-              productCount: 0,
-              maxCapacity: 15,
-              isActive: true,
-              boxCount: 0,
-              products: [],
-            },
-          ],
-        };
-        return { ...z, shelves: [...z.shelves, newShelf] };
-      }),
-    );
-    this.toast.success(`Đã thêm Kệ mới vào Phân khu ${zoneCode}!`);
+  autoAddShelf(zoneCode: string): void {
+    this.mapService.addShelf(zoneCode).subscribe({
+      next: (newShelf) => {
+        this.zones.update((zones) =>
+          zones.map((z) => (z.zoneCode === zoneCode ? { ...z, shelves: [...z.shelves, newShelf] } : z)),
+        );
+        this.toast.success(`Đã thêm Kệ ${newShelf.shelfCode} vào Phân khu ${zoneCode}!`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể thêm kệ mới.'),
+    });
   }
 
-  autoAddBin(zoneCode: string, shelfCode: string) {
-    this.zones.update((zones) =>
-      zones.map((z) => {
-        if (z.zoneCode !== zoneCode) return z;
-        return {
-          ...z,
-          shelves: z.shelves.map((s) => {
-            if (s.shelfCode !== shelfCode) return s;
-            // Generate next binCode
-            const count = s.bins.length + 1;
-            const letter = count % 2 === 1 ? 'A' : 'B';
-            const row = Math.ceil(count / 2);
-            const rowStr = row < 10 ? `0${row}` : `${row}`;
-            const binCode = `${rowStr}${letter}`;
-            const fullCode = `${zoneCode}-${shelfCode}-${binCode}`;
-
-            const newBin: BinItem = {
-              id: fullCode,
-              zoneCode,
-              shelfCode,
-              binCode,
-              fullCode,
-              productCount: 0,
-              maxCapacity: 15,
-              isActive: true,
-              boxCount: 0,
-              products: [],
-            };
-            return { ...s, bins: [...s.bins, newBin] };
-          }),
-        };
-      }),
-    );
-    this.toast.success(`Đã thêm Ô mới vào Kệ ${shelfCode} (Khu ${zoneCode})!`);
+  autoAddBin(zoneCode: string, shelfCode: string): void {
+    this.mapService.addBin(zoneCode, shelfCode).subscribe({
+      next: (newBin) => {
+        this.zones.update((zones) =>
+          zones.map((z) =>
+            z.zoneCode !== zoneCode
+              ? z
+              : {
+                  ...z,
+                  shelves: z.shelves.map((s) =>
+                    s.shelfCode === shelfCode ? { ...s, bins: [...s.bins, newBin] } : s,
+                  ),
+                },
+          ),
+        );
+        this.toast.success(`Đã thêm Ô ${newBin.binCode} vào Kệ ${shelfCode} (Khu ${zoneCode})!`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể thêm ô mới.'),
+    });
   }
 
-  deactivateBin(bin: BinItem) {
+  deactivateBin(bin: BinItem): void {
     if (bin.productCount > 0) {
       this.toast.warning(`Ô ${bin.fullCode} đang chứa hàng hóa, không thể vô hiệu hóa!`);
       return;
     }
-    this.updateBinProperty(bin.id, { isActive: false });
-    this.toast.info(`Đã ngưng hoạt động vị trí ${bin.fullCode}.`);
+    this.mapService.updateBin(bin.id, { isActive: false }).subscribe({
+      next: () => {
+        this.updateBinProperty(bin.id, { isActive: false });
+        this.toast.info(`Đã ngưng hoạt động vị trí ${bin.fullCode}.`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể ngưng hoạt động ô.'),
+    });
   }
 
-  reactivateBin(bin: BinItem) {
-    this.updateBinProperty(bin.id, { isActive: true });
-    this.toast.success(`Đã kích hoạt lại vị trí ${bin.fullCode}.`);
+  reactivateBin(bin: BinItem): void {
+    this.mapService.updateBin(bin.id, { isActive: true }).subscribe({
+      next: () => {
+        this.updateBinProperty(bin.id, { isActive: true });
+        this.toast.success(`Đã kích hoạt lại vị trí ${bin.fullCode}.`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể kích hoạt lại ô.'),
+    });
   }
 
-  deleteBin(bin: BinItem) {
+  deleteBin(bin: BinItem): void {
     if (bin.productCount > 0) {
       this.toast.error(`Không thể xóa ô ${bin.fullCode} vì vẫn còn ${bin.productCount} sản phẩm.`);
       return;
     }
-    this.zones.update((zones) =>
-      zones.map((z) => ({
-        ...z,
-        shelves: z.shelves.map((s) => ({
-          ...s,
-          bins: s.bins.filter((b) => b.id !== bin.id),
-        })),
-      })),
-    );
-    this.toast.success(`Đã xóa ô vị trí ${bin.fullCode}.`);
+    this.mapService.deleteBin(bin.id).subscribe({
+      next: () => {
+        this.zones.update((zones) =>
+          zones.map((z) => ({
+            ...z,
+            shelves: z.shelves.map((s) => ({
+              ...s,
+              bins: s.bins.filter((b) => b.id !== bin.id),
+            })),
+          })),
+        );
+        this.toast.success(`Đã xóa ô vị trí ${bin.fullCode}.`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể xóa ô.'),
+    });
   }
 
-  handleAddZone() {
+  handleAddZone(): void {
     const currentCodes = this.zones().map((z) => z.zoneCode);
     const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    const nextChar = alphabet.split('').find((ch) => !currentCodes.includes(ch)) || 'Z';
+    const nextChar = alphabet.split('').find((ch) => !currentCodes.includes(ch));
+    if (!nextChar) {
+      this.toast.warning('Đã đạt tối đa 26 phân khu (A-Z).');
+      return;
+    }
 
-    const newZone: ZoneItem = {
-      zoneCode: nextChar,
-      zoneName: `Khu ${nextChar} — Thiết bị mạng & Phụ kiện lưu trữ`,
-      category: 'Network & Accessories',
-      description: 'Phân khu bổ sung quản lý thiết bị ngoại vi và switch router',
-      shelves: [
-        {
-          shelfCode: '01',
-          shelfName: 'Kệ 01 (Thiết bị mạng)',
-          bins: [
-            {
-              id: `${nextChar}-01-01A`,
-              zoneCode: nextChar,
-              shelfCode: '01',
-              binCode: '01A',
-              fullCode: `${nextChar}-01-01A`,
-              productCount: 0,
-              maxCapacity: 20,
-              isActive: true,
-              boxCount: 0,
-              products: [],
-            },
-            {
-              id: `${nextChar}-01-01B`,
-              zoneCode: nextChar,
-              shelfCode: '01',
-              binCode: '01B',
-              fullCode: `${nextChar}-01-01B`,
-              productCount: 0,
-              maxCapacity: 20,
-              isActive: true,
-              boxCount: 0,
-              products: [],
-            },
-          ],
+    this.mapService
+      .addZone({
+        zoneCode: nextChar,
+        zoneName: `Khu ${nextChar} — Thiết bị mạng & Phụ kiện`,
+        category: 'Network & Accessories',
+        description: 'Phân khu bổ sung quản lý thiết bị ngoại vi và switch router',
+      })
+      .subscribe({
+        next: (newZone) => {
+          this.zones.update((list) => [...list, newZone]);
+          this.selectedZoneCode.set(newZone.zoneCode);
+          this.toast.success(`Đã tạo mới Phân khu ${newZone.zoneCode} thành công!`);
         },
-      ],
-    };
-
-    this.zones.update((list) => [...list, newZone]);
-    this.selectedZoneCode.set(nextChar);
-    this.toast.success(`Đã tạo mới Phân khu ${nextChar} thành công!`);
+        error: (err) => this.toast.error(err?.error?.message || 'Không thể tạo phân khu.'),
+      });
   }
 
-  deleteZone(zoneCode: string) {
+  deleteZone(zoneCode: string): void {
     const zone = this.zones().find((z) => z.zoneCode === zoneCode);
     if (!zone) return;
     const hasProducts = zone.shelves.some((s) => s.bins.some((b) => b.productCount > 0));
@@ -1196,15 +494,20 @@ export class WarehouseMapComponent implements OnDestroy {
       this.toast.error(`Không thể xóa Khu ${zoneCode} vì vẫn còn hàng tồn kho bên trong!`);
       return;
     }
-    this.zones.update((list) => list.filter((z) => z.zoneCode !== zoneCode));
-    const remaining = this.zones();
-    if (remaining.length > 0) {
-      this.selectedZoneCode.set(remaining[0].zoneCode);
-    }
-    this.toast.success(`Đã xóa Phân khu ${zoneCode}.`);
+    this.mapService.deleteZone(zoneCode).subscribe({
+      next: () => {
+        this.zones.update((list) => list.filter((z) => z.zoneCode !== zoneCode));
+        const remaining = this.zones();
+        if (remaining.length > 0) {
+          this.selectedZoneCode.set(remaining[0].zoneCode);
+        }
+        this.toast.success(`Đã xóa Phân khu ${zoneCode}.`);
+      },
+      error: (err) => this.toast.error(err?.error?.message || 'Không thể xóa phân khu.'),
+    });
   }
 
-  private updateBinProperty(binId: string, patch: Partial<BinItem>) {
+  private updateBinProperty(binId: string, patch: Partial<BinItem>): void {
     this.zones.update((zones) =>
       zones.map((z) => ({
         ...z,
@@ -1219,26 +522,32 @@ export class WarehouseMapComponent implements OnDestroy {
     }
   }
 
-  // --- Relocation with 20s Countdown Dialog (Chuẩn D:\Code\Projects) ---
+  // --- Cross-Shelf / Cross-Zone Drag & Drop Relocation with 20s Countdown ---
 
-  onDropBin(event: CdkDragDrop<any>) {
-    const sourceBin = event.item.data as BinItem;
-    const containerData = event.container.data;
-    const targetBin = (
-      Array.isArray(containerData) ? containerData[event.currentIndex] : containerData
-    ) as BinItem;
-    if (!sourceBin || !targetBin || sourceBin.id === targetBin.id) return;
+  onDropBin(event: CdkDragDrop<BinItem[]>): void {
+    const sourceBin = event.item.data as BinItem | undefined;
+    const targetList = event.container.data;
+    if (!sourceBin || !Array.isArray(targetList) || targetList.length === 0) return;
+
+    const clampedIdx = Math.min(Math.max(event.currentIndex, 0), targetList.length - 1);
+    let targetBin = targetList[clampedIdx];
+    if (!targetBin || targetBin.id === sourceBin.id) {
+      targetBin = targetList.find(
+        (b) => b.id !== sourceBin.id && b.isActive && b.productCount < b.maxCapacity,
+      ) ?? targetBin;
+    }
+    if (!targetBin || sourceBin.id === targetBin.id) return;
+
     this.openRelocateModal(sourceBin, targetBin);
   }
 
-  openRelocateModal(source: BinItem, target?: BinItem) {
+  openRelocateModal(source: BinItem, target?: BinItem): void {
     if (source.productCount === 0) {
       this.toast.warning(`Ô ${source.fullCode} không có hàng hóa để điều chuyển.`);
       return;
     }
 
     if (!target) {
-      // Find candidate in the same shelf or zone
       const zone = this.zones().find((z) => z.zoneCode === source.zoneCode);
       const candidates = (zone?.shelves.flatMap((s) => s.bins) || []).filter(
         (b) => b.id !== source.id && b.isActive && b.productCount < b.maxCapacity,
@@ -1248,6 +557,11 @@ export class WarehouseMapComponent implements OnDestroy {
         return;
       }
       target = candidates[0];
+    }
+
+    if (!target.isActive) {
+      this.toast.error(`Ô đích ${target.fullCode} đang ngưng hoạt động.`);
+      return;
     }
 
     if (source.zoneCode !== target.zoneCode) {
@@ -1267,11 +581,10 @@ export class WarehouseMapComponent implements OnDestroy {
     this.relocateQuantity.set(1);
     this.relocateCountdown.set(20);
     this.relocateModalVisible.set(true);
-
     this.startCountdown();
   }
 
-  private startCountdown() {
+  private startCountdown(): void {
     this.clearCountdown();
     this.countdownTimer = setInterval(() => {
       const next = this.relocateCountdown() - 1;
@@ -1285,21 +598,21 @@ export class WarehouseMapComponent implements OnDestroy {
     }, 1000);
   }
 
-  private clearCountdown() {
+  private clearCountdown(): void {
     if (this.countdownTimer) {
       clearInterval(this.countdownTimer);
       this.countdownTimer = null;
     }
   }
 
-  handleRelocateCancel() {
+  handleRelocateCancel(): void {
     this.clearCountdown();
     this.relocateModalVisible.set(false);
     this.relocateSource.set(null);
     this.relocateTarget.set(null);
   }
 
-  stepRelocateQty(delta: number) {
+  stepRelocateQty(delta: number): void {
     const src = this.relocateSource();
     const tgt = this.relocateTarget();
     if (!src || !tgt) return;
@@ -1308,7 +621,7 @@ export class WarehouseMapComponent implements OnDestroy {
     this.relocateQuantity.set(nextVal);
   }
 
-  setMaxRelocateQty() {
+  setMaxRelocateQty(): void {
     const src = this.relocateSource();
     const tgt = this.relocateTarget();
     if (!src || !tgt) return;
@@ -1316,7 +629,7 @@ export class WarehouseMapComponent implements OnDestroy {
     this.relocateQuantity.set(Math.max(1, maxAllowed));
   }
 
-  handleRelocateConfirm() {
+  handleRelocateConfirm(): void {
     const sourceBin = this.relocateSource();
     const targetBin = this.relocateTarget();
     const qty = this.relocateQuantity();
@@ -1332,62 +645,32 @@ export class WarehouseMapComponent implements OnDestroy {
       return;
     }
 
-    this.zones.update((zones) => {
-      return zones.map((z) => ({
-        ...z,
-        shelves: z.shelves.map((s) => ({
-          ...s,
-          bins: s.bins.map((b) => {
-            if (b.id === sourceBin.id) {
-              const updatedProducts = b.products
-                .map((p, idx) => (idx === 0 ? { ...p, quantity: p.quantity - qty } : p))
-                .filter((p) => p.quantity > 0);
-              return {
-                ...b,
-                productCount: b.productCount - qty,
-                products: updatedProducts,
-              };
-            }
-            if (b.id === targetBin.id) {
-              const existing = b.products.find((p) => p.skuId === productToMove.skuId);
-              let updatedProducts = [...b.products];
-              if (existing) {
-                updatedProducts = updatedProducts.map((p) =>
-                  p.skuId === productToMove.skuId ? { ...p, quantity: p.quantity + qty } : p,
-                );
-              } else {
-                updatedProducts.push({
-                  ...productToMove,
-                  quantity: qty,
-                  serials: productToMove.serials.slice(0, qty),
-                });
-              }
-              return {
-                ...b,
-                productCount: b.productCount + qty,
-                products: updatedProducts,
-              };
-            }
-            return b;
-          }),
-        })),
-      }));
-    });
-
-    this.clearCountdown();
-    this.relocateModalVisible.set(false);
-    this.toast.success(
-      `Đã chuyển ${qty} linh kiện "${productToMove.name}" từ ${sourceBin.fullCode} sang ${targetBin.fullCode} (Ghi log kiểm toán RELOCATE thành công)!`,
-    );
+    this.saving.set(true);
+    this.mapService
+      .relocate({ sourceBinId: sourceBin.id, targetBinId: targetBin.id, quantity: qty })
+      .subscribe({
+        next: () => {
+          this.clearCountdown();
+          this.relocateModalVisible.set(false);
+          this.saving.set(false);
+          this.loadMap();
+          this.toast.success(
+            `Đã chuyển ${qty} linh kiện "${productToMove.name}" từ ${sourceBin.fullCode} sang ${targetBin.fullCode}!`,
+          );
+        },
+        error: (err) => {
+          this.saving.set(false);
+          this.toast.error(err?.error?.message || 'Điều chuyển hàng hóa thất bại.');
+        },
+      });
   }
 
-  resetLayout() {
-    this.zones.set(INITIAL_ZONES);
+  resetLayout(): void {
     this.searchQuery.set('');
     this.filterStatus.set('all');
-    this.selectedZoneCode.set('A');
     this.zoomedShelf.set(null);
     this.managingMode.set(false);
-    this.toast.info('Đã hoàn nguyên cấu hình vị trí kho mặc định.');
+    this.loadMap();
+    this.toast.info('Đã đồng bộ lại dữ liệu sơ đồ kho từ máy chủ.');
   }
 }

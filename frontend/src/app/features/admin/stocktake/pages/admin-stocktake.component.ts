@@ -61,7 +61,7 @@ interface VarianceRow {
 
     <!-- Phiên kiểm kê kho -->
     <div class="bg-card rounded-xl border border-border/80 shadow-2xs overflow-hidden mb-6">
-      <div class="p-4 border-b border-border bg-muted/20 flex items-center justify-between">
+      <div class="p-4 border-b border-border bg-slate-50/80 dark:bg-slate-800/40 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <lucide-icon [img]="ClipboardCheck" class="w-4 h-4 text-primary"></lucide-icon>
           <h2 class="text-sm font-semibold text-foreground">Phiên kiểm kê kho</h2>
@@ -132,14 +132,14 @@ interface VarianceRow {
         <div class="overflow-x-auto rounded-lg border border-border/60">
           <table hlmTable class="w-full text-xs">
             <thead hlmTableHeader>
-              <tr hlmTableRow class="border-b border-border bg-muted/30">
+              <tr hlmTableRow>
                 <th hlmTableHead class="w-44">Mã SKU</th>
                 <th hlmTableHead class="text-right">Số lượng thực đếm</th>
               </tr>
             </thead>
             <tbody hlmTableBody>
               @for (r of rows(); track r.skuId) {
-                <tr hlmTableRow class="border-b border-border/50 hover:bg-muted/20">
+                <tr hlmTableRow>
                   <td hlmTableCell class="font-mono font-medium text-foreground">
                     #SKU-{{ r.skuId }}
                   </td>
@@ -163,7 +163,7 @@ interface VarianceRow {
     @if (sessionId()) {
       <!-- Bảng đối soát chênh lệch -->
       <div class="bg-card rounded-xl border border-border/80 shadow-2xs overflow-hidden">
-        <div class="p-4 border-b border-border bg-muted/20">
+        <div class="p-4 border-b border-border bg-slate-50/80 dark:bg-slate-800/40">
           <h2 class="text-sm font-semibold text-foreground">
             Bảng đối soát chênh lệch tồn kho (Hệ thống vs Thực đếm)
           </h2>
@@ -179,7 +179,7 @@ interface VarianceRow {
             <div class="rounded-lg border border-border/60 overflow-hidden">
               <table hlmTable class="w-full text-xs">
                 <thead hlmTableHeader>
-                  <tr hlmTableRow class="border-b border-border bg-muted/30">
+                  <tr hlmTableRow>
                     <th hlmTableHead class="w-32">Mã SKU</th>
                     <th hlmTableHead class="text-center w-36">Tồn hệ thống</th>
                     <th hlmTableHead class="text-center w-36">Tồn thực đếm</th>
@@ -188,7 +188,7 @@ interface VarianceRow {
                 </thead>
                 <tbody hlmTableBody>
                   @for (r of variances(); track r.sku_id) {
-                    <tr hlmTableRow class="border-b border-border/50 hover:bg-muted/20">
+                    <tr hlmTableRow>
                       <td hlmTableCell class="font-mono font-semibold text-foreground">
                         #SKU-{{ r.sku_id }}
                       </td>

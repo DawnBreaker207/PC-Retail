@@ -11,6 +11,7 @@ import { WarehouseMapComponent } from '../components/warehouse-map.component';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmLabelDirective } from '@shared/ui/label';
 import { HlmTextareaDirective } from '@shared/ui/textarea';
@@ -81,6 +82,7 @@ interface InventoryTransaction {
     HlmButtonDirective,
     HlmTooltipDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmLabelDirective,
     HlmTextareaDirective,

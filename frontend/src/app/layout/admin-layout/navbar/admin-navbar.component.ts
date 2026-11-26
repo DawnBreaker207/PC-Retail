@@ -16,7 +16,12 @@ import {
   ChevronRight,
   User,
   LogOut,
-  LayoutDashboard
+  LayoutDashboard,
+  Search,
+  ShoppingCart,
+  RotateCcw,
+  Warehouse,
+  ArrowRight
 } from 'lucide-angular';
 
 @Component({
@@ -43,6 +48,11 @@ export class AdminNavbarComponent {
   readonly User = User;
   readonly LogOut = LogOut;
   readonly LayoutDashboard = LayoutDashboard;
+  readonly Search = Search;
+  readonly ShoppingCart = ShoppingCart;
+  readonly RotateCcw = RotateCcw;
+  readonly Warehouse = Warehouse;
+  readonly ArrowRight = ArrowRight;
 
   private authService = inject(AuthService);
   private themeService = inject(ThemeService);
@@ -51,9 +61,10 @@ export class AdminNavbarComponent {
   pageLabel = input<string>('Dashboard');
   isDark = this.themeService.isDark;
   userMenuOpen = signal(false);
+  notifyMenuOpen = signal(false);
 
-  private returnsPendingCount = signal(0);
-  private ordersPendingCount = signal(0);
+  readonly returnsPendingCount = signal(0);
+  readonly ordersPendingCount = signal(0);
   notificationCount = computed(() => this.returnsPendingCount() + this.ordersPendingCount());
 
   constructor() {
@@ -71,12 +82,28 @@ export class AdminNavbarComponent {
     return this.authService.currentUser()?.fullName || 'Admin';
   }
 
+  get userRole(): string {
+    return this.authService.currentUser()?.systemRole || 'ADMIN';
+  }
+
+  openCommandPalette() {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+    }
+  }
+
   toggleTheme() {
     this.themeService.toggle();
   }
 
   toggleUserMenu() {
+    this.notifyMenuOpen.set(false);
     this.userMenuOpen.update((v) => !v);
+  }
+
+  toggleNotifyMenu() {
+    this.userMenuOpen.set(false);
+    this.notifyMenuOpen.update((v) => !v);
   }
 
   logout() {

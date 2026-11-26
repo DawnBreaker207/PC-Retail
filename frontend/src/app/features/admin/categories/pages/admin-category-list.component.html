@@ -21,11 +21,11 @@
     <p class="text-xs">Đang tải cây danh mục...</p>
   </div>
 } @else {
-  <div class="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
     <div class="overflow-x-auto">
       <table hlmTable class="w-full text-xs">
         <thead hlmTableHeader>
-          <tr hlmTableRow class="border-b border-border bg-muted/40">
+          <tr hlmTableRow>
             <th hlmTableHead class="w-1/2">Tên danh mục</th>
             <th hlmTableHead class="w-1/4">Slug định danh</th>
             <th hlmTableHead class="w-24 text-center">Icon</th>
@@ -34,7 +34,7 @@
         </thead>
         <tbody hlmTableBody>
           @for (row of treeRows(); track row.category.id) {
-            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors">
+            <tr hlmTableRow>
               <td hlmTableCell class="font-medium text-foreground" [style.paddingLeft.px]="16 + row.depth * 24">
                 <div class="flex items-center gap-1.5">
                   @if (row.depth > 0) {
@@ -86,26 +86,25 @@
   </div>
 }
 
-<!-- Category Form Spartan Dialog -->
+<!-- Category Form Slide-over Drawer (Spartan Sheet) -->
 @if (formModalCategory(); as item) {
-  <div class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div hlmDialogContent class="max-w-md w-full bg-card border border-border rounded-xl p-6 shadow-xl space-y-4">
-      <div hlmDialogHeader class="space-y-1">
-        <h3 hlmDialogTitle class="text-base font-semibold text-foreground">
-          {{ item === 'create' ? 'Thêm danh mục mới' : 'Chỉnh sửa danh mục' }}
-        </h3>
-        <p hlmDialogDescription class="text-xs text-muted-foreground">
-          Cấu hình tên gọi, biểu tượng và cấp cha của danh mục.
-        </p>
-      </div>
-
-      <app-category-form
-        [category]="item === 'create' ? null : item"
-        [allCategories]="categories()"
-        (saved)="onFormSaved()"
-        (cancelled)="closeFormModal()"
-      ></app-category-form>
+  <div hlmSheetOverlay (click)="closeFormModal()"></div>
+  <div hlmSheetContent side="right" class="w-full sm:max-w-md bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
+    <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
+      <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">
+        {{ item === 'create' ? 'Thêm danh mục mới' : 'Chỉnh sửa danh mục' }}
+      </h3>
+      <p hlmSheetDescription class="text-xs text-muted dark:text-muted-dark">
+        Cấu hình tên gọi, biểu tượng và cấp cha của danh mục.
+      </p>
     </div>
+
+    <app-category-form
+      [category]="item === 'create' ? null : item"
+      [allCategories]="categories()"
+      (saved)="onFormSaved()"
+      (cancelled)="closeFormModal()"
+    ></app-category-form>
   </div>
 }
 

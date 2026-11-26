@@ -22,11 +22,12 @@ import {
   HlmTableCellDirective,
 } from '@shared/ui/table';
 import {
-  HlmDialogContentDirective,
-  HlmDialogHeaderDirective,
-  HlmDialogTitleDirective,
-  HlmDialogDescriptionDirective,
-} from '@shared/ui/dialog';
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+} from '@shared/ui/sheet';
 import { StoreService } from '@core/services/store.service';
 import { ToastService } from '@core/services/toast.service';
 import { StoreDto, StoreRequest } from '@core/models/common.model';
@@ -45,10 +46,11 @@ import { StoreDto, StoreRequest } from '@core/models/common.model';
     HlmTableRowDirective,
     HlmTableHeadDirective,
     HlmTableCellDirective,
-    HlmDialogContentDirective,
-    HlmDialogHeaderDirective,
-    HlmDialogTitleDirective,
-    HlmDialogDescriptionDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
   ],
   templateUrl: './admin-store-list.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

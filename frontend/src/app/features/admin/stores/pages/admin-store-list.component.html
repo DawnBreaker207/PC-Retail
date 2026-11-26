@@ -1,8 +1,8 @@
-<div class="p-6 max-w-7xl mx-auto space-y-6">
+<div class="space-y-6">
   <!-- Header -->
   <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div>
-      <h1 class="text-xl font-bold text-foreground flex items-center gap-2">
+      <h1 class="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
         <lucide-angular [img]="StoreIcon" class="size-6 text-primary" />
         Quản lý Hệ thống Cửa hàng / Showroom
       </h1>
@@ -32,7 +32,7 @@
     } @else {
       <div class="overflow-x-auto">
         <table hlmTable class="w-full text-xs">
-          <thead hlmTableHeader class="bg-muted/40 text-muted-foreground uppercase text-[10px] tracking-wider font-semibold border-b border-border">
+          <thead hlmTableHeader>
             <tr>
               <th hlmTableHead class="p-3 text-left">Mã Code</th>
               <th hlmTableHead class="p-3 text-left">Tên chi nhánh</th>
@@ -45,7 +45,7 @@
           </thead>
           <tbody hlmTableBody>
             @for (store of stores(); track store.id) {
-              <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/20 transition-colors">
+              <tr hlmTableRow>
                 <td hlmTableCell class="p-3 font-mono font-bold text-primary">{{ store.code }}</td>
                 <td hlmTableCell class="p-3 font-semibold text-foreground">{{ store.name }}</td>
                 <td hlmTableCell class="p-3 max-w-xs truncate text-muted-foreground">{{ store.address }}</td>
@@ -61,7 +61,7 @@
                     [class.bg-emerald-500/10]="store.active"
                     [class.text-emerald-600]="store.active"
                     [class.dark:text-emerald-400]="store.active"
-                    [class.bg-muted/20]="!store.active"
+                    [class.bg-slate-50/80 dark:bg-slate-800/40]="!store.active"
                     [class.text-muted-foreground]="!store.active"
                   >
                     {{ store.active ? 'Hoạt động' : 'Tạm dừng' }}
@@ -101,112 +101,112 @@
     }
   </div>
 
-  <!-- Create/Edit Store Modal (Spartan Dialog) -->
+  <!-- Create/Edit Store Slide-over Drawer (Spartan Sheet) -->
   @if (showModal()) {
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-      <div hlmDialogContent class="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-card border border-border shadow-2xl p-6 relative text-card-foreground">
+    <div hlmSheetOverlay (click)="showModal.set(false)"></div>
+    <div hlmSheetContent side="right" class="w-full sm:max-w-lg bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
+      <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60 pr-8 relative">
+        <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">
+          {{ editingStoreId() ? 'Cập nhật chi nhánh' : 'Thêm mới chi nhánh cửa hàng' }}
+        </h3>
+        <p hlmSheetDescription class="text-xs text-muted dark:text-muted-dark mt-0.5">
+          Điền đầy đủ thông tin địa chỉ và liên hệ của chi nhánh showroom
+        </p>
         <button
           type="button"
           hlmBtn
           variant="ghost"
           size="sm"
           (click)="showModal.set(false)"
-          class="absolute top-4 right-4 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer inline-flex items-center justify-center"
-          aria-label="Đóng modal"
+          class="absolute top-0 right-0 text-muted-foreground hover:text-foreground h-8 w-8 p-0 rounded-lg cursor-pointer inline-flex items-center justify-center"
+          aria-label="Đóng ngăn kéo"
         >
           <lucide-angular [img]="XIcon" class="size-4 shrink-0" />
         </button>
+      </div>
 
-        <div hlmDialogHeader class="mb-4 pr-8">
-          <h3 hlmDialogTitle class="text-lg font-bold text-foreground">
-            {{ editingStoreId() ? 'Cập nhật chi nhánh' : 'Thêm mới chi nhánh cửa hàng' }}
-          </h3>
-          <p hlmDialogDescription class="text-xs text-muted-foreground mt-0.5">
-            Điền đầy đủ thông tin địa chỉ và liên hệ của chi nhánh showroom
-          </p>
-        </div>
-
-        <form [formGroup]="storeForm" (ngSubmit)="saveStore()" class="space-y-4 text-xs">
+      <form [formGroup]="storeForm" (ngSubmit)="saveStore()" class="space-y-4 text-xs">
+        <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block font-bold mb-1 text-foreground">Mã chi nhánh (Code) *</label>
+              <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Mã chi nhánh (Code) *</label>
               <input
                 hlmInput
                 type="text"
                 formControlName="code"
                 placeholder="VD: HN-01"
-                class="w-full"
+                class="w-full h-9 text-xs font-mono rounded-xl bg-surface dark:bg-surface-dark"
               />
             </div>
             <div>
-              <label class="block font-bold mb-1 text-foreground">Vùng miền (Region Code) *</label>
+              <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Vùng miền (Region Code) *</label>
               <input
                 hlmInput
                 type="text"
                 formControlName="regionCode"
                 placeholder="HN hoặc HCM"
-                class="w-full"
+                class="w-full h-9 text-xs font-mono rounded-xl bg-surface dark:bg-surface-dark"
               />
             </div>
           </div>
 
           <div>
-            <label class="block font-bold mb-1 text-foreground">Tên showroom / chi nhánh *</label>
+            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Tên showroom / chi nhánh *</label>
             <input
               hlmInput
               type="text"
               formControlName="name"
               placeholder="VD: Chi nhánh Đống Đa"
-              class="w-full"
+              class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
             />
           </div>
 
           <div>
-            <label class="block font-bold mb-1 text-foreground">Địa chỉ chi tiết *</label>
+            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Địa chỉ chi tiết *</label>
             <input
               hlmInput
               type="text"
               formControlName="address"
               placeholder="VD: 180 Thái Hà, Q. Đống Đa, Hà Nội"
-              class="w-full"
+              class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
             />
           </div>
 
           <div>
-            <label class="block font-bold mb-1 text-foreground">Số điện thoại / Hotline *</label>
+            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Số điện thoại / Hotline *</label>
             <input
               hlmInput
               type="text"
               formControlName="phone"
               placeholder="VD: 024.7305.3456"
-              class="w-full"
+              class="w-full h-9 text-xs font-mono rounded-xl bg-surface dark:bg-surface-dark"
             />
           </div>
+        </div>
 
-          <div class="pt-3 border-t border-border flex justify-end gap-2">
-            <button
-              type="button"
-              hlmBtn
-              variant="outline"
-              size="sm"
-              (click)="showModal.set(false)"
-              class="text-xs"
-            >
-              Huỷ
-            </button>
-            <button
-              type="submit"
-              hlmBtn
-              variant="default"
-              size="sm"
-              [disabled]="storeForm.invalid"
-              class="text-xs text-white bg-primary cursor-pointer"
-            >
-              {{ editingStoreId() ? 'Lưu thay đổi' : 'Tạo mới' }}
-            </button>
-          </div>
-        </form>
-      </div>
+        <div class="pt-3 border-t border-border/70 dark:border-border-dark/70 flex justify-end gap-2.5">
+          <button
+            type="button"
+            hlmBtn
+            variant="outline"
+            size="sm"
+            (click)="showModal.set(false)"
+            class="h-9 px-4 rounded-xl text-xs"
+          >
+            Huỷ
+          </button>
+          <button
+            type="submit"
+            hlmBtn
+            variant="default"
+            size="sm"
+            [disabled]="storeForm.invalid"
+            class="h-9 px-4 rounded-xl text-xs font-semibold text-white bg-primary cursor-pointer"
+          >
+            {{ editingStoreId() ? 'Lưu thay đổi' : 'Tạo mới' }}
+          </button>
+        </div>
+      </form>
     </div>
   }
 </div>

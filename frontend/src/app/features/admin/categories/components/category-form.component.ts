@@ -13,6 +13,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmLabelDirective } from '@shared/ui/label';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
@@ -21,7 +22,7 @@ import { Category } from '@core/models/common.model';
 @Component({
   selector: 'app-category-form',
   standalone: true,
-  imports: [ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective],
+  imports: [ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmSelectDirective, HlmLabelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './category-form.component.html',
 })

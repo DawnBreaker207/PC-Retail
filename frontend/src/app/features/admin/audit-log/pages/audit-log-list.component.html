@@ -3,23 +3,28 @@
   <p class="text-muted-foreground text-sm mt-1">Lịch sử và dấu vết thao tác của người dùng trên toàn hệ thống</p>
 </div>
 
-<div class="flex flex-wrap items-center gap-3 mb-5">
+<div class="rounded-2xl bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark p-3.5 shadow-2xs flex flex-wrap items-center gap-3 mb-5">
   <div class="relative w-full sm:w-64">
     <input
       hlmInput
+      size="sm"
       placeholder="Tìm theo người thực hiện..."
       [(ngModel)]="actorSearch"
       (ngModelChange)="onSearch()"
-      class="w-full pl-9 h-9 text-xs"
+      class="w-full pl-9 h-9 text-xs rounded-xl"
     />
-    <lucide-icon [img]="Search" class="w-4 h-4 text-muted-foreground absolute left-3 top-2.5 pointer-events-none"></lucide-icon>
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none text-muted dark:text-muted-dark">
+      <lucide-icon [img]="Search" class="w-3.5 h-3.5"></lucide-icon>
+    </span>
   </div>
 
   <select
+    hlmSelect
+    size="sm"
     [ngModel]="outcomeFilter()"
     (ngModelChange)="onOutcomeChange($event)"
     aria-label="Lọc kết quả thực hiện"
-    class="h-9 px-3 text-xs rounded-md border border-input bg-background text-foreground"
+    class="w-auto min-w-[175px]"
   >
     @for (opt of OUTCOME_OPTIONS; track opt.value) {
       <option [value]="opt.value">{{ opt.label }}</option>
@@ -28,16 +33,17 @@
 </div>
 
 @if (loading()) {
-  <div class="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-    <lucide-icon [img]="Loader2" class="w-8 h-8 animate-spin text-primary"></lucide-icon>
-    <p class="text-xs">Đang tải lịch sử kiểm toán...</p>
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark p-6 space-y-3 shadow-xs">
+    @for (row of [1, 2, 3, 4, 5]; track row) {
+      <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+    }
   </div>
 } @else {
-  <div class="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
     <div class="overflow-x-auto">
       <table hlmTable class="w-full text-xs">
         <thead hlmTableHeader>
-          <tr hlmTableRow class="border-b border-border bg-muted/40">
+          <tr hlmTableRow>
             <th hlmTableHead class="w-10"></th>
             <th hlmTableHead>Hành động</th>
             <th hlmTableHead class="w-44">Đối tượng</th>
@@ -50,7 +56,7 @@
           @for (log of logs(); track log.id) {
             <tr
               hlmTableRow
-              class="border-b border-border/60 hover:bg-muted/20 transition-colors cursor-pointer select-none cv-auto-table-row"
+              class="border-b border-border/60 hover:bg-slate-100/80 dark:hover:bg-slate-800/60 transition-colors cursor-pointer select-none cv-auto-table-row"
               (click)="toggleExpand(log.id)"
             >
               <td hlmTableCell class="text-center text-muted-foreground">
@@ -85,7 +91,7 @@
             </tr>
 
             @if (expandedId() === log.id) {
-              <tr class="bg-muted/30 border-b border-border">
+              <tr class="bg-slate-50/90 dark:bg-slate-800/50 border-b border-border">
                 <td colspan="6" class="p-4">
                   @if (getDiff(log).length > 0) {
                     <div class="rounded-lg border border-border/80 bg-card p-3 shadow-2xs">

@@ -1,3 +1,27 @@
 :host {
   display: contents;
 }
+
+aside a.sidebar-nav-item {
+  color: var(--color-muted);
+}
+
+aside a.sidebar-nav-item:hover {
+  color: var(--color-ink);
+}
+
+aside a.sidebar-nav-item.is-active {
+  color: var(--color-primary);
+}
+
+:host-context(.dark) aside a.sidebar-nav-item {
+  color: var(--color-muted-dark);
+}
+
+:host-context(.dark) aside a.sidebar-nav-item:hover {
+  color: #f8fafc;
+}
+
+:host-context(.dark) aside a.sidebar-nav-item.is-active {
+  color: #ffffff;
+}

@@ -1,64 +1,70 @@
 <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4 text-xs">
-  <div>
-    <label hlmLabel for="code" class="block font-medium text-foreground mb-1">
-      Mã giảm giá <span class="text-destructive">*</span>
-    </label>
-    <input
-      hlmInput
-      id="code"
-      formControlName="code"
-      placeholder="VD: FREESHIP50K, SALE20..."
-      (input)="onCodeInput()"
-      class="w-full h-9 text-xs font-mono uppercase"
-    />
-  </div>
-
-  <div>
-    <label hlmLabel for="scopeType" class="block font-medium text-foreground mb-1">
-      Phạm vi áp dụng <span class="text-destructive">*</span>
-    </label>
-    <select
-      id="scopeType"
-      formControlName="scopeType"
-      (ngModelChange)="isFreeship() ? form.patchValue({ discountType: 'FIXED' }) : null"
-      class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
-    >
-      <option value="STOREWIDE">Toàn bộ cửa hàng</option>
-      <option value="CATEGORY">Theo danh mục sản phẩm</option>
-      <option value="PRODUCT">Theo sản phẩm cụ thể</option>
-      <option value="FREESHIP">Miễn phí vận chuyển</option>
-    </select>
-  </div>
-
-  @if (!isFreeship()) {
-    <div>
-      <label hlmLabel class="block font-medium text-foreground mb-1">Loại chiết khấu</label>
-      <div class="flex items-center gap-4 py-1">
-        <label class="inline-flex items-center gap-1.5 cursor-pointer text-foreground">
-          <input
-            type="radio"
-            value="FIXED"
-            formControlName="discountType"
-            class="text-primary focus:ring-primary h-4 w-4"
-          />
-          Giảm số tiền cố định (VNĐ)
+  <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label hlmLabel for="code" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Mã giảm giá <span class="text-destructive">*</span>
         </label>
-        <label class="inline-flex items-center gap-1.5 cursor-pointer text-foreground">
-          <input
-            type="radio"
-            value="PERCENT"
-            formControlName="discountType"
-            class="text-primary focus:ring-primary h-4 w-4"
-          />
-          Giảm theo phần trăm (%)
+        <input
+          hlmInput
+          id="code"
+          formControlName="code"
+          placeholder="VD: FREESHIP50K, SALE20..."
+          (input)="onCodeInput()"
+          class="w-full h-9 text-xs font-mono uppercase rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+
+      <div>
+        <label hlmLabel for="scopeType" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Phạm vi áp dụng <span class="text-destructive">*</span>
         </label>
+        <select
+          hlmSelect
+          size="sm"
+          id="scopeType"
+          formControlName="scopeType"
+          (ngModelChange)="isFreeship() ? form.patchValue({ discountType: 'FIXED' }) : null"
+          class="w-full"
+        >
+          <option value="STOREWIDE">Toàn bộ cửa hàng</option>
+          <option value="CATEGORY">Theo danh mục sản phẩm</option>
+          <option value="PRODUCT">Theo sản phẩm cụ thể</option>
+          <option value="FREESHIP">Miễn phí vận chuyển</option>
+        </select>
       </div>
     </div>
-  }
+
+    @if (!isFreeship()) {
+      <div>
+        <label hlmLabel class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">Loại chiết khấu</label>
+        <div class="grid grid-cols-2 gap-2">
+          <label
+            class="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-all"
+            [class]="form.value.discountType === 'FIXED'
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark text-muted dark:text-muted-dark'"
+          >
+            <input type="radio" value="FIXED" formControlName="discountType" class="sr-only" />
+            <span>Tiền mặt (VNĐ)</span>
+          </label>
+          <label
+            class="flex items-center justify-center gap-2 h-9 px-3 rounded-xl border text-xs font-semibold cursor-pointer transition-all"
+            [class]="form.value.discountType === 'PERCENT'
+              ? 'border-primary bg-primary/10 text-primary'
+              : 'border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark text-muted dark:text-muted-dark'"
+          >
+            <input type="radio" value="PERCENT" formControlName="discountType" class="sr-only" />
+            <span>Phần trăm (%)</span>
+          </label>
+        </div>
+      </div>
+    }
+  </div>
 
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label hlmLabel for="discountValue" class="block font-medium text-foreground mb-1">
+      <label hlmLabel for="discountValue" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
         Mức giảm <span class="text-destructive">*</span>
       </label>
       <input
@@ -67,14 +73,14 @@
         id="discountValue"
         formControlName="discountValue"
         min="0.01"
-        class="w-full h-9 text-xs"
+        class="w-full h-9 text-xs font-mono tabular-nums rounded-xl"
         [placeholder]="form.value.discountType === 'PERCENT' ? 'Ví dụ: 15 (%)' : 'Ví dụ: 50000 (VNĐ)'"
       />
     </div>
 
     @if (form.value.discountType === 'PERCENT' && !isFreeship()) {
       <div>
-        <label hlmLabel for="maxDiscountAmount" class="block font-medium text-foreground mb-1">
+        <label hlmLabel for="maxDiscountAmount" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
           Giảm tối đa (VNĐ)
         </label>
         <input
@@ -84,7 +90,7 @@
           formControlName="maxDiscountAmount"
           min="0"
           step="10000"
-          class="w-full h-9 text-xs"
+          class="w-full h-9 text-xs font-mono tabular-nums rounded-xl"
         />
       </div>
     }
@@ -92,7 +98,7 @@
 
   <div class="grid grid-cols-2 gap-3">
     <div>
-      <label hlmLabel for="minOrderValue" class="block font-medium text-foreground mb-1">
+      <label hlmLabel for="minOrderValue" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
         Đơn hàng tối thiểu (VNĐ)
       </label>
       <input
@@ -102,12 +108,12 @@
         formControlName="minOrderValue"
         min="0"
         step="10000"
-        class="w-full h-9 text-xs"
+        class="w-full h-9 text-xs font-mono tabular-nums rounded-xl"
       />
     </div>
 
     <div>
-      <label hlmLabel for="totalQuantity" class="block font-medium text-foreground mb-1">
+      <label hlmLabel for="totalQuantity" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
         Số lượng mã phát hành <span class="text-destructive">*</span>
       </label>
       <input
@@ -116,7 +122,7 @@
         id="totalQuantity"
         formControlName="totalQuantity"
         min="1"
-        class="w-full h-9 text-xs"
+        class="w-full h-9 text-xs font-mono tabular-nums rounded-xl"
       />
     </div>
   </div>

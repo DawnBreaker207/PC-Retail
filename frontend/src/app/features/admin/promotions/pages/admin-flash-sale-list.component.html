@@ -27,7 +27,7 @@
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     <!-- Left Column: Campaigns List (5 Cols) -->
     <div class="lg:col-span-5 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
-      <div class="px-5 py-4 border-b border-border bg-muted/30 flex items-center justify-between">
+      <div class="px-5 py-4 border-b border-border bg-slate-50/90 dark:bg-slate-800/50 flex items-center justify-between">
         <div>
           <h2 class="text-base font-semibold text-foreground">Chiến dịch Flash Sale</h2>
           <p class="text-xs text-muted-foreground">Chọn chiến dịch để quản lý danh sách sản phẩm</p>
@@ -58,7 +58,7 @@
               [class.border-primary/40]="selectedCampaign()?.id === camp.id"
               [class.shadow-xs]="selectedCampaign()?.id === camp.id"
               [class.border-transparent]="selectedCampaign()?.id !== camp.id"
-              [class.hover:bg-muted/50]="selectedCampaign()?.id !== camp.id"
+              [class.hover:bg-slate-100/80 dark:hover:bg-slate-800/60]="selectedCampaign()?.id !== camp.id"
             >
               <div class="min-w-0 flex-1 space-y-1.5">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -104,7 +104,7 @@
     <!-- Right Column: Campaign Items Management (7 Cols) -->
     <div class="lg:col-span-7 rounded-xl border border-border bg-card overflow-hidden shadow-xs">
       @if (selectedCampaign(); as camp) {
-        <div class="px-5 py-4 border-b border-border bg-muted/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="px-5 py-4 border-b border-border bg-slate-50/90 dark:bg-slate-800/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span
@@ -160,7 +160,7 @@
               </thead>
               <tbody hlmTableBody>
                 @for (item of items(); track item.id) {
-                  <tr hlmTableRow class="hover:bg-muted/40 transition-colors">
+                  <tr hlmTableRow>
                     <td hlmTableCell class="font-medium text-muted-foreground">#{{ item.id }}</td>
                     <td hlmTableCell class="font-mono font-bold text-foreground">
                       <span>SKU #{{ item.skuId }}</span>

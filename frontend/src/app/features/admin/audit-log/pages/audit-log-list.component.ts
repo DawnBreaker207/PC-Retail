@@ -13,6 +13,7 @@ import {
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import {
   HlmTableDirective,
@@ -48,6 +49,7 @@ interface DiffField {
     FormsModule,
     LucideAngularModule,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTableDirective,
     HlmTableHeaderDirective,

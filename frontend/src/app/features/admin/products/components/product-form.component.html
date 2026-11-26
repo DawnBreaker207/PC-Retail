@@ -1,119 +1,138 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 text-xs">
-  <div>
-    <label hlmLabel for="name" class="block font-medium text-foreground mb-1">
-      Tên sản phẩm <span class="text-destructive">*</span>
-    </label>
-    <input
-      hlmInput
-      id="name"
-      formControlName="name"
-      placeholder="Ví dụ: VGA NVIDIA RTX 4080 Super..."
-      class="w-full h-9 text-xs"
-    />
-  </div>
-
-  <div class="grid grid-cols-2 gap-3">
+  <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
     <div>
-      <label hlmLabel for="brandName" class="block font-medium text-foreground mb-1">
-        Thương hiệu <span class="text-destructive">*</span>
-      </label>
-      <select
-        id="brandName"
-        formControlName="brandName"
-        class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
-      >
-        <option value="" disabled>Chọn thương hiệu</option>
-        @for (b of brands(); track b.id) {
-          <option [value]="b.name">{{ b.name }}</option>
-        }
-      </select>
-    </div>
-
-    <div>
-      <label hlmLabel for="categoryName" class="block font-medium text-foreground mb-1">
-        Danh mục <span class="text-destructive">*</span>
-      </label>
-      <select
-        id="categoryName"
-        formControlName="categoryName"
-        class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
-      >
-        <option value="" disabled>Chọn danh mục</option>
-        @for (c of categories(); track c.slug) {
-          <option [value]="c.name">{{ c.name }}</option>
-        }
-      </select>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-2 gap-3">
-    <div>
-      <label hlmLabel for="price" class="block font-medium text-foreground mb-1">
-        Giá bán (VNĐ) <span class="text-destructive">*</span>
+      <label hlmLabel for="name" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+        Tên sản phẩm <span class="text-destructive">*</span>
       </label>
       <input
         hlmInput
-        type="number"
-        id="price"
-        formControlName="price"
-        min="1000"
-        step="10000"
-        class="w-full h-9 text-xs"
+        id="name"
+        formControlName="name"
+        placeholder="Ví dụ: VGA NVIDIA RTX 4080 Super..."
+        class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
       />
     </div>
 
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label hlmLabel for="brandName" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Thương hiệu <span class="text-destructive">*</span>
+        </label>
+        <select
+          hlmSelect
+          size="sm"
+          id="brandName"
+          formControlName="brandName"
+          class="w-full"
+        >
+          <option value="" disabled>Chọn thương hiệu</option>
+          @for (b of brands(); track b.id) {
+            <option [value]="b.name">{{ b.name }}</option>
+          }
+        </select>
+      </div>
+
+      <div>
+        <label hlmLabel for="categoryName" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Danh mục <span class="text-destructive">*</span>
+        </label>
+        <select
+          hlmSelect
+          size="sm"
+          id="categoryName"
+          formControlName="categoryName"
+          class="w-full"
+        >
+          <option value="" disabled>Chọn danh mục</option>
+          @for (c of categories(); track c.slug) {
+            <option [value]="c.name">{{ c.name }}</option>
+          }
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label hlmLabel for="price" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Giá bán (VNĐ) <span class="text-destructive">*</span>
+        </label>
+        <input
+          hlmInput
+          type="number"
+          id="price"
+          formControlName="price"
+          min="1000"
+          step="10000"
+          class="w-full h-9 text-xs font-mono tabular-nums rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+
+      <div>
+        <label hlmLabel for="originalPrice" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Giá gốc niêm yết (VNĐ)
+        </label>
+        <input
+          hlmInput
+          type="number"
+          id="originalPrice"
+          formControlName="originalPrice"
+          min="0"
+          step="10000"
+          class="w-full h-9 text-xs font-mono tabular-nums rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+    </div>
+
     <div>
-      <label hlmLabel for="originalPrice" class="block font-medium text-foreground mb-1">
-        Giá gốc niêm yết (VNĐ)
+      <label hlmLabel for="imageUrl" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+        Ảnh sản phẩm (URL) <span class="text-destructive">*</span>
       </label>
-      <input
-        hlmInput
-        type="number"
-        id="originalPrice"
-        formControlName="originalPrice"
-        min="0"
-        step="10000"
-        class="w-full h-9 text-xs"
-      />
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark flex items-center justify-center overflow-hidden shrink-0">
+          @if (form.controls.imageUrl.value) {
+            <img [src]="form.controls.imageUrl.value" alt="Preview" class="w-full h-full object-contain p-0.5" />
+          } @else {
+            <span class="text-[10px] text-muted dark:text-muted-dark font-mono">IMG</span>
+          }
+        </div>
+        <input
+          hlmInput
+          id="imageUrl"
+          formControlName="imageUrl"
+          placeholder="https://images.unsplash.com/..."
+          class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+    </div>
+
+    <div>
+      <label hlmLabel for="description" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+        Mô tả tóm tắt
+      </label>
+      <textarea
+        hlmTextarea
+        id="description"
+        formControlName="description"
+        rows="3"
+        placeholder="Nhập thông số kỹ thuật tóm tắt hoặc mô tả nổi bật..."
+        class="w-full text-xs rounded-xl bg-surface dark:bg-surface-dark"
+      ></textarea>
     </div>
   </div>
 
-  <div>
-    <label hlmLabel for="imageUrl" class="block font-medium text-foreground mb-1">
-      Ảnh sản phẩm (URL) <span class="text-destructive">*</span>
-    </label>
-    <input
-      hlmInput
-      id="imageUrl"
-      formControlName="imageUrl"
-      placeholder="https://images.unsplash.com/..."
-      class="w-full h-9 text-xs"
-    />
-  </div>
-
-  <div>
-    <label hlmLabel for="description" class="block font-medium text-foreground mb-1">
-      Mô tả tóm tắt
-    </label>
-    <textarea
-      hlmTextarea
-      id="description"
-      formControlName="description"
-      rows="3"
-      placeholder="Nhập thông số kỹ thuật tóm tắt hoặc mô tả nổi bật..."
-      class="w-full text-xs"
-    ></textarea>
-  </div>
-
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
     <div>
-      <label hlmLabel for="status" class="block font-medium text-foreground mb-1">
+      <label hlmLabel for="status" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
         Trạng thái kinh doanh
       </label>
       <select
+        hlmSelect
+        size="sm"
         id="status"
         formControlName="status"
-        class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
+        class="w-full"
       >
         <option value="ACTIVE">Đang bán</option>
         <option value="INACTIVE">Ngừng bán</option>

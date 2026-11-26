@@ -12,6 +12,7 @@ import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmLabelDirective } from '@shared/ui/label';
 import { ToastService } from '@core/services/toast.service';
 import { ApiEndpoints } from '@core/api/api.endpoints';
@@ -19,7 +20,7 @@ import { ApiEndpoints } from '@core/api/api.endpoints';
 @Component({
   selector: 'app-voucher-form',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmLabelDirective],
+  imports: [FormsModule, ReactiveFormsModule, HlmButtonDirective, HlmInputDirective, HlmSelectDirective, HlmLabelDirective],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './voucher-form.component.html',
 })

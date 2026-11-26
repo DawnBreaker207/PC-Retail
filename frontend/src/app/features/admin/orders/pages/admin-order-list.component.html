@@ -25,7 +25,7 @@
       }
     </button>
 
-    <div class="inline-flex rounded-xl bg-muted/60 p-1 border border-border/80 gap-1">
+    <div class="inline-flex rounded-xl bg-surface dark:bg-surface-dark p-1 border border-border/80 dark:border-border-dark shadow-2xs gap-1">
       <button
         hlmBtn
         [variant]="viewMode() === 'table' ? 'secondary' : 'ghost'"
@@ -56,39 +56,44 @@
   </div>
 </div>
 
-<!-- Filters -->
-<div class="flex flex-wrap items-center gap-3 mb-5">
+<!-- Filters Toolbar Card -->
+<div class="rounded-2xl bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark p-3.5 shadow-2xs flex flex-wrap items-center gap-3 mb-5">
   <div class="relative w-full sm:w-64">
     <input
       hlmInput
+      size="sm"
       placeholder="Tìm mã đơn, tên khách..."
       aria-label="Tìm mã đơn hoặc tên khách hàng"
       [ngModel]="search()"
       (ngModelChange)="search.set($event)"
       (keydown.enter)="onSearch()"
-      class="w-full pl-9 h-9 text-xs"
+      class="w-full pl-9 h-9 text-xs rounded-xl"
     />
-    <lucide-icon [img]="Search" class="w-4 h-4 text-muted-foreground absolute left-3 top-2.5 pointer-events-none"></lucide-icon>
+    <span class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none text-muted dark:text-muted-dark">
+      <lucide-icon [img]="Search" class="w-3.5 h-3.5"></lucide-icon>
+    </span>
   </div>
 
   <select
+    hlmSelect
+    size="sm"
     [ngModel]="statusFilter()"
     (ngModelChange)="onStatusChange($event)"
     aria-label="Lọc trạng thái"
-    class="h-9 px-3 py-1 text-xs rounded-md border border-input bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+    class="w-auto min-w-[170px]"
   >
     @for (opt of STATUS_OPTIONS; track opt.value) {
       <option [value]="opt.value">{{ opt.label }}</option>
     }
   </select>
 
-  <button hlmBtn variant="outline" size="sm" (click)="onSearch()" class="h-9 gap-1.5 text-xs">
+  <button hlmBtn variant="outline" size="sm" (click)="onSearch()" class="h-9 gap-1.5 text-xs rounded-xl">
     <lucide-icon [img]="Search" class="w-3.5 h-3.5"></lucide-icon>
     Tìm kiếm
   </button>
 
   @if (hasBulkConfirmable) {
-    <button hlmBtn variant="default" size="sm" (click)="bulkConfirm()" class="h-9 gap-1.5 text-xs bg-primary text-white text-primary-foreground cursor-pointer">
+    <button hlmBtn variant="default" size="sm" (click)="bulkConfirm()" class="h-9 gap-1.5 text-xs bg-primary text-white text-primary-foreground cursor-pointer rounded-xl ml-auto">
       <lucide-icon [img]="CheckCircle2" class="w-3.5 h-3.5"></lucide-icon>
       Xác nhận ({{ bulkSelectedIds.length }})
     </button>
@@ -96,16 +101,17 @@
 </div>
 
 @if (loading()) {
-  <div class="flex flex-col items-center justify-center py-24 gap-3 text-muted-foreground">
-    <lucide-icon [img]="Loader2" class="w-8 h-8 animate-spin text-primary"></lucide-icon>
-    <p class="text-xs">Đang tải danh sách đơn hàng...</p>
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark p-6 space-y-3 shadow-xs">
+    @for (row of [1, 2, 3, 4, 5, 6]; track row) {
+      <div class="h-11 rounded-xl bg-slate-100 dark:bg-slate-800/60 animate-pulse"></div>
+    }
   </div>
 } @else if (viewMode() === 'table') {
-  <div class="rounded-xl border border-border/80 bg-card overflow-hidden shadow-2xs">
+  <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
     <div class="overflow-x-auto">
       <table hlmTable class="w-full text-xs">
         <thead hlmTableHeader>
-          <tr hlmTableRow class="border-b border-border bg-muted/40">
+          <tr hlmTableRow>
             <th hlmTableHead class="w-10 text-center">
               <input
                 type="checkbox"
@@ -125,7 +131,7 @@
         </thead>
         <tbody hlmTableBody>
           @for (o of orders(); track o.id) {
-            <tr hlmTableRow class="border-b border-border/60 hover:bg-muted/30 transition-colors cv-auto-table-row">
+            <tr hlmTableRow class="cv-auto-table-row">
               <td hlmTableCell class="text-center">
                 <input
                   type="checkbox"
@@ -145,7 +151,7 @@
               <td hlmTableCell>
                 <span class="text-muted-foreground line-clamp-1 max-w-xs">{{ getProductSummary(o.subOrders) }}</span>
               </td>
-              <td hlmTableCell class="text-right font-semibold text-foreground">
+              <td hlmTableCell class="text-right font-mono tabular-nums font-bold text-ink dark:text-ink-dark">
                 {{ o.totalAmount | currencyFormat }}
               </td>
               <td hlmTableCell class="text-center">
@@ -195,10 +201,12 @@
         <span>Tổng cộng <strong>{{ total() }}</strong> đơn hàng</span>
         <span class="text-border">|</span>
         <select
+          hlmSelect
+          size="sm"
           [ngModel]="size"
           (ngModelChange)="onPageSizeChange($event)"
           aria-label="Kích thước trang"
-          class="h-7 px-2 text-xs rounded border border-input bg-background text-foreground"
+          class="w-auto h-8 text-xs rounded-lg"
         >
           @for (s of pageSizeOptions; track s) {
             <option [value]="s">{{ s }} dòng / trang</option>
@@ -237,7 +245,7 @@
   <!-- Kanban Drag-and-Drop Pipeline -->
   <div class="flex gap-4 overflow-x-auto pb-6 pt-2">
     @for (col of kanbanColumns; track col.id) {
-      <div class="w-76 w-80 shrink-0 flex flex-col rounded-2xl bg-muted/20 border border-border/80 p-3 max-h-[750px]">
+      <div class="w-76 w-80 shrink-0 flex flex-col rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-border/80 p-3 max-h-[750px]">
         <!-- Column Header -->
         <div class="flex items-center justify-between px-2 py-2 mb-2">
           <div class="flex items-center gap-2">

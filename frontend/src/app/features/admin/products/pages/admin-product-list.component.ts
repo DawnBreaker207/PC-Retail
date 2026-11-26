@@ -18,6 +18,7 @@ import {
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import {
@@ -36,6 +37,13 @@ import {
   HlmDialogDescriptionDirective,
   HlmDialogFooterDirective,
 } from '@shared/ui/dialog';
+import {
+  HlmSheetOverlayDirective,
+  HlmSheetContentDirective,
+  HlmSheetHeaderDirective,
+  HlmSheetTitleDirective,
+  HlmSheetDescriptionDirective,
+} from '@shared/ui/sheet';
 import { ToastService } from '@core/services/toast.service';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { FallbackImageDirective } from '@shared/directives/fallback-image.directive';
@@ -58,6 +66,7 @@ interface SkuResponse {
     LucideAngularModule,
     HlmButtonDirective,
     HlmInputDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTableDirective,
     HlmTableHeaderDirective,
@@ -72,6 +81,11 @@ interface SkuResponse {
     HlmDialogTitleDirective,
     HlmDialogDescriptionDirective,
     HlmDialogFooterDirective,
+    HlmSheetOverlayDirective,
+    HlmSheetContentDirective,
+    HlmSheetHeaderDirective,
+    HlmSheetTitleDirective,
+    HlmSheetDescriptionDirective,
     CurrencyFormatPipe,
     FallbackImageDirective,
     ProductFormComponent,

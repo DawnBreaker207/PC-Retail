@@ -61,14 +61,14 @@
 
     <div class="border-t border-border/60 pt-4">
       <span class="text-muted-foreground block text-xs mb-1">Lý do từ phía khách hàng:</span>
-      <p class="text-xs text-foreground bg-muted/30 p-3 rounded-lg border border-border/40 leading-relaxed">{{ r.reason }}</p>
+      <p class="text-xs text-foreground bg-slate-50/90 dark:bg-slate-800/50 p-3 rounded-lg border border-border/40 leading-relaxed">{{ r.reason }}</p>
     </div>
   </div>
 
   @if (r.status === 'PENDING' || r.status === 'REQUESTED') {
     <div class="flex items-center gap-3">
       @if (isSelfCreated) {
-        <div class="text-xs text-muted-foreground italic flex items-center gap-1.5 bg-muted/40 px-3 py-2 rounded-lg border border-border">
+        <div class="text-xs text-muted-foreground italic flex items-center gap-1.5 bg-slate-100/80 dark:bg-slate-800/60 px-3 py-2 rounded-lg border border-border">
           <lucide-icon [img]="AlertTriangle" class="w-4 h-4 text-amber-500"></lucide-icon>
           Bạn không thể tự duyệt yêu cầu do chính mình tạo
         </div>

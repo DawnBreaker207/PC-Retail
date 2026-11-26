@@ -1,33 +1,133 @@
-<header class="h-16 bg-surface dark:bg-surface-dark border-b border-border/80 dark:border-border-dark shadow-2xs transition-colors duration-200 w-full flex items-center justify-between px-6 gap-6">
-  <!-- LEFT SIDE: Breadcrumb (Pure Tailwind + Lucide) -->
-  <div class="flex items-center gap-6 flex-1 min-w-0">
-    <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-xs">
+<header class="h-14 bg-surface/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-border/80 dark:border-border-dark transition-colors duration-200 w-full flex items-center justify-between px-5 sm:px-6 gap-4">
+  <!-- LEFT SIDE: Breadcrumb + Command Palette Trigger -->
+  <div class="flex items-center gap-4 flex-1 min-w-0">
+    <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-2 text-xs shrink-0">
       <a routerLink="/admin" class="text-muted dark:text-muted-dark hover:text-primary transition-colors font-medium">Admin</a>
       <lucide-angular [img]="ChevronRight" class="w-3.5 h-3.5 text-muted dark:text-muted-dark" />
       <span class="font-bold text-ink dark:text-ink-dark">{{ pageLabel() }}</span>
     </nav>
+
+    <button
+      type="button"
+      (click)="openCommandPalette()"
+      class="hidden sm:flex items-center justify-between gap-3 h-9 w-64 lg:w-80 px-3 rounded-xl border border-border/80 dark:border-border-dark bg-[#f3f5f8] dark:bg-bg-dark/70 hover:border-primary/40 hover:bg-surface dark:hover:bg-surface-dark text-xs text-muted dark:text-muted-dark transition-all cursor-pointer"
+    >
+      <span class="flex items-center gap-2 truncate">
+        <lucide-angular [img]="Search" class="w-3.5 h-3.5 shrink-0" />
+        <span class="truncate">Tìm nhanh trang, đơn hàng, SKU...</span>
+      </span>
+      <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded text-ink/70 dark:text-ink-dark/70 shrink-0">
+        Ctrl K
+      </kbd>
+    </button>
   </div>
 
-  <!-- RIGHT SIDE: Notify - Theme - Profile -->
-  <div class="flex items-center gap-3 sm:gap-4 shrink-0">
-    <!-- Work Queue Bell -->
-    <a
-      routerLink="/admin"
-      class="relative w-10 h-10 rounded-full bg-bg dark:bg-bg-dark border border-border/80 dark:border-border-dark flex items-center justify-center cursor-pointer text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary hover:bg-primary-light/40 dark:hover:bg-white/10 transition-colors shadow-2xs"
-      aria-label="Việc cần xử lý"
-      [hlmTooltip]="'Xem hàng đợi việc cần xử lý (Work Queue)'"
-    >
-      <lucide-angular [img]="Bell" class="w-4.5 h-4.5" />
-      @if (notificationCount() > 0) {
-        <span
-          hlmBadge
-          variant="destructive"
-          class="absolute -top-1 -right-1 text-[10px] font-bold px-1.5 py-0 h-4.5 min-w-[18px] flex items-center justify-center rounded-full text-white"
-        >
-          {{ notificationCount() }}
-        </span>
+  <!-- RIGHT SIDE: Status - Notify - Theme - Profile -->
+  <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+    <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>Hệ thống Online</span>
+    </div>
+
+    <!-- Work Queue Notification Bell Popover -->
+    <div class="relative">
+      <button
+        type="button"
+        (click)="toggleNotifyMenu()"
+        class="relative w-9 h-9 rounded-xl bg-[#f3f5f8] dark:bg-bg-dark border border-border/80 dark:border-border-dark flex items-center justify-center cursor-pointer text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary hover:bg-primary-light/40 dark:hover:bg-white/10 transition-colors"
+        aria-label="Thông báo & việc cần xử lý"
+        [hlmTooltip]="'Thông báo & việc cần xử lý'"
+      >
+        <lucide-angular [img]="Bell" class="w-4 h-4" />
+        @if (notificationCount() > 0) {
+          <span
+            hlmBadge
+            variant="destructive"
+            class="absolute -top-1 -right-1 text-[10px] font-bold px-1.5 py-0 h-4.5 min-w-[18px] flex items-center justify-center rounded-full text-white"
+          >
+            {{ notificationCount() }}
+          </span>
+        }
+      </button>
+
+      @if (notifyMenuOpen()) {
+        <div class="fixed inset-0 z-40" (click)="notifyMenuOpen.set(false)"></div>
+        <div class="absolute right-0 mt-2 w-80 bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded-2xl shadow-xl p-2 z-50 animate-scale-in">
+          <div class="px-3 py-2 border-b border-border/60 dark:border-border-dark/60 flex items-center justify-between">
+            <span class="text-xs font-bold text-ink dark:text-ink-dark">Việc cần xử lý</span>
+            <span class="text-[11px] font-mono font-semibold text-primary">{{ notificationCount() }} đang chờ</span>
+          </div>
+
+          <div class="py-1.5 space-y-1">
+            <a
+              routerLink="/admin/orders"
+              (click)="notifyMenuOpen.set(false)"
+              class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 transition-colors"
+            >
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                  <lucide-angular [img]="ShoppingCart" class="w-4 h-4" />
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-ink dark:text-ink-dark">Đơn chờ thanh toán / duyệt</div>
+                  <div class="text-[11px] text-muted dark:text-muted-dark">Kiểm tra & xác nhận đơn</div>
+                </div>
+              </div>
+              <span hlmBadge [variant]="ordersPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-[10px]" [class.text-white]="ordersPendingCount() > 0">
+                {{ ordersPendingCount() }}
+              </span>
+            </a>
+
+            <a
+              routerLink="/admin/returns"
+              (click)="notifyMenuOpen.set(false)"
+              class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 transition-colors"
+            >
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                  <lucide-angular [img]="RotateCcw" class="w-4 h-4" />
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-ink dark:text-ink-dark">Yêu cầu đổi trả (DOA)</div>
+                  <div class="text-[11px] text-muted dark:text-muted-dark">Duyệt & xử lý hậu mãi</div>
+                </div>
+              </div>
+              <span hlmBadge [variant]="returnsPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-[10px]" [class.text-white]="returnsPendingCount() > 0">
+                {{ returnsPendingCount() }}
+              </span>
+            </a>
+
+            <a
+              routerLink="/admin/inventory"
+              (click)="notifyMenuOpen.set(false)"
+              class="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-slate-100/80 dark:hover:bg-white/5 transition-colors"
+            >
+              <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                  <lucide-angular [img]="Warehouse" class="w-4 h-4" />
+                </div>
+                <div>
+                  <div class="text-xs font-semibold text-ink dark:text-ink-dark">Sơ đồ kho & Tồn kho</div>
+                  <div class="text-[11px] text-muted dark:text-muted-dark">Kiểm tra vị trí & kiểm kê</div>
+                </div>
+              </div>
+              <lucide-angular [img]="ArrowRight" class="w-3.5 h-3.5 text-muted" />
+            </a>
+          </div>
+
+          <div class="pt-1.5 border-t border-border/60 dark:border-border-dark/60">
+            <a
+              routerLink="/admin/tasks"
+              (click)="notifyMenuOpen.set(false)"
+              class="flex items-center justify-center gap-1.5 w-full py-2 rounded-xl text-xs font-semibold text-primary hover:bg-primary/5 transition-colors"
+            >
+              <span>Xem tất cả công việc vận hành</span>
+              <lucide-angular [img]="ArrowRight" class="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </div>
       }
-    </a>
+    </div>
 
     <!-- Theme Toggle -->
     <button
@@ -38,13 +138,13 @@
       (click)="toggleTheme()"
       aria-label="Chuyển giao diện sáng/tối"
       [hlmTooltip]="isDark() ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'"
-      class="w-10 h-10 rounded-full border border-border/80 dark:border-border-dark text-muted dark:text-muted-dark hover:text-primary cursor-pointer"
+      class="w-9 h-9 rounded-xl bg-[#f3f5f8] dark:bg-bg-dark border border-border/80 dark:border-border-dark text-muted dark:text-muted-dark hover:text-primary cursor-pointer"
     >
-      <lucide-angular [img]="isDark() ? Sun : Moon" class="w-4.5 h-4.5" />
+      <lucide-angular [img]="isDark() ? Sun : Moon" class="w-4 h-4" />
     </button>
 
     <!-- Divider -->
-    <div class="h-8 w-px bg-border/80 dark:border-border-dark hidden sm:block"></div>
+    <div class="h-6 w-px bg-border/80 dark:border-border-dark hidden sm:block"></div>
 
     <!-- User Profile Dropdown Menu (Spartan UI Style) -->
     <div class="relative">
@@ -53,12 +153,15 @@
         variant="ghost"
         type="button"
         (click)="toggleUserMenu()"
-        class="flex items-center gap-2.5 p-1 h-auto rounded-xl hover:bg-bg dark:hover:bg-bg-dark transition-colors"
+        class="flex items-center gap-2.5 px-2 py-1 h-auto rounded-xl hover:bg-[#f3f5f8] dark:hover:bg-bg-dark transition-colors"
       >
         <hlm-avatar class="size-8 border border-primary/25">
           <span hlmAvatarFallback class="bg-primary/10 text-primary font-bold text-xs">{{ userInitials }}</span>
         </hlm-avatar>
-        <span class="text-sm font-semibold hidden sm:inline text-ink dark:text-ink-dark">{{ userName }}</span>
+        <div class="hidden sm:flex flex-col items-start leading-tight">
+          <span class="text-xs font-bold text-ink dark:text-ink-dark">{{ userName }}</span>
+          <span class="text-[10px] font-semibold text-primary uppercase tracking-wider">{{ userRole }}</span>
+        </div>
       </button>
 
       @if (userMenuOpen()) {

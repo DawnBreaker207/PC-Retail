@@ -39,8 +39,8 @@
 @if (viewMode() === 'map') {
   <app-warehouse-map></app-warehouse-map>
 } @else {
-  <!-- Filters Bar (Spartan Input & Button) -->
-  <div class="flex flex-wrap items-center gap-3 mb-5">
+  <!-- Filters Toolbar Card (Spartan Input, Select & Button) -->
+  <div class="rounded-2xl bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark p-3.5 shadow-2xs flex flex-wrap items-center gap-3 mb-5">
     <div class="relative w-full sm:w-64">
       <input
         hlmInput
@@ -49,9 +49,11 @@
         aria-label="Tìm kiếm sản phẩm"
         [(ngModel)]="search"
         (keydown.enter)="onSearch()"
-        class="!pl-8 !h-9 !text-xs !rounded-lg"
+        class="pl-9 h-9 text-xs rounded-xl"
       />
-      <lucide-angular [img]="Search" class="w-3.5 h-3.5 text-muted dark:text-muted-dark absolute left-2.5 top-3" />
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none text-muted dark:text-muted-dark">
+        <lucide-angular [img]="Search" class="w-3.5 h-3.5" />
+      </span>
     </div>
 
     <button
@@ -60,7 +62,7 @@
       variant="outline"
       size="sm"
       (click)="onSearch()"
-      class="!h-9 !rounded-lg !text-xs !flex !items-center !gap-1.5 cursor-pointer"
+      class="!h-9 !rounded-xl !text-xs !flex !items-center !gap-1.5 cursor-pointer"
     >
       <lucide-angular [img]="Search" class="w-3.5 h-3.5" />
       <span>Tìm kiếm</span>
@@ -72,16 +74,18 @@
       [variant]="lowStockOnly() ? 'default' : 'outline'"
       size="sm"
       (click)="onLowStockToggle()"
-      class="!h-9 !rounded-lg !text-xs !flex !items-center !gap-1.5 cursor-pointer"
+      class="!h-9 !rounded-xl !text-xs !flex !items-center !gap-1.5 cursor-pointer"
     >
       <lucide-angular [img]="lowStockOnly() ? CheckSquare : Square" class="w-3.5 h-3.5" />
       <span>Chỉ hiện tồn kho thấp (&lt; 5)</span>
     </button>
 
     <select
+      hlmSelect
+      size="sm"
       [ngModel]="brandFilter()"
       (ngModelChange)="onBrandChange($event)"
-      class="h-9 px-3 rounded-lg border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark text-xs font-medium text-ink dark:text-ink-dark focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer min-w-[160px]"
+      class="w-auto min-w-[165px]"
     >
       <option value="">Tất cả thương hiệu</option>
       @for (b of brands; track b) {
@@ -99,7 +103,7 @@
     <div class="rounded-xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-2xs">
       <div class="overflow-x-auto">
         <table hlmTable class="w-full">
-          <thead hlmTableHeader class="bg-bg/60 dark:bg-bg-dark/60">
+          <thead hlmTableHeader>
             <tr hlmTableRow>
               <th hlmTableHead class="w-20">SKU</th>
               <th hlmTableHead>Sản phẩm</th>

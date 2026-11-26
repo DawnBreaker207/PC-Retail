@@ -9,7 +9,7 @@ import {
 import { DatePipe, CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin, catchError, of } from 'rxjs';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { StatusFormatPipe } from '@shared/pipes/status-format.pipe';
@@ -130,13 +130,19 @@ export class DashboardComponent {
   private themeService = inject(ThemeService);
   private authService = inject(AuthService);
   private workQueue = inject(AdminWorkQueueService);
+  private route = inject(ActivatedRoute);
 
   summary: DashboardSummary | null = null;
   revenue7 = signal<RevenuePoint[]>([]);
   lowStock: LowStockItem[] = [];
 
   isAdmin = this.authService.currentUser()?.systemRole === 'ADMIN';
-  activeTab = signal<'analytics' | 'queue'>('analytics');
+  activeTab = signal<'analytics' | 'queue'>(
+    this.route.snapshot.queryParams['tab'] === 'queue' ||
+      this.authService.currentUser()?.systemRole === 'STAFF'
+      ? 'queue'
+      : 'analytics'
+  );
 
   pendingReturns = signal<AdminReturnRequest[]>([]);
   pendingOrders = signal<Order[]>([]);

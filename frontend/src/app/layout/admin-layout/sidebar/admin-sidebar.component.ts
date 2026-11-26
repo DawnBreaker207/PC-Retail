@@ -15,26 +15,19 @@ import {
   RotateCcw,
   Package,
   Warehouse,
-  FolderTree,
   Ticket,
-  Star,
   Users,
-  FileText,
-  ChartColumn,
-  ShoppingBag,
-  Boxes,
-  ChevronLeft,
-  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Zap,
-  Banknote,
-  ShieldCheck,
-  Store,
+  ClipboardList,
 } from 'lucide-angular';
 
 export interface AdminNavItem {
   label: string;
   icon: any;
   route: string;
+  matchPrefixes?: string[];
   badgeKey?: 'returns' | 'orders';
 }
 
@@ -60,8 +53,8 @@ export interface AdminNavSection {
 })
 export class AdminSidebarComponent {
   readonly Zap = Zap;
-  readonly ChevronLeft = ChevronLeft;
-  readonly ChevronRight = ChevronRight;
+  readonly ChevronsLeft = ChevronsLeft;
+  readonly ChevronsRight = ChevronsRight;
 
   private authService = inject(AuthService);
   private workQueue = inject(AdminWorkQueueService);
@@ -86,59 +79,77 @@ export class AdminSidebarComponent {
     const role = this.authService.currentUser()?.systemRole;
     if (role === 'STAFF') {
       this.navSections = [
-        { title: 'Tổng quan', items: [{ label: 'Dashboard', icon: LayoutDashboard, route: '/admin' }] },
         {
-          title: 'Bán hàng',
+          title: 'Vận hành',
           items: [
+            { label: 'Tổng quan', icon: LayoutDashboard, route: '/admin', matchPrefixes: ['/admin/reports'] },
+            { label: 'Công việc', icon: ClipboardList, route: '/admin/tasks', badgeKey: 'returns' },
             { label: 'Đơn hàng', icon: ShoppingCart, route: '/admin/orders', badgeKey: 'orders' },
-            { label: 'Trả hàng', icon: RotateCcw, route: '/admin/returns', badgeKey: 'returns' },
-            { label: 'Hoàn tiền', icon: Banknote, route: '/admin/refunds' },
-            { label: 'Bảo hành', icon: ShieldCheck, route: '/admin/warranty' },
+            {
+              label: 'Hậu mãi',
+              icon: RotateCcw,
+              route: '/admin/returns',
+              matchPrefixes: ['/admin/returns', '/admin/refunds', '/admin/warranty'],
+              badgeKey: 'returns',
+            },
+            {
+              label: 'Kho & Kiểm kê',
+              icon: Warehouse,
+              route: '/admin/inventory',
+              matchPrefixes: ['/admin/inventory', '/admin/stocktake'],
+            },
           ],
         },
       ];
     } else {
       this.navSections = [
-        { title: 'Tổng quan', items: [{ label: 'Dashboard', icon: LayoutDashboard, route: '/admin' }] },
         {
-          title: 'Bán hàng',
+          title: 'Kinh doanh',
           items: [
+            { label: 'Tổng quan', icon: LayoutDashboard, route: '/admin', matchPrefixes: ['/admin/reports'] },
+            { label: 'Công việc', icon: ClipboardList, route: '/admin/tasks', badgeKey: 'returns' },
             { label: 'Đơn hàng', icon: ShoppingCart, route: '/admin/orders', badgeKey: 'orders' },
-            { label: 'Trả hàng', icon: RotateCcw, route: '/admin/returns', badgeKey: 'returns' },
-            { label: 'Hoàn tiền', icon: Banknote, route: '/admin/refunds' },
-            { label: 'Bảo hành', icon: ShieldCheck, route: '/admin/warranty' },
+            {
+              label: 'Hậu mãi',
+              icon: RotateCcw,
+              route: '/admin/returns',
+              matchPrefixes: ['/admin/returns', '/admin/refunds', '/admin/warranty'],
+              badgeKey: 'returns',
+            },
           ],
         },
         {
-          title: 'Sản phẩm',
+          title: 'Hàng hóa & Kho',
           items: [
-            { label: 'Sản phẩm', icon: Package, route: '/admin/products' },
-            { label: 'Kho hàng', icon: Warehouse, route: '/admin/inventory' },
-            { label: 'Danh mục', icon: FolderTree, route: '/admin/categories' },
-          ],
-        },
-        {
-          title: 'Khuyến mãi & đánh giá',
-          items: [
-            { label: 'Khuyến mãi', icon: Ticket, route: '/admin/vouchers' },
-            { label: 'Flash Sale', icon: Zap, route: '/admin/flash-sales' },
-            { label: 'Đánh giá', icon: Star, route: '/admin/reviews' },
+            {
+              label: 'Sản phẩm',
+              icon: Package,
+              route: '/admin/products',
+              matchPrefixes: ['/admin/products', '/admin/categories', '/admin/reviews'],
+            },
+            {
+              label: 'Kho & Mua hàng',
+              icon: Warehouse,
+              route: '/admin/inventory',
+              matchPrefixes: ['/admin/inventory', '/admin/purchasing', '/admin/stocktake'],
+            },
+            {
+              label: 'Khuyến mãi',
+              icon: Ticket,
+              route: '/admin/vouchers',
+              matchPrefixes: ['/admin/vouchers', '/admin/flash-sales'],
+            },
           ],
         },
         {
           title: 'Hệ thống',
           items: [
-            { label: 'Người dùng', icon: Users, route: '/admin/users' },
-            { label: 'Cửa hàng', icon: Store, route: '/admin/stores' },
-            { label: 'Audit Log', icon: FileText, route: '/admin/audit-log' },
-          ],
-        },
-        {
-          title: 'Mua hàng & kiểm kê',
-          items: [
-            { label: 'Báo cáo', icon: ChartColumn, route: '/admin/reports' },
-            { label: 'Mua hàng', icon: ShoppingBag, route: '/admin/purchasing' },
-            { label: 'Kiểm kê', icon: Boxes, route: '/admin/stocktake' },
+            {
+              label: 'Hệ thống',
+              icon: Users,
+              route: '/admin/users',
+              matchPrefixes: ['/admin/users', '/admin/stores', '/admin/audit-log'],
+            },
           ],
         },
       ];
@@ -148,12 +159,13 @@ export class AdminSidebarComponent {
     this.workQueue.getPendingPaymentOrdersCount().pipe(takeUntilDestroyed()).subscribe((c) => this.ordersPendingCount.set(c));
   }
 
-  isActive(path: string): boolean {
+  isActive(item: AdminNavItem): boolean {
     const current = this.currentUrl().split('?')[0];
-    if (path === '/admin') {
-      return current === '/admin';
+    if (item.route === '/admin') {
+      return current === '/admin' || (item.matchPrefixes?.some((p) => current === p || current.startsWith(p + '/')) ?? false);
     }
-    return current === path || current.startsWith(path + '/');
+    const prefixes = item.matchPrefixes?.length ? item.matchPrefixes : [item.route];
+    return prefixes.some((p) => current === p || current.startsWith(p + '/'));
   }
 
   badgeCount(item: AdminNavItem): number {

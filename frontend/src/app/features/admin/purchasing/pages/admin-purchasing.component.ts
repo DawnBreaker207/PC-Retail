@@ -75,7 +75,7 @@ interface PurchaseOrder {
         <div
           class="bg-card rounded-xl border border-border/80 shadow-2xs overflow-hidden h-full flex flex-col"
         >
-          <div class="p-4 border-b border-border bg-muted/20 flex items-center gap-2">
+          <div class="p-4 border-b border-border bg-slate-50/80 dark:bg-slate-800/40 flex items-center gap-2">
             <lucide-icon [img]="Building2" class="w-4 h-4 text-primary"></lucide-icon>
             <h2 class="text-sm font-semibold text-foreground">Nhà cung cấp</h2>
           </div>
@@ -104,14 +104,14 @@ interface PurchaseOrder {
             <div class="overflow-x-auto rounded-lg border border-border/60">
               <table hlmTable class="w-full text-xs">
                 <thead hlmTableHeader>
-                  <tr hlmTableRow class="border-b border-border bg-muted/30">
+                  <tr hlmTableRow>
                     <th hlmTableHead class="w-16">Mã</th>
                     <th hlmTableHead>Tên NCC</th>
                   </tr>
                 </thead>
                 <tbody hlmTableBody>
                   @for (s of suppliers(); track s.id) {
-                    <tr hlmTableRow class="border-b border-border/50 hover:bg-muted/20">
+                    <tr hlmTableRow>
                       <td hlmTableCell class="font-mono text-muted-foreground">#{{ s.id }}</td>
                       <td hlmTableCell class="font-medium text-foreground">{{ s.name }}</td>
                     </tr>
@@ -134,7 +134,7 @@ interface PurchaseOrder {
         <div
           class="bg-card rounded-xl border border-border/80 shadow-2xs overflow-hidden h-full flex flex-col"
         >
-          <div class="p-4 border-b border-border bg-muted/20 flex items-center justify-between">
+          <div class="p-4 border-b border-border bg-slate-50/80 dark:bg-slate-800/40 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <lucide-icon [img]="ShoppingBag" class="w-4 h-4 text-primary"></lucide-icon>
               <h2 class="text-sm font-semibold text-foreground">
@@ -179,7 +179,7 @@ interface PurchaseOrder {
               <div class="overflow-x-auto rounded-lg border border-border/60">
                 <table hlmTable class="w-full text-xs">
                   <thead hlmTableHeader>
-                    <tr hlmTableRow class="border-b border-border bg-muted/30">
+                    <tr hlmTableRow>
                       <th hlmTableHead class="w-24">Mã đơn</th>
                       <th hlmTableHead>Nhà cung cấp</th>
                       <th hlmTableHead class="w-32 text-center">Trạng thái</th>
@@ -189,7 +189,7 @@ interface PurchaseOrder {
                   </thead>
                   <tbody hlmTableBody>
                     @for (o of orders(); track o.id) {
-                      <tr hlmTableRow class="border-b border-border/50 hover:bg-muted/20">
+                      <tr hlmTableRow>
                         <td hlmTableCell class="font-mono font-semibold text-primary">
                           #PO-{{ o.id }}
                         </td>

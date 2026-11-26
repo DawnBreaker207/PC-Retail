@@ -1,66 +1,78 @@
 <aside
-  class="h-full border-r border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark flex flex-col transition-all duration-300 ease-in-out z-20 shrink-0 select-none shadow-2xs"
+  class="h-full border-r border-border/80 dark:border-slate-800/90 bg-surface dark:bg-slate-950 text-ink dark:text-slate-300 flex flex-col transition-all duration-300 ease-in-out z-20 shrink-0 select-none"
   [class.w-64]="!isCollapsed()"
   [class.w-20]="isCollapsed()"
 >
   <!-- Brand Logo & Header -->
   <div
-    class="h-16 shrink-0 flex items-center border-b border-border/80 dark:border-border-dark px-4 transition-all duration-300"
+    class="h-14 shrink-0 flex items-center border-b border-border/80 dark:border-slate-800/80 px-4 transition-all duration-300 bg-surface dark:bg-slate-950"
     [class.justify-center]="isCollapsed()"
     [class.px-0]="isCollapsed()"
   >
-    <a routerLink="/admin" class="flex items-center gap-3 overflow-hidden">
-      <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm shadow-primary/30 shrink-0">
-        <lucide-angular [img]="Zap" class="w-5 h-5 text-white" />
+    <a routerLink="/admin" class="flex items-center gap-3 overflow-hidden group">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-primary to-primary-dark flex items-center justify-center shadow-sm shadow-primary/25 shrink-0 ring-1 ring-black/5 dark:ring-white/10 group-hover:scale-105 transition-transform">
+        <lucide-angular [img]="Zap" class="w-4.5 h-4.5 text-white" />
       </div>
       @if (!isCollapsed()) {
-        <h1 class="text-base font-black tracking-tight text-ink dark:text-ink-dark m-0 whitespace-nowrap transition-opacity duration-200">
-          PC <span class="text-primary">ADMIN</span>
-        </h1>
+        <div class="leading-tight whitespace-nowrap">
+          <h1 class="text-sm font-black tracking-tight text-ink dark:text-white m-0">
+            PC <span class="text-primary">ADMIN</span>
+          </h1>
+          <p class="text-[10px] font-medium tracking-wider uppercase text-muted dark:text-slate-400 m-0">
+            Operations Console
+          </p>
+        </div>
       }
     </a>
   </div>
 
   <!-- Navigation Sections List -->
-  <div class="p-3 flex-1 min-h-0 overflow-y-auto space-y-4">
+  <div class="p-3 flex-1 min-h-0 overflow-y-auto space-y-5">
     @for (section of navSections; track section.title) {
       <div class="space-y-1">
         @if (!isCollapsed()) {
-          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-muted dark:text-muted-dark">
+          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted dark:text-slate-500">
             {{ section.title }}
           </div>
         } @else {
-          <div class="my-2 h-px bg-border/60 dark:border-border-dark/60 mx-1"></div>
+          <div class="my-2 h-px bg-border/60 dark:bg-slate-800/80 mx-1"></div>
         }
 
         @for (item of section.items; track item.route) {
           <a
             [routerLink]="[item.route]"
-            class="relative flex items-center gap-3 py-2 rounded-xl text-xs font-semibold transition-all group"
+            class="sidebar-nav-item relative flex items-center gap-3 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 group"
+            [class.is-active]="isActive(item)"
             [class.px-3]="!isCollapsed()"
             [class.px-0]="isCollapsed()"
             [class.justify-center]="isCollapsed()"
-            [ngClass]="isActive(item.route)
-              ? 'bg-primary text-white shadow-2xs'
-              : 'text-ink/80 dark:text-ink-dark/80 hover:bg-bg dark:hover:bg-white/5 hover:text-primary'"
+            [ngClass]="isActive(item)
+              ? 'bg-primary/10 border border-primary/20 font-semibold shadow-2xs dark:bg-gradient-to-r dark:from-primary/20 dark:via-primary/10 dark:to-transparent dark:border-primary/30'
+              : 'hover:bg-slate-100/80 dark:hover:bg-white/[0.05] border border-transparent'"
             [hlmTooltip]="isCollapsed() ? item.label : ''"
             tooltipPosition="right"
           >
-            <lucide-angular [img]="item.icon" class="w-[18px] h-[18px] shrink-0" />
+            @if (isActive(item) && !isCollapsed()) {
+              <span class="absolute left-0 top-2 bottom-2 w-0.5 rounded-r bg-primary"></span>
+            }
+            <lucide-angular
+              [img]="item.icon"
+              class="w-[18px] h-[18px] shrink-0 transition-colors"
+              [class.text-primary]="isActive(item)"
+            />
             @if (!isCollapsed()) {
               <span class="truncate flex-1">{{ item.label }}</span>
               @if (badgeCount(item) > 0) {
                 <span
                   hlmBadge
-                  [variant]="isActive(item.route) ? 'secondary' : 'destructive'"
-                  class="ml-auto text-[10px] font-bold px-1.5 py-0 h-[18px] min-w-[18px] flex items-center justify-center rounded-full"
-                  [class.text-white]="!isActive(item.route)"
+                  [variant]="isActive(item) ? 'default' : 'destructive'"
+                  class="ml-auto text-[10px] font-bold px-1.5 py-0 h-[18px] min-w-[18px] flex items-center justify-center rounded-full text-white"
                 >
                   {{ badgeCount(item) }}
                 </span>
               }
             } @else if (badgeCount(item) > 0) {
-              <span class="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-destructive ring-2 ring-surface dark:ring-surface-dark"></span>
+              <span class="absolute top-1.5 right-2 w-2 h-2 rounded-full bg-primary ring-2 ring-surface dark:ring-slate-950"></span>
             }
           </a>
         }
@@ -68,24 +80,15 @@
     }
   </div>
 
-  <!-- Bottom Collapse Toggle Bar -->
-  <div class="p-3 border-t border-border/80 dark:border-border-dark flex items-center justify-center shrink-0">
-    <button
-      hlmBtn
-      variant="outline"
-      size="sm"
-      type="button"
-      (click)="toggleCollapse()"
-      class="w-full flex items-center justify-center text-xs font-semibold cursor-pointer transition-all"
-      [class.gap-2]="!isCollapsed()"
-      [class.px-0]="isCollapsed()"
-      [hlmTooltip]="isCollapsed() ? 'Mở rộng sidebar' : 'Thu gọn sidebar'"
-      [tooltipPosition]="isCollapsed() ? 'right' : 'top'"
-    >
-      <lucide-angular [img]="isCollapsed() ? ChevronRight : ChevronLeft" class="w-4 h-4 shrink-0" />
-      @if (!isCollapsed()) {
-        <span class="truncate">Thu gọn sidebar</span>
-      }
-    </button>
-  </div>
+  <!-- Bottom Collapse Trigger Bar (ng-zorro style) -->
+  <button
+    type="button"
+    (click)="toggleCollapse()"
+    aria-label="Thu gọn hoặc mở rộng sidebar"
+    [hlmTooltip]="isCollapsed() ? 'Mở rộng sidebar' : 'Thu gọn sidebar'"
+    [tooltipPosition]="isCollapsed() ? 'right' : 'top'"
+    class="h-12 w-full shrink-0 border-t border-border/80 dark:border-slate-800/80 bg-surface dark:bg-slate-950/90 hover:bg-slate-100/80 dark:hover:bg-white/[0.04] flex items-center justify-center text-muted dark:text-slate-400 hover:text-primary transition-colors cursor-pointer"
+  >
+    <lucide-angular [img]="isCollapsed() ? ChevronsRight : ChevronsLeft" class="w-4.5 h-4.5 shrink-0 transition-transform duration-200" />
+  </button>
 </aside>

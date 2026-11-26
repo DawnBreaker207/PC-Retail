@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { LucideAngularModule, Star, Check, EyeOff, Loader2 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import {
   HlmTableDirective,
@@ -34,6 +35,7 @@ const STATUS_OPTIONS = [
     FormsModule,
     LucideAngularModule,
     HlmButtonDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTableDirective,
     HlmTableHeaderDirective,

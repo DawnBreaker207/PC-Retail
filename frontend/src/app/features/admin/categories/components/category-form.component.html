@@ -1,68 +1,74 @@
 <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4 text-xs">
-  <div>
-    <label hlmLabel for="name" class="block font-medium text-foreground mb-1">
-      Tên danh mục <span class="text-destructive">*</span>
-    </label>
-    <input
-      hlmInput
-      id="name"
-      formControlName="name"
-      placeholder="Ví dụ: Card màn hình, Bộ vi xử lý..."
-      class="w-full h-9 text-xs"
-    />
+  <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
+    <div>
+      <label hlmLabel for="name" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+        Tên danh mục <span class="text-destructive">*</span>
+      </label>
+      <input
+        hlmInput
+        id="name"
+        formControlName="name"
+        placeholder="Ví dụ: Card màn hình, Bộ vi xử lý..."
+        class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
+      />
+    </div>
+
+    <div>
+      <label hlmLabel for="parentId" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+        Danh mục cha
+      </label>
+      <select
+        hlmSelect
+        size="sm"
+        id="parentId"
+        formControlName="parentId"
+        class="w-full"
+      >
+        <option [ngValue]="null">Không có (Danh mục gốc cấp 1)</option>
+        @for (c of parentOptions; track c.id) {
+          <option [ngValue]="c.id">{{ c.name }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label hlmLabel for="icon" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Biểu tượng Icon <span class="text-destructive">*</span>
+        </label>
+        <input
+          hlmInput
+          id="icon"
+          formControlName="icon"
+          placeholder="VD: cpu, hard-drive, monitor..."
+          class="w-full h-9 text-xs font-mono rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+
+      <div>
+        <label hlmLabel for="imageUrl" class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          Ảnh danh mục (URL)
+        </label>
+        <input
+          hlmInput
+          id="imageUrl"
+          formControlName="imageUrl"
+          placeholder="https://..."
+          class="w-full h-9 text-xs rounded-xl bg-surface dark:bg-surface-dark"
+        />
+      </div>
+    </div>
   </div>
 
-  <div>
-    <label hlmLabel for="parentId" class="block font-medium text-foreground mb-1">
-      Danh mục cha
-    </label>
-    <select
-      id="parentId"
-      formControlName="parentId"
-      class="w-full h-9 px-3 rounded-md border border-input bg-background text-foreground text-xs"
-    >
-      <option [ngValue]="null">Không có (Danh mục gốc cấp 1)</option>
-      @for (c of parentOptions; track c.id) {
-        <option [ngValue]="c.id">{{ c.name }}</option>
-      }
-    </select>
-  </div>
-
-  <div>
-    <label hlmLabel for="icon" class="block font-medium text-foreground mb-1">
-      Biểu tượng Icon (tên icon) <span class="text-destructive">*</span>
-    </label>
-    <input
-      hlmInput
-      id="icon"
-      formControlName="icon"
-      placeholder="VD: cpu, hard-drive, monitor..."
-      class="w-full h-9 text-xs"
-    />
-  </div>
-
-  <div>
-    <label hlmLabel for="imageUrl" class="block font-medium text-foreground mb-1">
-      Ảnh danh mục (URL)
-    </label>
-    <input
-      hlmInput
-      id="imageUrl"
-      formControlName="imageUrl"
-      placeholder="https://..."
-      class="w-full h-9 text-xs"
-    />
-  </div>
-
-  <div class="flex justify-end gap-2 pt-3 border-t border-border">
-    <button hlmBtn variant="outline" size="sm" type="button" (click)="cancel()">Hủy</button>
+  <div class="flex justify-end gap-2.5 pt-3 border-t border-border/70 dark:border-border-dark/70">
+    <button hlmBtn variant="outline" size="sm" type="button" (click)="cancel()" class="h-9 px-4 rounded-xl text-xs">Hủy</button>
     <button
       hlmBtn
       variant="default"
       size="sm"
       type="submit"
       [disabled]="form.invalid || submitting()"
-      class="bg-primary text-white text-primary-foreground cursor-pointer"
+      class="h-9 px-4 rounded-xl text-xs bg-primary text-white text-primary-foreground cursor-pointer font-semibold"
     >
       {{ isEdit ? 'Lưu thay đổi' : 'Thêm danh mục' }}
     </button>

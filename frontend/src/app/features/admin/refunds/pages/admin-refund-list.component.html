@@ -75,7 +75,7 @@
     } @else {
       <div class="overflow-x-auto">
         <table hlmTable class="w-full text-xs">
-          <thead hlmTableHeader class="bg-muted/30">
+          <thead hlmTableHeader>
             <tr hlmTableRow>
               <th hlmTableHead class="font-bold py-3 px-4">Mã Refund</th>
               <th hlmTableHead class="font-bold py-3 px-4">Kiện hàng</th>
@@ -88,7 +88,7 @@
           </thead>
           <tbody hlmTableBody>
             @for (ref of filteredRefunds(); track ref.id) {
-              <tr hlmTableRow class="hover:bg-muted/20 transition-colors">
+              <tr hlmTableRow>
                 <td hlmTableCell class="py-3.5 px-4 font-mono font-bold text-foreground">
                   #REF-{{ ref.id }}
                 </td>
@@ -174,7 +174,7 @@
       </div>
     </div>
 
-    <div class="p-4 rounded-xl bg-muted/30 border border-border/60 space-y-2 text-xs mb-6">
+    <div class="p-4 rounded-xl bg-slate-50/90 dark:bg-slate-800/50 border border-border/60 space-y-2 text-xs mb-6">
       <div class="flex justify-between">
         <span class="text-muted-foreground">Số tiền đã chuyển:</span>
         <span class="font-extrabold text-sm text-primary">{{ ref.amount | currencyFormat }}</span>

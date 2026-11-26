@@ -123,7 +123,7 @@ export class AdminFlashSaleListComponent implements OnInit {
     if (now < start) {
       return { label: 'Sắp diễn ra', badgeClass: 'text-blue-600 dark:text-blue-400 border-blue-500/30 bg-blue-500/10' };
     } else if (now > end) {
-      return { label: 'Đã kết thúc', badgeClass: 'text-muted-foreground border-border bg-muted/50' };
+      return { label: 'Đã kết thúc', badgeClass: 'text-muted-foreground border-border bg-slate-100 dark:bg-slate-800/70' };
     } else {
       return { label: 'Đang diễn ra', badgeClass: 'bg-amber-500 text-white font-bold' };
     }

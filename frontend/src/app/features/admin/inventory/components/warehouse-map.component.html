@@ -1,38 +1,53 @@
 <div class="space-y-4 animate-fade-in">
-  <!-- Top Summary Strip -->
-  <div class="bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark px-4 py-3 rounded-xl shadow-2xs flex flex-wrap items-center justify-between gap-4">
+  <!-- Top Summary Telemetry Strip -->
+  <div class="bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark px-5 py-3.5 rounded-2xl shadow-xs flex flex-wrap items-center justify-between gap-4">
     <div class="flex flex-wrap items-center gap-5 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="text-muted dark:text-muted-dark">Tổng vị trí ô ngăn:</span>
-        <span class="font-bold text-ink dark:text-ink-dark font-mono text-sm">{{ totalBinsCount() }} ô</span>
-        <span class="text-[11px] text-muted dark:text-muted-dark">({{ zones().length }} Phân khu)</span>
-      </div>
-
-      <div class="h-4 w-px bg-border/80 dark:border-border-dark"></div>
-
-      <div class="flex items-center gap-2">
-        <span class="text-muted dark:text-muted-dark">Tỷ lệ lấp đầy kho:</span>
-        <div class="flex items-center gap-1.5">
-          <span class="font-bold font-mono text-sm" [ngClass]="overallCapacityPercent() >= 90 ? 'text-rose-600' : overallCapacityPercent() >= 50 ? 'text-amber-600' : 'text-blue-600'">
-            {{ overallCapacityPercent() }}%
-          </span>
-          <span class="text-[11px] text-muted dark:text-muted-dark">({{ totalProductsCount() }} linh kiện)</span>
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-ink dark:text-ink-dark flex items-center justify-center border border-border/60 dark:border-border-dark">
+          <lucide-angular [img]="Warehouse" class="w-4 h-4 text-primary" />
+        </div>
+        <div>
+          <div class="text-[11px] text-muted dark:text-muted-dark leading-none mb-1">Tổng vị trí ô ngăn</div>
+          <div class="font-bold text-ink dark:text-ink-dark font-mono tabular-nums text-sm leading-none">
+            {{ totalBinsCount() }} ô <span class="font-sans text-[11px] font-medium text-muted dark:text-muted-dark">({{ zones().length }} Phân khu)</span>
+          </div>
         </div>
       </div>
 
-      <div class="h-4 w-px bg-border/80 dark:border-border-dark"></div>
+      <div class="h-7 w-px bg-border/80 dark:border-border-dark hidden sm:block"></div>
 
-      <div class="flex items-center gap-4">
-        <span class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full border border-dashed border-border bg-bg dark:bg-bg-dark"></span>
-          <span class="text-muted dark:text-muted-dark">Ô còn trống:</span>
-          <strong class="font-mono text-ink dark:text-ink-dark">{{ emptyBinsCount() }}</strong>
+      <div class="flex items-center gap-3">
+        <div>
+          <div class="flex items-center gap-2 text-[11px] text-muted dark:text-muted-dark leading-none mb-1.5">
+            <span>Tỷ lệ lấp đầy kho</span>
+            <strong class="font-mono tabular-nums text-xs" [ngClass]="overallCapacityPercent() >= 90 ? 'text-rose-600 dark:text-rose-400' : overallCapacityPercent() >= 50 ? 'text-amber-600 dark:text-amber-400' : 'text-blue-600 dark:text-blue-400'">
+              {{ overallCapacityPercent() }}%
+            </strong>
+            <span>({{ totalProductsCount() }} linh kiện)</span>
+          </div>
+          <div class="w-36 h-1.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              [ngClass]="overallCapacityPercent() >= 90 ? 'bg-rose-500' : overallCapacityPercent() >= 50 ? 'bg-amber-500' : 'bg-blue-500'"
+              [style.width.%]="overallCapacityPercent()"
+            ></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="h-7 w-px bg-border/80 dark:border-border-dark hidden md:block"></div>
+
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100/80 dark:bg-slate-800/80 border border-border/60 dark:border-border-dark text-[11px]">
+          <span class="w-2 h-2 rounded-full border border-dashed border-slate-400 bg-white dark:bg-slate-900"></span>
+          <span class="text-muted dark:text-muted-dark">Ô trống:</span>
+          <strong class="font-mono tabular-nums text-ink dark:text-ink-dark">{{ emptyBinsCount() }}</strong>
         </span>
 
-        <span class="flex items-center gap-1.5">
-          <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-          <span class="text-muted dark:text-muted-dark">Ô đã đầy (≥90%):</span>
-          <strong class="font-mono text-rose-600 dark:text-rose-400">{{ fullBinsCount() }}</strong>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-[11px]">
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+          <span class="text-rose-700 dark:text-rose-300">Đã đầy (≥90%):</span>
+          <strong class="font-mono tabular-nums text-rose-700 dark:text-rose-300">{{ fullBinsCount() }}</strong>
         </span>
       </div>
     </div>
@@ -109,12 +124,16 @@
       @if (viewMode() === 'zone' && !zoomedShelf()) {
         <div class="flex items-center gap-1.5">
           <select
+            hlmSelect
+            size="sm"
             [ngModel]="selectedZoneCode()"
             (ngModelChange)="selectedZoneCode.set($event)"
-            class="h-9 px-3 rounded-lg border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark text-xs font-semibold text-ink dark:text-ink-dark focus:outline-none focus:ring-2 focus:ring-primary/20 cursor-pointer shadow-2xs"
+            class="w-auto min-w-[200px] font-semibold"
           >
             @for (z of zones(); track z.zoneCode) {
-              <option [value]="z.zoneCode">Khu {{ z.zoneCode }} — {{ z.category }}</option>
+              <option [value]="z.zoneCode">
+                Khu {{ z.zoneCode }} — {{ z.category }}@if (getZoneMatchCount(z) > 0) { ({{ getZoneMatchCount(z) }} khớp)}
+              </option>
             }
           </select>
         </div>
@@ -149,19 +168,25 @@
       <input
         hlmInput
         size="sm"
-        [(ngModel)]="searchQuery"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
         placeholder="Tìm theo mã ô (vd: 01A), SKU, linh kiện, Serial..."
-        class="!pl-8 !text-xs !rounded-lg !h-9"
+        class="pl-9 pr-14 text-xs rounded-lg h-9"
       />
-      <lucide-angular [img]="Search" class="w-3.5 h-3.5 text-muted dark:text-muted-dark absolute left-2.5 top-2.5" />
+      <span class="absolute left-3 top-1/2 -translate-y-1/2 flex items-center pointer-events-none text-muted dark:text-muted-dark">
+        <lucide-angular [img]="Search" class="w-3.5 h-3.5" />
+      </span>
       @if (searchQuery()) {
+        <span class="absolute right-8 top-1/2 -translate-y-1/2 text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-primary/10 text-primary">
+          {{ matchedBins().length }}
+        </span>
         <button
           hlmBtn
           variant="ghost"
           size="icon"
           type="button"
-          (click)="searchQuery.set('')"
-          class="absolute right-2 top-2 h-5 w-5 p-0 text-muted dark:text-muted-dark hover:text-ink text-xs font-bold"
+          (click)="onSearchChange('')"
+          class="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 p-0 text-muted dark:text-muted-dark hover:text-ink text-xs font-bold"
         >
           ✕
         </button>
@@ -217,8 +242,12 @@
     </div>
   </div>
 
-  <!-- VIEW 1: SHELF ZOOM VIEW (Khi click vào 1 Kệ để xem cận cảnh) -->
-  @if (zoomedShelf() && activeZoomedShelf(); as zoomData) {
+  @if (loading()) {
+    <div class="flex items-center justify-center py-20 text-muted dark:text-muted-dark gap-2 text-xs">
+      <lucide-angular [img]="Loader2" class="w-5 h-5 animate-spin text-primary" />
+      <span>Đang tải sơ đồ kho trực quan...</span>
+    </div>
+  } @else if (zoomedShelf() && activeZoomedShelf(); as zoomData) {
     <div class="space-y-3 animate-fade-in">
       <div class="flex items-center justify-between">
         <button
@@ -253,11 +282,20 @@
           </span>
         </div>
 
-        <!-- Shelf Bins Grid (Kích thước to, thoáng mắt) -->
-        <div class="flex flex-wrap items-center gap-4">
+        <!-- Shelf Bins Grid (Kích thước to, thoáng mắt, hỗ trợ CDK Drag & Drop) -->
+        <div
+          cdkDropList
+          [cdkDropListData]="zoomData.shelf.bins"
+          (cdkDropListDropped)="onDropBin($event)"
+          class="flex flex-wrap items-center gap-4"
+        >
           @for (bin of zoomData.shelf.bins; track bin.id) {
             @if (isBinVisible(bin)) {
               <div
+                [attr.id]="'bin-' + bin.id"
+                cdkDrag
+                [cdkDragData]="bin"
+                [cdkDragDisabled]="!managingMode() || bin.productCount === 0"
                 class="relative transition-all"
                 [ngClass]="{
                   'ring-2 ring-blue-500 shadow-md animate-pulse': isBinHighlighted(bin),
@@ -354,39 +392,46 @@
       </div>
     </div>
   } @else {
-    <!-- VIEW 2: ZONE VIEW & OVERVIEW (Mặt bằng trực quan chuẩn D:\Code\Projects) -->
+    <!-- VIEW 2: ZONE VIEW & OVERVIEW (Mặt bằng Blueprint trực quan) -->
     <div class="rounded-2xl border border-border/80 dark:border-border-dark bg-surface dark:bg-surface-dark overflow-hidden shadow-xs">
       <div class="flex flex-col lg:flex-row">
-        <!-- Entrance / Cổng kho chính (Hiển thị trực quan ở cạnh trái như D:\Code\Projects) -->
-        <div class="lg:w-12 shrink-0 bg-bg/70 dark:bg-bg-dark/70 border-b lg:border-b-0 lg:border-r border-dashed border-border/80 dark:border-border-dark/80 flex lg:flex-col items-center justify-center gap-2 py-3 px-4 lg:py-6 select-none">
-          <lucide-angular [img]="DoorOpen" class="w-5 h-5 text-muted dark:text-muted-dark" />
+        <!-- Entrance / Cổng kho chính (Loading Bay) -->
+        <div class="lg:w-12 shrink-0 bg-primary/[0.04] dark:bg-primary/10 border-b lg:border-b-0 lg:border-r-2 border-dashed border-primary/35 flex lg:flex-col items-center justify-center gap-2.5 py-3 px-4 lg:py-6 select-none">
+          <div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <lucide-angular [img]="DoorOpen" class="w-4 h-4" />
+          </div>
           <span
-            class="text-[11px] font-bold tracking-wider text-muted dark:text-muted-dark uppercase"
-            style="writing-mode: horizontal-tb;"
+            class="text-[11px] font-bold tracking-[0.14em] text-primary/90 dark:text-primary uppercase whitespace-nowrap lg:[writing-mode:vertical-rl] lg:rotate-180"
           >
-            CỔNG CHÍNH / LỐI VÀO (CỬA NHẬP / XUẤT KHO TRUNG TÂM)
+            CỔNG CHÍNH • NHẬP / XUẤT KHO
           </span>
         </div>
 
-        <!-- Warehouse Zones Grid -->
-        <div class="flex-1 p-5 space-y-6">
+        <!-- Warehouse Zones Blueprint Grid (cdkDropListGroup cho phép kéo-thả xuyên kệ / xuyên phân khu) -->
+        <div
+          class="flex-1 p-5 space-y-6 bg-[#f8fafc] dark:bg-[#0b1120] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px]"
+          cdkDropListGroup
+        >
           <div
-            class="grid gap-6"
-            [ngClass]="viewMode() === 'overview' ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1'"
+            class="grid gap-5"
+            [ngClass]="viewMode() === 'overview' ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-2' : 'grid-cols-1'"
           >
             @for (zone of filteredZones(); track zone.zoneCode) {
-              <div class="rounded-xl border border-border/80 dark:border-border-dark bg-bg/40 dark:bg-bg-dark/40 p-4 space-y-4">
+              <div class="rounded-2xl border border-border/90 dark:border-border-dark bg-surface/95 dark:bg-surface-dark/95 backdrop-blur-xs p-4 space-y-3.5 shadow-xs">
                 <!-- Zone Header -->
-                <div class="flex items-center justify-between border-b border-border/60 dark:border-border-dark/60 pb-2.5">
-                  <div class="flex items-center gap-2">
-                    <span class="w-6 h-6 rounded-md bg-primary text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                <div class="flex items-center justify-between border-b border-border/60 dark:border-border-dark/60 pb-3">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary-dark text-white font-black text-xs flex items-center justify-center shadow-xs shrink-0">
                       {{ zone.zoneCode }}
                     </span>
-                    <div>
-                      <h2 class="text-xs font-bold text-ink dark:text-ink-dark flex items-center gap-1.5">
+                    <div class="min-w-0">
+                      <h2 class="text-sm font-bold text-ink dark:text-ink-dark flex items-center gap-2 truncate">
                         <span>{{ zone.zoneName }}</span>
+                        <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-muted dark:text-muted-dark border border-border/60 dark:border-border-dark shrink-0">
+                          {{ zone.shelves.length }} kệ
+                        </span>
                       </h2>
-                      <p class="text-[11px] text-muted dark:text-muted-dark truncate max-w-xs">{{ zone.description }}</p>
+                      <p class="text-[11px] text-muted dark:text-muted-dark truncate max-w-md">{{ zone.description }}</p>
                     </div>
                   </div>
 
@@ -424,18 +469,23 @@
                 <!-- Shelves within Zone -->
                 <div class="space-y-4">
                   @for (shelf of zone.shelves; track shelf.shelfCode) {
-                    <div class="bg-surface dark:bg-surface-dark border border-border/70 dark:border-border-dark/70 rounded-xl p-3 space-y-2.5 shadow-2xs">
+                    <div class="bg-[#f8fafc] dark:bg-bg-dark/70 border border-border/80 dark:border-border-dark/80 border-t-2 border-t-slate-300 dark:border-t-slate-700 rounded-xl p-3.5 space-y-3">
                       <div class="flex items-center justify-between">
                         <button
                           type="button"
                           (click)="openShelfZoom(zone.zoneCode, shelf.shelfCode)"
                           title="Click để phóng to chi tiết Kệ này"
-                          class="text-xs font-bold text-ink dark:text-ink-dark hover:text-primary transition-colors flex items-center gap-1 cursor-pointer group"
+                          class="text-xs font-bold text-ink dark:text-ink-dark hover:text-primary transition-colors flex items-center gap-2 cursor-pointer group"
                         >
+                          <span class="px-1.5 py-0.5 rounded bg-surface dark:bg-surface-dark border border-border/70 dark:border-border-dark font-mono text-[10px] text-muted dark:text-muted-dark">
+                            #{{ shelf.shelfCode }}
+                          </span>
                           <span>{{ shelf.shelfName }}</span>
-                          <span class="text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity">🔍 Phóng to</span>
+                          <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-primary/10 text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                            Phóng to
+                          </span>
                         </button>
-                        <span class="text-[11px] text-muted dark:text-muted-dark font-mono">
+                        <span class="text-[11px] text-muted dark:text-muted-dark font-mono tabular-nums">
                           {{ shelf.bins.length }} ô
                         </span>
                       </div>
@@ -450,6 +500,7 @@
                         @for (bin of shelf.bins; track bin.id) {
                           @if (isBinVisible(bin)) {
                             <div
+                              [attr.id]="'bin-' + bin.id"
                               cdkDrag
                               [cdkDragData]="bin"
                               [cdkDragDisabled]="!managingMode() || bin.productCount === 0"
@@ -459,28 +510,36 @@
                                 'opacity-40': !bin.isActive
                               }"
                             >
-                              <!-- Bin Box Button -->
+                              <!-- Bin Box Button (Compact in Overview, Full in Zone View) -->
                               <button
                                 type="button"
                                 (click)="openBinDetail(bin)"
-                                class="flex flex-col items-center justify-center rounded-lg p-2 transition-all hover:shadow-xs hover:ring-1 hover:ring-primary/40 cursor-pointer select-none"
-                                [ngClass]="getBinBgClass(bin)"
-                                style="min-width: 5rem; min-height: 4rem;"
+                                [title]="getBinTooltip(bin)"
+                                class="flex flex-col items-center justify-between rounded-xl transition-all hover:-translate-y-0.5 hover:shadow-md hover:ring-1 hover:ring-primary/40 cursor-pointer select-none"
+                                [ngClass]="[getBinBgClass(bin), viewMode() === 'overview' ? 'p-1.5 min-w-[3.75rem] min-h-[3rem]' : 'p-2.5 min-w-[5.5rem] min-h-[4.5rem]']"
                               >
-                                <div class="flex items-center gap-1 mb-0.5">
-                                  <span class="text-xs font-mono font-bold leading-tight">{{ bin.binCode }}</span>
-                                  @if (bin.boxCount > 0) {
-                                    <span class="text-[9px] font-bold px-1 rounded bg-primary/15 text-primary border border-primary/20">
-                                      📦{{ bin.boxCount }}
+                                <div class="flex items-center justify-between w-full gap-1">
+                                  <span class="font-mono font-bold leading-tight" [ngClass]="viewMode() === 'overview' ? 'text-[10px]' : 'text-[11px]'">{{ bin.binCode }}</span>
+                                  @if (bin.boxCount > 0 && viewMode() === 'zone') {
+                                    <span class="inline-flex items-center gap-0.5 text-[9px] font-bold px-1 py-0.2 rounded bg-black/10 dark:bg-white/15">
+                                      <lucide-angular [img]="Boxes" class="w-2.5 h-2.5" />
+                                      {{ bin.boxCount }}
                                     </span>
                                   }
                                 </div>
-                                <span class="text-sm font-bold font-mono leading-none my-0.5">
+                                <span class="font-black font-mono tabular-nums leading-none" [ngClass]="viewMode() === 'overview' ? 'text-xs' : 'text-base my-1'">
                                   {{ bin.productCount }}
                                 </span>
-                                <span class="text-[10px] opacity-75 leading-tight">
-                                  {{ getCapacityPercent(bin) }}%
-                                </span>
+                                @if (viewMode() === 'zone') {
+                                  <div class="w-full space-y-0.5">
+                                    <div class="w-full h-1 rounded-full bg-black/10 dark:bg-white/15 overflow-hidden">
+                                      <div class="h-full rounded-full bg-current opacity-80" [style.width.%]="getCapacityPercent(bin)"></div>
+                                    </div>
+                                    <div class="text-[9px] font-mono tabular-nums opacity-80 leading-none text-right">
+                                      {{ getCapacityPercent(bin) }}%
+                                    </div>
+                                  </div>
+                                }
                               </button>
 
                               <!-- Managing Overlay Controls -->
@@ -545,6 +604,13 @@
                         }
                       </div>
                     </div>
+                    @if (!$last) {
+                      <div class="flex items-center gap-2 px-2 py-0.5 text-[10px] font-medium uppercase tracking-widest text-muted/60 dark:text-muted-dark/60 select-none">
+                        <div class="h-px flex-1 border-t border-dashed border-border/70 dark:border-border-dark/70"></div>
+                        <span>Lối đi xe đẩy</span>
+                        <div class="h-px flex-1 border-t border-dashed border-border/70 dark:border-border-dark/70"></div>
+                      </div>
+                    }
                   }
                 </div>
               </div>

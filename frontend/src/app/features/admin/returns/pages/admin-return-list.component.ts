@@ -13,6 +13,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { LucideAngularModule, Filter, X, Loader2, ExternalLink } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
+import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import {
   HlmTableDirective,
@@ -48,6 +49,8 @@ const TYPE_LABEL: Record<string, string> = {
     RouterLink,
     FormsModule,
     LucideAngularModule,
+    HlmButtonDirective,
+    HlmSelectDirective,
     HlmBadgeDirective,
     HlmTableDirective,
     HlmTableHeaderDirective,
