@@ -20,12 +20,12 @@ export class PromotionService {
     return this.http.get<{ data?: FlashSaleCampaignBackend[] } | FlashSaleCampaignBackend[]>(
       ApiEndpoints.promotion.flashSalesActive
     ).pipe(
-      map((res: any) => {
-        if (res && res.data && Array.isArray(res.data)) {
-          return res.data;
-        }
+      map((res) => {
         if (Array.isArray(res)) {
           return res;
+        }
+        if (res?.data && Array.isArray(res.data)) {
+          return res.data;
         }
         return [];
       }),
@@ -38,12 +38,7 @@ export class PromotionService {
       ApiEndpoints.promotion.validateVoucher,
       { code, orderTotal }
     ).pipe(
-      map((res: any) => {
-        if (res && res.data) {
-          return res.data;
-        }
-        return res;
-      }),
+      map((res) => (res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as VoucherValidationResult))),
       catchError((err) => {
         const message = err.error?.message || 'Mã giảm giá không hợp lệ hoặc đã hết hạn';
         return of({ valid: false, discountAmount: 0, errorMessage: message });
@@ -52,13 +47,13 @@ export class PromotionService {
   }
 
   getAvailableVouchers(): Observable<Voucher[]> {
-    return this.http.get<{ data?: { content?: Voucher[] } } | { content?: Voucher[] }>(
+    return this.http.get<{ data?: { content?: Voucher[] } } | { content?: Voucher[] } | Voucher[]>(
       ApiEndpoints.promotion.vouchers
     ).pipe(
-      map((res: any) => {
-        if (res?.data?.content) return res.data.content;
-        if (res?.content) return res.content;
+      map((res) => {
         if (Array.isArray(res)) return res;
+        if ('data' in res && res.data?.content) return res.data.content;
+        if ('content' in res && res.content) return res.content;
         return [];
       }),
       catchError(() => of([]))

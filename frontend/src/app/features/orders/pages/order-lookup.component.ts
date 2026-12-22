@@ -168,7 +168,7 @@ export class OrderLookupComponent implements OnInit {
           const matches =
             !rawPhone ||
             o.shippingAddress?.phone?.replace(/\D/g, '') === rawPhone ||
-            (o as any).guestPhone?.replace(/\D/g, '') === rawPhone;
+            (o as { guestPhone?: string }).guestPhone?.replace(/\D/g, '') === rawPhone;
 
           if (matches) {
             this.order.set(o);

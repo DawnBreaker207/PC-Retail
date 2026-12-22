@@ -5,7 +5,6 @@ import {
   signal,
   DestroyRef,
   PLATFORM_ID,
-  OnDestroy,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
@@ -21,7 +20,7 @@ import { CheckoutService } from '@core/services/checkout.service';
 import { AuthService } from '@core/auth/auth.service';
 import { getGuestToken } from '@core/utils/guest-token';
 import { CartStore } from '@features/cart/store/cart.store';
-import { CheckoutRequest, PaymentMethod, ShippingAddress } from '@core/models/common.model';
+import { CheckoutRequest, PaymentMethod } from '@core/models/common.model';
 import { switchMap, finalize } from 'rxjs';
 
 @Component({
@@ -38,7 +37,7 @@ import { switchMap, finalize } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './checkout.component.html',
 })
-export class CheckoutComponent implements OnDestroy {
+export class CheckoutComponent {
   private checkoutService = inject(CheckoutService);
   private auth = inject(AuthService);
   private store = inject(CartStore);
@@ -70,10 +69,6 @@ export class CheckoutComponent implements OnDestroy {
         this.router?.navigate(['/cart']);
       }
     });
-  }
-
-  ngOnDestroy() {
-    // cleanup
   }
 
   selectedItems = this.store.selectedItems;

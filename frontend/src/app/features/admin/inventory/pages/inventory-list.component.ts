@@ -183,7 +183,7 @@ export class InventoryListComponent {
       .get<InventoryResponse>(ApiEndpoints.inventory.base, { params })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res: any) => {
+        next: (res: InventoryResponse & { data?: InventoryResponse }) => {
           const list = res?.content || res?.data?.content || [];
           const total = res?.totalElements ?? res?.data?.totalElements ?? list.length;
           this.items.set(list);

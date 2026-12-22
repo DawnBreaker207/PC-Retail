@@ -45,7 +45,7 @@ export class CategoryGridComponent {
     return this.mock.categories.map((cat) => ({
       ...cat,
       iconComponent: this.iconMap[cat.slug] || Layers,
-      productCount: (cat as any).productCount || 10,
+      productCount: (cat as { productCount?: number }).productCount || 10,
     }));
   });
 }

@@ -36,45 +36,59 @@ export const CartStore = signalStore(
   withMethods((store, http = inject(HttpClient), auth = inject(AuthService)) => {
     const isGuest = () => !auth.isAuthenticated();
     const guestParams = () => new HttpParams().set('token', getGuestToken());
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const toItems = (res: any) => {
-      const list = res?.data?.items ?? res?.items ?? (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
+    type RawCartItem = Record<string, unknown>;
+    interface RawCartPayload {
+      items?: RawCartItem[];
+      version?: number | null;
+      data?: { items?: RawCartItem[]; version?: number | null } | RawCartItem[];
+    }
+    const toItems = (res: RawCartPayload | RawCartItem[] | null | undefined) => {
+      const dataField = res && !Array.isArray(res) ? res.data : undefined;
+      const list: RawCartItem[] = Array.isArray(res)
+        ? res
+        : Array.isArray(dataField)
+          ? dataField
+          : (dataField?.items ?? res?.items ?? []);
+      const version =
+        res && !Array.isArray(res)
+          ? ((dataField && !Array.isArray(dataField) ? dataField.version : undefined) ?? res.version ?? null)
+          : null;
       patchState(store, {
-        // API thật trả {skuId, skuName, primaryImageUrl, unitPrice}; mock trả {name, imageUrl, price} — chuẩn hoá 1 chỗ
-        items: (list ?? []).map((i: any) => ({
+        // API thật trả {skuId, skuName, primaryImageUrl, unitPrice}; chuẩn hoá 1 chỗ
+        items: list.map((i) => ({
           skuId: typeof i['skuId'] === 'number' ? i['skuId'] : Number(i['skuId']),
-          name: (i['name'] ?? i['skuName'] ?? '') as string,
-          slug: (i['slug'] ?? '') as string,
-          imageUrl: (i['imageUrl'] ?? i['primaryImageUrl'] ?? '') as string,
+          name: String(i['name'] ?? i['skuName'] ?? ''),
+          slug: String(i['slug'] ?? ''),
+          imageUrl: String(i['imageUrl'] ?? i['primaryImageUrl'] ?? ''),
           price: Math.max(0, Number(i['price'] ?? i['unitPrice'] ?? 0)),
           quantity: Math.max(1, Number(i['quantity'] ?? 1)),
           stock: i['stock'] !== undefined ? Number(i['stock']) : undefined,
-          brandName: (i['brandName'] ?? '') as string,
+          brandName: String(i['brandName'] ?? ''),
           selected: true,
         })) as CartItem[],
-        version: res?.data?.version ?? res?.version ?? null,
+        version,
         isLoading: false,
       });
     };
     const fail = (err: unknown) => {
       const message = (err as { error?: { message?: string } })?.error?.message || (err as Error)?.message || 'Có lỗi xảy ra';
       patchState(store, { isLoading: false, error: message });
-      return of({ items: [], version: undefined });
+      return of({ items: [] as RawCartItem[], version: undefined });
     };
     const loadGuest = () => {
       patchState(store, { isLoading: true, error: null });
-      http.get<any>(ApiEndpoints.cart.guestBase, { params: guestParams() }).pipe(
+      http.get<RawCartPayload | RawCartItem[]>(ApiEndpoints.cart.guestBase, { params: guestParams() }).pipe(
         catchError(fail),
       ).subscribe((res) => toItems(res));
     };
     // POST returns a single item, not the cart — always reload after writing.
     const loadMember = () => {
       patchState(store, { isLoading: true, error: null });
-      http.get<any>(ApiEndpoints.cart.base).pipe(
+      http.get<RawCartPayload | RawCartItem[]>(ApiEndpoints.cart.base).pipe(
         catchError((err) => {
           const msg = (err as { error?: { message?: string } })?.error?.message || (err as Error)?.message || 'Có lỗi xảy ra';
           patchState(store, { isLoading: false, error: msg });
-          return of({ items: [], version: undefined });
+          return of({ items: [] as RawCartItem[], version: undefined });
         }),
       ).subscribe((res) => {
         toItems(res);

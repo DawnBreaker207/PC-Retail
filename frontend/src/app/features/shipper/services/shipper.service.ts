@@ -28,7 +28,7 @@ export class ShipperService {
   }
 
   failed(subOrderId: number, note: string): Observable<SubOrder> {
-    let params = new HttpParams().set('note', note);
+    const params = new HttpParams().set('note', note);
     return this.http.patch<SubOrder>(ApiEndpoints.shipper.failed(subOrderId), {}, { params });
   }
 }

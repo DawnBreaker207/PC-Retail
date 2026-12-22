@@ -4,14 +4,22 @@ import { ApiEndpoints } from '@core/api/api.endpoints';
 import { CheckoutRequest, CheckoutResponse, VnpayInitResponse } from '@core/models/common.model';
 import { map } from 'rxjs';
 
+interface Wrapped<T> {
+  data?: T;
+}
+
+function unwrap<T>(res: T | Wrapped<T>): T {
+  return res && typeof res === 'object' && 'data' in res && res.data !== undefined ? res.data : (res as T);
+}
+
 @Injectable({ providedIn: 'root' })
 export class CheckoutService {
   private http = inject(HttpClient);
 
   checkout(data: CheckoutRequest) {
     const headers = new HttpHeaders().set('Idempotency-Key', data.idempotencyKey);
-    return this.http.post<any>(ApiEndpoints.orders.checkout, data, { headers }).pipe(
-      map(res => (res?.data ?? res) as CheckoutResponse)
+    return this.http.post<CheckoutResponse | Wrapped<CheckoutResponse>>(ApiEndpoints.orders.checkout, data, { headers }).pipe(
+      map(unwrap)
     );
   }
 
@@ -25,8 +33,8 @@ export class CheckoutService {
     installmentProvider?: string;
     installmentMonths?: number;
   }) {
-    return this.http.post<any>(ApiEndpoints.orders.guestCheckout, data).pipe(
-      map(res => (res?.data ?? res) as CheckoutResponse)
+    return this.http.post<CheckoutResponse | Wrapped<CheckoutResponse>>(ApiEndpoints.orders.guestCheckout, data).pipe(
+      map(unwrap)
     );
   }
 
@@ -40,7 +48,7 @@ export class CheckoutService {
   ) {
     const rawMethod = options?.method ?? 'ONLINE';
     const method = rawMethod === 'ONLINE' ? 'VNPAY' : (rawMethod === 'COD' ? 'CASH' : rawMethod);
-    const payload: Record<string, any> = {
+    const payload: Record<string, unknown> = {
       orderId,
       method,
     };
@@ -50,32 +58,32 @@ export class CheckoutService {
     if (options?.installmentMonths) {
       payload['installmentMonths'] = options.installmentMonths;
     }
-    return this.http.post<any>(ApiEndpoints.payment.create, payload).pipe(
-      map(res => (res?.data ?? res) as VnpayInitResponse)
+    return this.http.post<VnpayInitResponse | Wrapped<VnpayInitResponse>>(ApiEndpoints.payment.create, payload).pipe(
+      map(unwrap)
     );
   }
 
   otpChallenge() {
-    return this.http.get<any>(ApiEndpoints.auth.otpChallenge).pipe(
-      map(res => (res?.data ?? res) as { challengeId: string; question: string })
+    return this.http.get<{ challengeId: string; question: string } | Wrapped<{ challengeId: string; question: string }>>(ApiEndpoints.auth.otpChallenge).pipe(
+      map(unwrap)
     );
   }
 
   requestPhoneOtp(phone: string, challengeId: string, challengeAnswer: string) {
-    return this.http.post<any>(
+    return this.http.post<{ sent: boolean; debugCode?: string } | Wrapped<{ sent: boolean; debugCode?: string }>>(
       ApiEndpoints.auth.phoneOtpRequest,
       { phone, challengeId, challengeAnswer },
     ).pipe(
-      map(res => (res?.data ?? res) as { sent: boolean; debugCode?: string })
+      map(unwrap)
     );
   }
 
   verifyPhoneOtp(phone: string, code: string) {
-    return this.http.post<any>(ApiEndpoints.auth.phoneOtpVerify, {
+    return this.http.post<{ verified: boolean } | Wrapped<{ verified: boolean }>>(ApiEndpoints.auth.phoneOtpVerify, {
       phone,
       code,
     }).pipe(
-      map(res => (res?.data ?? res) as { verified: boolean })
+      map(unwrap)
     );
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { tap, Observable, of, catchError, finalize, shareReplay } from 'rxjs';
+import { tap, Observable, finalize, shareReplay } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { User, LoginRequest, AuthResponse, RegisterRequest } from '@core/models/common.model';
 import { safeJsonParse } from '@shared/utils/security.util';
@@ -29,7 +29,13 @@ function decodeJwtUser(token: string): User | null {
     if (parts.length !== 3) return null;
     let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4) b64 += '=';
-    const payload = safeJsonParse<any>(atob(b64), {});
+    const payload = safeJsonParse<{
+      id?: number;
+      role?: string;
+      username?: string;
+      email?: string;
+      sub?: string;
+    }>(atob(b64), {});
     const rawRole: string = payload.role || '';
     let systemRole: User['systemRole'] = 'CUSTOMER';
     if (rawRole.includes('ROLE_ADMIN') || rawRole.includes('ADMIN')) systemRole = 'ADMIN';
@@ -37,7 +43,7 @@ function decodeJwtUser(token: string): User | null {
     return {
       id: payload.id || 1,
       fullName: payload.username?.split('@')[0] || payload.email?.split('@')[0] || 'User',
-      email: payload.email || payload.sub,
+      email: payload.email || payload.sub || '',
       systemRole,
     };
   } catch {
@@ -88,7 +94,7 @@ export class AuthService {
     if (token) {
       this.http
         .post<void>(ApiEndpoints.auth.logout, {}, { headers: { Authorization: `Bearer ${token}` } })
-        .subscribe({ error: () => {} });
+        .subscribe({ error: () => undefined });
     }
   }
 

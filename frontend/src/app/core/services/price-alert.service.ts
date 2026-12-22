@@ -10,19 +10,19 @@ export class PriceAlertService {
 
   subscribe(skuId: number, targetPrice: number, userEmail: string): Observable<void> {
     return this.http
-      .post<any>(ApiEndpoints.priceAlerts.subscribe(skuId), { targetPrice, userEmail })
-      .pipe(map((res) => res?.data ?? res));
+      .post<void | { data?: void }>(ApiEndpoints.priceAlerts.subscribe(skuId), { targetPrice, userEmail })
+      .pipe(map((res) => (res && typeof res === 'object' && 'data' in res ? res.data : res) as void));
   }
 
   unsubscribe(skuId: number): Observable<void> {
     return this.http
-      .delete<any>(ApiEndpoints.priceAlerts.unsubscribe(skuId))
-      .pipe(map((res) => res?.data ?? res));
+      .delete<void | { data?: void }>(ApiEndpoints.priceAlerts.unsubscribe(skuId))
+      .pipe(map((res) => (res && typeof res === 'object' && 'data' in res ? res.data : res) as void));
   }
 
   getMyAlerts(): Observable<PriceAlertDto[]> {
     return this.http
-      .get<any>(ApiEndpoints.priceAlerts.myAlerts)
-      .pipe(map((res) => (Array.isArray(res) ? res : res?.data ?? []) as PriceAlertDto[]));
+      .get<PriceAlertDto[] | { data?: PriceAlertDto[] }>(ApiEndpoints.priceAlerts.myAlerts)
+      .pipe(map((res) => (Array.isArray(res) ? res : res?.data ?? [])));
   }
 }

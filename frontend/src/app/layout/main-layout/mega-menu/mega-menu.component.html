@@ -22,7 +22,7 @@
       </button>
 
       @if (menu.isOpen()) {
-        <div class="fixed inset-0 z-40 bg-black/40 backdrop-blur-2xs" (click)="menu.close()"></div>
+        <div role="presentation" class="fixed inset-0 z-40 bg-black/40 backdrop-blur-2xs" (click)="menu.close()"></div>
         @if (!isHomeRoute()) {
           <div class="absolute top-full left-0 mt-2 z-50 animate-scale-in">
             <app-category-sidebar />

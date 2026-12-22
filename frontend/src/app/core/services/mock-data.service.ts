@@ -1,10 +1,57 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { of, Observable, delay, map, catchError, switchMap } from 'rxjs';
+import { of, Observable, delay, map, catchError } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
 import { Sku, Review, ResponsePage, CursorPage, CursorResult, BlogPost, PromoBanner, HomeSection, SpecChip } from '@core/models/common.model';
 import { MOCK_CATEGORIES, MOCK_BRANDS } from '@core/mocks/category.mock';
 import { MOCK_FLASH_SALE_CAMPAIGN } from '@core/mocks/flash-sale.mock';
+
+interface RawCategory {
+  id: number;
+  name: string;
+  slug: string;
+  children?: unknown[];
+}
+
+interface RawBrand {
+  id: number;
+  name: string;
+  logoUrl?: string;
+}
+
+interface RawSku {
+  id: number;
+  name: string;
+  slug?: string;
+  price?: number | string;
+  originalPrice?: number | string;
+  compareAtPrice?: number | string;
+  imageUrls?: string[];
+  primaryImageUrl?: string;
+  brandName?: string;
+  status?: string;
+  soldCount?: number;
+  categoryName?: string;
+  specs?: unknown;
+  specChips?: SpecChip[];
+  description?: string;
+  warrantyMonths?: number;
+  stockAvailable?: number;
+  rating?: number;
+  reviewCount?: number;
+}
+
+interface ApiEnvelope<T> {
+  data?: T;
+  content?: T;
+  items?: T;
+  totalElements?: number;
+  size?: number;
+  number?: number;
+  nextCursor?: string | null;
+  hasMore?: boolean;
+  hasNext?: boolean;
+}
 
 const CATEGORY_IMAGES: Record<string, string[]> = {
   'laptop-gaming': [
@@ -217,20 +264,20 @@ export class MockDataService {
   }
 
   getCategories(): Observable<typeof MOCK_CATEGORIES> {
-    return this.http.get<any>(ApiEndpoints.catalog.categories).pipe(
+    return this.http.get<ApiEnvelope<RawCategory[]> | RawCategory[]>(ApiEndpoints.catalog.categories).pipe(
       map(res => {
-        const list = res?.data ?? (Array.isArray(res) ? res : []);
-        if (list && list.length > 0) {
-          const mapped = list.map((c: any) => ({
+        const list: RawCategory[] = Array.isArray(res) ? res : (res?.data ?? []);
+        if (list.length > 0) {
+          const mapped = list.map((c) => ({
             id: c.id,
             name: c.name,
             slug: c.slug,
             icon: 'laptop',
             productCount: 10,
             children: c.children || [],
-          }));
-          this.categories = mapped as any;
-          return mapped as any;
+          })) as unknown as typeof MOCK_CATEGORIES;
+          this.categories = mapped;
+          return mapped;
         }
         return this.categories;
       }),
@@ -239,19 +286,19 @@ export class MockDataService {
   }
 
   getBrands(): Observable<typeof MOCK_BRANDS> {
-    return this.http.get<any>(ApiEndpoints.catalog.brands).pipe(
+    return this.http.get<ApiEnvelope<RawBrand[]> | RawBrand[]>(ApiEndpoints.catalog.brands).pipe(
       map(res => {
-        const list = res?.data ?? (Array.isArray(res) ? res : []);
-        if (list && list.length > 0) {
-          const mapped = list.map((b: any) => ({
+        const list: RawBrand[] = Array.isArray(res) ? res : (res?.data ?? []);
+        if (list.length > 0) {
+          const mapped = list.map((b) => ({
             id: b.id,
             name: b.name,
             slug: b.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
             logo: b.logoUrl || '',
             productCount: 5,
-          }));
-          this.brands = mapped as any;
-          return mapped as any;
+          })) as unknown as typeof MOCK_BRANDS;
+          this.brands = mapped;
+          return mapped;
         }
         return this.brands;
       }),
@@ -260,18 +307,21 @@ export class MockDataService {
   }
 
   getProducts(params?: Record<string, string>, specFilters?: Record<string, string[]>): Observable<ResponsePage<Sku>> {
+    void specFilters;
     let httpParams = new HttpParams();
     if (params) {
       for (const [k, v] of Object.entries(params)) {
         if (v) httpParams = httpParams.set(k, v);
       }
     }
-    return this.http.get<any>(ApiEndpoints.catalog.skus, { params: httpParams }).pipe(
+    return this.http.get<ApiEnvelope<RawSku[]> | RawSku[]>(ApiEndpoints.catalog.skus, { params: httpParams }).pipe(
       map(res => {
-        const rawList = res?.data?.content || res?.content || (Array.isArray(res?.data) ? res.data : (Array.isArray(res) ? res : []));
+        const rawList: RawSku[] = Array.isArray(res)
+          ? res
+          : (res?.content ?? (Array.isArray(res?.data) ? res.data : []));
         if (rawList.length > 0) {
-          const mapped: Sku[] = rawList.map((raw: any) => {
-            const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+          const mapped: Sku[] = rawList.map((raw) => {
+            const images = this.sanitizeImages(raw.imageUrls ?? [], raw.primaryImageUrl, raw.categoryName, raw.id || 1);
             const { specs, specChips } = this.extractSpecs(raw.specs);
             return {
               id: raw.id,
@@ -292,9 +342,10 @@ export class MockDataService {
               reviewCount: raw.reviewCount ?? 1,
             };
           });
-          const totalElements = res?.data?.totalElements ?? res?.totalElements ?? mapped.length;
-          const pageSize = res?.data?.size ?? res?.size ?? mapped.length;
-          const pageNumber = res?.data?.number ?? res?.number ?? 1;
+          const env = !Array.isArray(res) ? res : undefined;
+          const totalElements = env?.totalElements ?? mapped.length;
+          const pageSize = env?.size ?? mapped.length;
+          const pageNumber = env?.number ?? 1;
           return {
             content: mapped,
             pagination: { pageNumber, pageSize, totalElements }
@@ -310,8 +361,9 @@ export class MockDataService {
     params?: Record<string, string>,
     specFilters?: Record<string, string[]>,
     after?: string | null,
-    limit: number = 12
+    limit = 12
   ): Observable<CursorResult<Sku>> {
+    void specFilters;
     let httpParams = new HttpParams();
     if (params) {
       for (const [k, v] of Object.entries(params)) {
@@ -325,14 +377,21 @@ export class MockDataService {
     httpParams = httpParams.set('limit', String(limit));
     httpParams = httpParams.set('size', String(limit));
 
-    return this.http.get<any>(ApiEndpoints.catalog.skusFeed, { params: httpParams }).pipe(
-      catchError(() => this.http.get<any>(ApiEndpoints.catalog.skus, { params: httpParams })),
+    type FeedPayload = ApiEnvelope<RawSku[] | ApiEnvelope<RawSku[]>> | RawSku[];
+    return this.http.get<FeedPayload>(ApiEndpoints.catalog.skusFeed, { params: httpParams }).pipe(
+      catchError(() => this.http.get<FeedPayload>(ApiEndpoints.catalog.skus, { params: httpParams })),
       map(res => {
-        const payload = res?.data ?? res;
-        const rawList = payload?.data || payload?.items || payload?.content || (Array.isArray(payload) ? payload : []);
+        const payload = !Array.isArray(res) && res?.data && !Array.isArray(res.data) ? res.data : res;
+        const rawList: RawSku[] = Array.isArray(payload)
+          ? payload
+          : (Array.isArray(payload?.data)
+              ? payload.data
+              : (Array.isArray(payload?.items)
+                  ? payload.items
+                  : (Array.isArray(payload?.content) ? payload.content : [])));
         if (rawList.length > 0) {
-          const mapped: Sku[] = rawList.map((raw: any) => {
-            const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+          const mapped: Sku[] = rawList.map((raw) => {
+            const images = this.sanitizeImages(raw.imageUrls ?? [], raw.primaryImageUrl, raw.categoryName, raw.id || 1);
             const { specs, specChips } = this.extractSpecs(raw.specs);
             return {
               id: raw.id,
@@ -353,8 +412,8 @@ export class MockDataService {
               reviewCount: raw.reviewCount ?? 1,
             };
           });
-          const nextCursor = payload?.nextCursor ?? (mapped.length >= limit ? String(mapped[mapped.length - 1].id) : null);
-          const hasMore = payload?.hasMore ?? payload?.hasNext ?? (nextCursor != null);
+          const nextCursor = (!Array.isArray(payload) ? payload?.nextCursor : undefined) ?? (mapped.length >= limit ? String(mapped[mapped.length - 1].id) : null);
+          const hasMore = (!Array.isArray(payload) ? (payload?.hasMore ?? payload?.hasNext) : undefined) ?? (nextCursor != null);
           return {
             data: mapped,
             nextCursor,
@@ -371,7 +430,7 @@ export class MockDataService {
     params?: Record<string, string>,
     specFilters?: Record<string, string[]>,
     cursor?: number | string | null,
-    size: number = 20
+    size = 20
   ): Observable<CursorPage<Sku>> {
     return this.getProductsFeed(params, specFilters, cursor ? String(cursor) : null, size).pipe(
       map(res => ({
@@ -383,14 +442,14 @@ export class MockDataService {
     );
   }
 
-  sanitizeImages(rawImages: any[], primaryUrl?: string, category?: string, id: number = 1): string[] {
+  sanitizeImages(rawImages: unknown[], primaryUrl?: string, category?: string, id = 1): string[] {
     const pool = CATEGORY_IMAGES[category || ''] || CATEGORY_IMAGES['linh-kien'];
     const inputList = Array.isArray(rawImages) && rawImages.length > 0
       ? rawImages
       : primaryUrl ? [primaryUrl] : [];
 
     const cleaned = inputList
-      .filter((u) => typeof u === 'string' && u.trim().length > 0)
+      .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
       .map((u) => {
         let trimmed = u.trim();
         if (trimmed.startsWith('//')) {
@@ -413,17 +472,18 @@ export class MockDataService {
     return [pool[offset], pool[(offset + 1) % pool.length], pool[(offset + 2) % pool.length]];
   }
 
-  private extractSpecs(rawSpecs: any): { specs: Record<string, string>; specChips: SpecChip[] } {
+  private extractSpecs(rawSpecs: unknown): { specs: Record<string, string>; specChips: SpecChip[] } {
     const result: Record<string, string> = {};
     if (rawSpecs && typeof rawSpecs === 'object') {
-      const source = rawSpecs.raw && typeof rawSpecs.raw === 'object' ? rawSpecs.raw : rawSpecs;
+      const rec = rawSpecs as Record<string, unknown>;
+      const source = rec['raw'] && typeof rec['raw'] === 'object' ? (rec['raw'] as Record<string, unknown>) : rec;
       for (const [k, v] of Object.entries(source)) {
         if (v != null && typeof v !== 'object') {
           result[k] = String(v);
         }
       }
-      if (rawSpecs.facets && typeof rawSpecs.facets === 'object') {
-        for (const [k, v] of Object.entries(rawSpecs.facets)) {
+      if (rec['facets'] && typeof rec['facets'] === 'object') {
+        for (const [k, v] of Object.entries(rec['facets'] as Record<string, unknown>)) {
           if (!result[k] && v != null && typeof v !== 'object') {
             result[k] = String(v);
           }
@@ -437,8 +497,8 @@ export class MockDataService {
     return { specs: result, specChips };
   }
 
-  private mapRawToSku(raw: any, fallbackSlug: string): Sku {
-    const images = this.sanitizeImages(raw.imageUrls, raw.primaryImageUrl, raw.categoryName, raw.id || 1);
+  private mapRawToSku(raw: RawSku, fallbackSlug: string): Sku {
+    const images = this.sanitizeImages(raw.imageUrls ?? [], raw.primaryImageUrl, raw.categoryName, raw.id || 1);
     const { specs, specChips } = this.extractSpecs(raw.specs);
 
     let desc = raw.description;
@@ -469,18 +529,18 @@ export class MockDataService {
   getProduct(slug: string): Observable<Sku | null> {
     const isNum = /^\d+$/.test(slug);
     if (isNum) {
-      return this.http.get<any>(ApiEndpoints.catalog.skuDetail(Number(slug))).pipe(
+      return this.http.get<ApiEnvelope<RawSku> | RawSku>(ApiEndpoints.catalog.skuDetail(Number(slug))).pipe(
         map((res) => {
-          const raw = res?.data ?? res;
+          const raw = res && 'data' in res && res.data ? res.data : (res as RawSku);
           if (!raw || !raw.id) return null;
           return this.mapRawToSku(raw, slug);
         }),
         catchError(() => of(null))
       );
     }
-    return this.http.get<any>(ApiEndpoints.catalog.skuDetailBySlug(slug)).pipe(
+    return this.http.get<ApiEnvelope<RawSku> | RawSku>(ApiEndpoints.catalog.skuDetailBySlug(slug)).pipe(
       map((res) => {
-        const raw = res?.data ?? res;
+        const raw = res && 'data' in res && res.data ? res.data : (res as RawSku);
         if (!raw || !raw.id) return null;
         return this.mapRawToSku(raw, slug);
       }),
@@ -499,18 +559,23 @@ export class MockDataService {
     return of([]);
   }
 
-  getSpecFilterOptions(category?: string): { label: string; values: string[] }[] {
+  getSpecFilterOptions(_category?: string): { label: string; values: string[] }[] {
+    void _category;
     return [
       { label: 'Thương hiệu', values: ['ASUS', 'ACER', 'GIGABYTE', 'MSI', 'DELL', 'HP', 'LENOVO'] },
       { label: 'Bảo hành', values: ['12 tháng', '24 tháng', '36 tháng'] },
     ];
   }
 
-  getProductsByCategory(category: string, limit = 8): Sku[] {
+  getProductsByCategory(_category: string, _limit = 8): Sku[] {
+    void _category;
+    void _limit;
     return [];
   }
 
-  getSectionProducts(subNavSlug?: string, limit = 10): Sku[] {
+  getSectionProducts(_subNavSlug?: string, _limit = 10): Sku[] {
+    void _subNavSlug;
+    void _limit;
     return [];
   }
 

@@ -3,7 +3,6 @@ import {
   inject,
   DestroyRef,
   signal,
-  computed,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { DatePipe, NgClass } from '@angular/common';

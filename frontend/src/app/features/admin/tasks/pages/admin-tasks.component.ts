@@ -325,13 +325,13 @@ export class AdminTasksComponent {
       orders: this.workQueue.getPendingPaymentOrders(),
       returns: this.workQueue.getPendingReturns(),
       lowStock: this.http
-        .get<{ content?: any[] } | any[]>(`${ApiEndpoints.inventory.base}?page=0&size=50`)
+        .get<{ content?: { skuId?: number; skuName?: string; availableQuantity?: number }[] } | { skuId?: number; skuName?: string; availableQuantity?: number }[]>(`${ApiEndpoints.inventory.base}?page=0&size=50`)
         .pipe(
           map((res) => {
             const rows = Array.isArray(res) ? res : (res?.content ?? []);
             return rows
-              .filter((i: any) => (i.availableQuantity ?? 0) < 5)
-              .map((i: any) => ({ skuId: i.skuId, name: i.skuName, stock: i.availableQuantity ?? 0 }));
+              .filter((i) => (i.availableQuantity ?? 0) < 5)
+              .map((i) => ({ skuId: i.skuId ?? 0, name: i.skuName ?? '', stock: i.availableQuantity ?? 0 }));
           }),
           catchError(() => of([] as LowStockRow[])),
         ),

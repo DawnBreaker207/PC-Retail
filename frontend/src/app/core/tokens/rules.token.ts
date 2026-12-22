@@ -2,9 +2,9 @@ import { InjectionToken, Provider } from '@angular/core';
 
 export interface BusinessRuleContext {
   action: string;
-  payload?: any;
+  payload?: unknown;
   userRole?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface BusinessRuleResult {
@@ -29,7 +29,7 @@ export const BUSINESS_RULES = new InjectionToken<BusinessRule[]>('BUSINESS_RULES
 /**
  * Helper to easily provide a business rule into the multi-provider collection.
  */
-export function provideBusinessRule(ruleClass: new (...args: any[]) => BusinessRule): Provider {
+export function provideBusinessRule(ruleClass: new (...args: unknown[]) => BusinessRule): Provider {
   return {
     provide: BUSINESS_RULES,
     useClass: ruleClass,

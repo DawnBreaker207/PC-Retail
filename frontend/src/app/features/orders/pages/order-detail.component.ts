@@ -52,6 +52,13 @@ const STATUS_STEP_MAP: Record<string, number> = {
   DELIVERED: 4,
 };
 
+interface InvoiceInfo {
+  invoiceNumber?: string;
+  buyerName?: string;
+  buyerTaxCode?: string;
+  vatAmount?: number;
+}
+
 @Component({
   selector: 'app-order-detail',
   imports: [
@@ -90,7 +97,7 @@ export class OrderDetailComponent implements OnInit {
   order = signal<Order | null>(null);
   isLoading = signal(false);
   returnInfo = signal<AdminReturnRequest | null>(null);
-  invoiceInfo = signal<any>(null);
+  invoiceInfo = signal<InvoiceInfo | null>(null);
   requestingInvoice = signal(false);
   reviewItem = signal<OrderItem | null>(null);
   cancelDialogOpen = signal(false);
@@ -117,8 +124,8 @@ export class OrderDetailComponent implements OnInit {
       .getOrderDetail(id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: (res: any) => {
-          const item = (res && typeof res === 'object' && 'data' in res && res.data) ? res.data : res;
+        next: (res: Order | { data?: Order }) => {
+          const item = (res && typeof res === 'object' && 'data' in res && res.data ? res.data : res) as Order;
           this.order.set(item);
           this.isLoading.set(false);
           const subId = item?.subOrders?.[0]?.id;
@@ -136,7 +143,7 @@ export class OrderDetailComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         catchError(() => of(null)),
       )
-      .subscribe((inv) => this.invoiceInfo.set(inv));
+      .subscribe((inv) => this.invoiceInfo.set(inv as InvoiceInfo | null));
   }
 
   requestInvoice() {
@@ -149,7 +156,7 @@ export class OrderDetailComponent implements OnInit {
       .subscribe({
         next: (inv) => {
           this.requestingInvoice.set(false);
-          this.invoiceInfo.set(inv);
+          this.invoiceInfo.set(inv as InvoiceInfo | null);
         },
         error: () => {
           this.requestingInvoice.set(false);
@@ -164,7 +171,7 @@ export class OrderDetailComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
         catchError(() => of(null)),
       )
-      .subscribe((res: any) => {
+      .subscribe((res: AdminReturnRequest | { data?: AdminReturnRequest } | null) => {
         const item = (res && typeof res === 'object' && 'data' in res && res.data) ? res.data : res;
         this.returnInfo.set(item as AdminReturnRequest | null);
       });

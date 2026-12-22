@@ -225,7 +225,7 @@
                 @if (inv.buyerTaxCode) {
                   <p>Mã số thuế: <strong class="text-foreground">{{ inv.buyerTaxCode }}</strong></p>
                 }
-                <p>Thuế VAT: {{ inv.vatAmount | currencyFormat }}</p>
+                <p>Thuế VAT: {{ inv.vatAmount ?? 0 | currencyFormat }}</p>
               </div>
             }
           </div>

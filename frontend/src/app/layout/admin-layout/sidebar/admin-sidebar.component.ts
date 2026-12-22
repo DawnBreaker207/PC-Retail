@@ -6,7 +6,6 @@ import { filter } from 'rxjs';
 import { AuthService } from '@core/auth/auth.service';
 import { AdminWorkQueueService } from '@core/services/admin-work-queue.service';
 import { HlmBadgeDirective } from '@shared/ui/badge';
-import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmTooltipDirective } from '@shared/ui/tooltip';
 import {
   LucideAngularModule,
@@ -21,11 +20,12 @@ import {
   ChevronsRight,
   Zap,
   ClipboardList,
+  type LucideIconData,
 } from 'lucide-angular';
 
 export interface AdminNavItem {
   label: string;
-  icon: any;
+  icon: LucideIconData;
   route: string;
   matchPrefixes?: string[];
   badgeKey?: 'returns' | 'orders';
@@ -43,7 +43,6 @@ export interface AdminNavSection {
     NgClass,
     RouterLink,
     HlmBadgeDirective,
-    HlmButtonDirective,
     HlmTooltipDirective,
     LucideAngularModule,
   ],

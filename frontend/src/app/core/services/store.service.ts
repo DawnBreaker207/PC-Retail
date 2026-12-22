@@ -9,8 +9,8 @@ export class StoreService {
   private http = inject(HttpClient);
 
   getStores(region?: string): Observable<StoreDto[]> {
-    return this.http.get<any>(ApiEndpoints.stores.list(region)).pipe(
-      map((res) => (Array.isArray(res) ? res : res?.data ?? []) as StoreDto[]),
+    return this.http.get<StoreDto[] | { data?: StoreDto[] }>(ApiEndpoints.stores.list(region)).pipe(
+      map((res) => (Array.isArray(res) ? res : res?.data ?? [])),
       catchError(() =>
         of([
           {
@@ -55,14 +55,14 @@ export class StoreService {
   }
 
   createStore(req: StoreRequest): Observable<StoreDto> {
-    return this.http.post<any>(ApiEndpoints.stores.admin, req).pipe(
-      map((res) => (res?.data ?? res) as StoreDto)
+    return this.http.post<StoreDto | { data?: StoreDto }>(ApiEndpoints.stores.admin, req).pipe(
+      map((res) => ('data' in res && res.data ? res.data : (res as StoreDto)))
     );
   }
 
   updateStore(id: number, req: StoreRequest): Observable<StoreDto> {
-    return this.http.put<any>(ApiEndpoints.stores.adminDetail(id), req).pipe(
-      map((res) => (res?.data ?? res) as StoreDto)
+    return this.http.put<StoreDto | { data?: StoreDto }>(ApiEndpoints.stores.adminDetail(id), req).pipe(
+      map((res) => ('data' in res && res.data ? res.data : (res as StoreDto)))
     );
   }
 

@@ -9,14 +9,19 @@ import { Observable, of } from 'rxjs';
  * 2. User device does not have 'Save-Data' enabled (Network Information API)
  * 3. Connection is not slow (e.g., 2g/slow-2g)
  */
+interface NetworkInfo {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
 export class SelectivePreloadStrategy implements PreloadingStrategy {
-  preload(route: Route, load: () => Observable<any>): Observable<any> {
+  preload(route: Route, load: () => Observable<unknown>): Observable<unknown> {
     // Check if network connection has Save-Data or slow connection
     if (typeof navigator !== 'undefined') {
-      const connection = (navigator as any).connection;
+      const connection = (navigator as Navigator & { connection?: NetworkInfo }).connection;
       if (connection) {
         if (connection.saveData) {
           return of(null);

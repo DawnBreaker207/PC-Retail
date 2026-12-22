@@ -248,7 +248,8 @@ export class ProductDetailComponent {
     this.showPriceAlertModal.set(true);
   }
 
-  openPreOrderModal(p: Sku) {
+  openPreOrderModal(_p: Sku) {
+    void _p;
     this.preOrderQty.set(1);
     this.preOrderEmail.set(this.auth.currentUser()?.email || '');
     this.showPreOrderModal.set(true);
@@ -271,7 +272,7 @@ export class ProductDetailComponent {
           this.showPriceAlertModal.set(false);
           this.toast.success(`Đã đăng ký theo dõi giá! Chúng tôi sẽ gửi email tới ${email} khi giá giảm.`);
         },
-        error: (err) => {
+        error: () => {
           this.isSubmittingPriceAlert.set(false);
           this.toast.error('Không thể đăng ký cảnh báo giá. Vui lòng đăng nhập hoặc thử lại.');
         },
@@ -295,7 +296,7 @@ export class ProductDetailComponent {
           this.showPreOrderModal.set(false);
           this.toast.success(`Đã đăng ký đặt trước ${qty} sản phẩm thành công!`);
         },
-        error: (err) => {
+        error: () => {
           this.isSubmittingPreOrder.set(false);
           this.toast.error('Không thể gửi yêu cầu đặt trước. Vui lòng đăng nhập hoặc thử lại.');
         },
@@ -413,7 +414,7 @@ export class ProductDetailComponent {
         catchError(() => of([] as number[])),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((rawIds: any) => {
+      .subscribe((rawIds: number[] | { data?: number[] }) => {
         const ids: number[] = Array.isArray(rawIds)
           ? rawIds
           : Array.isArray(rawIds?.data)
@@ -490,7 +491,7 @@ export class ProductDetailComponent {
     const entries: { key: string; value: string }[] = [];
     const seen = new Set<string>();
 
-    const addEntry = (k: string, v: any) => {
+    const addEntry = (k: string, v: unknown) => {
       if (!k) return;
       const keyLower = k.trim().toLowerCase();
       if (keyLower === 'raw' || keyLower === 'facets' || keyLower === 'builder') return;
@@ -505,11 +506,12 @@ export class ProductDetailComponent {
     };
 
     if (p.specs && typeof p.specs === 'object') {
-      const rawObj = (p.specs as any).raw;
+      const specsRecord = p.specs as Record<string, unknown>;
+      const rawObj = specsRecord['raw'];
       if (rawObj && typeof rawObj === 'object') {
         for (const [k, v] of Object.entries(rawObj)) addEntry(k, v);
       }
-      const facetsObj = (p.specs as any).facets;
+      const facetsObj = specsRecord['facets'];
       if (facetsObj && typeof facetsObj === 'object') {
         for (const [k, v] of Object.entries(facetsObj)) addEntry(k, v);
       }

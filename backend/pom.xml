@@ -37,6 +37,7 @@
         <spring-cloud.version>2025.1.4</spring-cloud.version>
         <checkstyle.version>10.21.4</checkstyle.version>
         <checkstyle.plugin.version>3.6.0</checkstyle.plugin.version>
+        <jacoco.version>0.8.13</jacoco.version>
         <checkstyle.suppressions.file>${maven.multiModuleProjectDirectory}/checkstyle-suppressions.xml</checkstyle.suppressions.file>
     </properties>
     <dependencies>
@@ -243,6 +244,25 @@
                         </path>
                     </annotationProcessorPaths>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

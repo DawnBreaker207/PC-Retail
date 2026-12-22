@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { ApiEndpoints } from '@core/api/api.endpoints';
-import { BuilderSlot, BuilderSelection, BuilderValidation, ResponsePage, Sku, BuildTemplate, BuildTemplateDetail } from '@core/models/common.model';
+import { BuilderSlot, BuilderSelection, BuilderValidation, ResponsePage, BuildTemplate, BuildTemplateDetail } from '@core/models/common.model';
 
 export interface BuilderSlotsResponse {
   content: BuilderSlot[];

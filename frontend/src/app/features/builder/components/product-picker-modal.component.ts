@@ -61,7 +61,7 @@ export class ProductPickerModalComponent implements OnInit {
 
   slotType = input.required<string>();
   selected = output<Sku>();
-  close = output<void>();
+  closed = output<void>();
 
   products = signal<Sku[]>([]);
   loading = signal(true);
@@ -152,6 +152,6 @@ export class ProductPickerModalComponent implements OnInit {
   }
 
   onClose() {
-    this.close.emit();
+    this.closed.emit();
   }
 }

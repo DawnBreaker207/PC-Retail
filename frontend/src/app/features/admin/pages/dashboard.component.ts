@@ -26,9 +26,6 @@ import type { EChartsCoreOption } from 'echarts/core';
 import { use, init } from 'echarts/core';
 import {
   HlmCardDirective,
-  HlmCardHeaderDirective,
-  HlmCardTitleDirective,
-  HlmCardContentDirective,
 } from '@shared/ui/card';
 import { HlmBadgeDirective } from '@shared/ui/badge';
 import { HlmButtonDirective } from '@shared/ui/button';
@@ -210,15 +207,28 @@ export class DashboardComponent {
       )
       .pipe(catchError(() => of([])));
 
+    interface DashboardOrderRow {
+      id: number;
+      userId?: number;
+      totalAmount?: number;
+      subOrders?: { status?: string }[];
+      reserveUntil?: string;
+    }
+    interface DashboardInvRow {
+      skuId: number;
+      skuName?: string;
+      availableQuantity?: number;
+      stockQuantity?: number;
+    }
     const orders$ = this.http
-      .get<{ content: any[]; pagination: { totalElements: number } }>(
+      .get<{ content: DashboardOrderRow[]; pagination: { totalElements: number } }>(
         `${ApiEndpoints.staffOrders.base}?page=0&size=10`,
       )
-      .pipe(catchError(() => of({ content: [], pagination: { totalElements: 0 } })));
+      .pipe(catchError(() => of({ content: [] as DashboardOrderRow[], pagination: { totalElements: 0 } })));
 
     const inventory$ = this.http
-      .get<{ data: { content: any[] } }>(`${ApiEndpoints.inventory.base}?page=0&size=50`)
-      .pipe(catchError(() => of({ data: { content: [] } })));
+      .get<{ data: { content: DashboardInvRow[] } }>(`${ApiEndpoints.inventory.base}?page=0&size=50`)
+      .pipe(catchError(() => of({ data: { content: [] as DashboardInvRow[] } })));
 
     forkJoin({
       revList: revenue$,

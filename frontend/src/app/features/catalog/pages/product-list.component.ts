@@ -178,7 +178,7 @@ export class ProductListComponent implements OnDestroy {
     }
   }
 
-  private loadProducts(reset: boolean = true) {
+  private loadProducts(reset = true) {
     if (reset) {
       this.isLoading = true;
       this.products = [];

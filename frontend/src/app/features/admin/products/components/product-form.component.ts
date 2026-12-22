@@ -61,19 +61,19 @@ export class ProductFormComponent implements OnInit {
 
   ngOnInit() {
     this.http
-      .get<any>(ApiEndpoints.catalog.categories)
+      .get<{ id: number; name: string; slug: string }[] | { data?: { id: number; name: string; slug: string }[] }>(ApiEndpoints.catalog.categories)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
-        const list = res?.data ?? (Array.isArray(res) ? res : []);
-        this.categories.set(list.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })));
+        const list = Array.isArray(res) ? res : res?.data ?? [];
+        this.categories.set(list.map((c) => ({ id: c.id, name: c.name, slug: c.slug })));
       });
 
     this.http
-      .get<any>(ApiEndpoints.catalog.brands)
+      .get<{ id: number; name: string }[] | { data?: { id: number; name: string }[] }>(ApiEndpoints.catalog.brands)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
-        const list = res?.data ?? (Array.isArray(res) ? res : []);
-        this.brands.set(list.map((b: any) => ({ id: b.id, name: b.name })));
+        const list = Array.isArray(res) ? res : res?.data ?? [];
+        this.brands.set(list.map((b) => ({ id: b.id, name: b.name })));
       });
 
     const p = this.product();

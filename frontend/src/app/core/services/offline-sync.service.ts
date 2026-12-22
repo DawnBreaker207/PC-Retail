@@ -6,7 +6,7 @@ import { ToastService } from '@core/services/toast.service';
 export interface PendingAction {
   id: string;
   type: string;
-  payload: any;
+  payload: unknown;
   timestamp: number;
 }
 
@@ -49,7 +49,7 @@ export class OfflineSyncService {
     this.toast.warning('Bạn đang ngoại tuyến. Các thao tác sẽ được lưu và đồng bộ khi có mạng.');
   }
 
-  enqueueAction(type: string, payload: any): void {
+  enqueueAction(type: string, payload: unknown): void {
     const action: PendingAction = {
       id: Math.random().toString(36).substring(2, 9),
       type,

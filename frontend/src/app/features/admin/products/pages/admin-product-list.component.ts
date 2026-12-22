@@ -53,8 +53,23 @@ import { Sku } from '@core/models/common.model';
 import { ProductFormComponent } from '../components/product-form.component';
 
 interface SkuResponse {
-  content: Sku[];
-  totalElements: number;
+  id: number;
+  name: string;
+  slug?: string;
+  price?: number | string;
+  originalPrice?: number | string;
+  imageUrls?: string[];
+  primaryImageUrl?: string;
+  brandId?: number;
+  brandName?: string;
+  categoryId?: number;
+  categoryName?: string;
+  status?: string;
+  soldCount?: number;
+  stockAvailable?: number;
+  specs?: Record<string, string>;
+  rating?: number;
+  reviewCount?: number;
 }
 
 @Component({
@@ -142,25 +157,25 @@ export class AdminProductListComponent {
 
   private loadFilters() {
     this.http
-      .get<any>(ApiEndpoints.catalog.categories)
+      .get<{ id: number; name: string; slug: string }[] | { data?: { id: number; name: string; slug: string }[] }>(ApiEndpoints.catalog.categories)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          const list = res?.data ?? (Array.isArray(res) ? res : []);
-          this.categories.set(list.map((c: any) => ({ id: c.id, name: c.name, slug: c.slug })));
+          const list = Array.isArray(res) ? res : res?.data ?? [];
+          this.categories.set(list.map((c) => ({ id: c.id, name: c.name, slug: c.slug })));
         },
-        error: () => {},
+        error: () => undefined,
       });
 
     this.http
-      .get<any>(ApiEndpoints.catalog.brands)
+      .get<{ id: number; name: string }[] | { data?: { id: number; name: string }[] }>(ApiEndpoints.catalog.brands)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          const list = res?.data ?? (Array.isArray(res) ? res : []);
-          this.brands.set(list.map((b: any) => ({ id: b.id, name: b.name })));
+          const list = Array.isArray(res) ? res : res?.data ?? [];
+          this.brands.set(list.map((b) => ({ id: b.id, name: b.name })));
         },
-        error: () => {},
+        error: () => undefined,
       });
   }
 
@@ -210,20 +225,22 @@ export class AdminProductListComponent {
     }
 
     this.http
-      .get<any>(ApiEndpoints.admin.products, { params })
+      .get<{ data?: { content?: SkuResponse[]; pagination?: { totalElements?: number }; totalElements?: number }; content?: SkuResponse[]; pagination?: { totalElements?: number }; totalElements?: number } | SkuResponse[]>(ApiEndpoints.admin.products, { params })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
-          const payload = res?.data ?? res;
-          const content = payload?.content ?? (Array.isArray(payload) ? payload : []);
-          const total = payload?.pagination?.totalElements ?? payload?.totalElements ?? content.length;
+          const payload = !Array.isArray(res) && res?.data ? res.data : res;
+          const content: SkuResponse[] = Array.isArray(payload) ? payload : (payload?.content ?? []);
+          const total = !Array.isArray(payload)
+            ? (payload?.pagination?.totalElements ?? payload?.totalElements ?? content.length)
+            : content.length;
 
           const brandMap = new Map(this.brands().map((b) => [b.id, b.name]));
           const catMap = new Map(this.categories().map((c) => [c.id, c.name]));
 
-          const mapped: Sku[] = content.map((item: any) => {
+          const mapped: Sku[] = content.map((item) => {
             const images = this.mock.sanitizeImages(
-              item.imageUrls,
+              item.imageUrls ?? [],
               item.primaryImageUrl,
               item.categoryName,
               item.id || 1,
@@ -235,8 +252,8 @@ export class AdminProductListComponent {
               price: Number(item.price || 0),
               originalPrice: item.originalPrice ? Number(item.originalPrice) : undefined,
               imageUrls: images,
-              brandName: item.brandName || brandMap.get(item.brandId) || 'DAWN',
-              categoryName: item.categoryName || catMap.get(item.categoryId) || 'Linh kiện',
+              brandName: item.brandName || (item.brandId !== undefined ? brandMap.get(item.brandId) : undefined) || 'DAWN',
+              categoryName: item.categoryName || (item.categoryId !== undefined ? catMap.get(item.categoryId) : undefined) || 'Linh kiện',
               status: item.status || 'ACTIVE',
               soldCount: item.soldCount || 0,
               stockAvailable: item.stockAvailable ?? 10,

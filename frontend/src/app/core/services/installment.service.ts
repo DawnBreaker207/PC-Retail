@@ -9,8 +9,8 @@ export class InstallmentService {
   private http = inject(HttpClient);
 
   getPlans(): Observable<InstallmentPlanDto[]> {
-    return this.http.get<any>(ApiEndpoints.payment.installmentPlans).pipe(
-      map((res) => (Array.isArray(res) ? res : res?.data ?? []) as InstallmentPlanDto[]),
+    return this.http.get<InstallmentPlanDto[] | { data?: InstallmentPlanDto[] }>(ApiEndpoints.payment.installmentPlans).pipe(
+      map((res) => (Array.isArray(res) ? res : res?.data ?? [])),
       catchError(() =>
         of([
           { provider: 'HD_SAISON', displayName: 'HD SAISON', terms: [3, 6, 9, 12], minAmount: 2000000 },

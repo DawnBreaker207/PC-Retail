@@ -2,7 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, map, of } from 'rxjs';
 import { ApiEndpoints } from '@core/api/api.endpoints';
-import { CreateReviewRequest, ResponsePage, Review, SkuRatingSummary } from '@core/models/common.model';
+import { CreateReviewRequest, ResponsePage, SkuRatingSummary } from '@core/models/common.model';
 
 export interface RatingDto {
   id: number;
@@ -29,11 +29,11 @@ export class RatingService {
     return this.http.get<BackendResponse<ResponsePage<RatingDto>> | ResponsePage<RatingDto>>(
       ApiEndpoints.ratings.bySku(skuId, page, size)
     ).pipe(
-      map((res: any) => {
-        if (res && res.data && res.data.content) {
+      map((res) => {
+        if (res && 'data' in res && res.data?.content) {
           return res.data.content;
         }
-        if (res && res.content) {
+        if (res && 'content' in res && res.content) {
           return res.content;
         }
         return [];
@@ -46,11 +46,11 @@ export class RatingService {
     return this.http.get<BackendResponse<SkuRatingSummary> | SkuRatingSummary>(
       ApiEndpoints.ratings.summary(skuId)
     ).pipe(
-      map((res: any) => {
-        if (res && res.data) {
+      map((res) => {
+        if (res && 'data' in res && res.data) {
           return res.data;
         }
-        return res || null;
+        return (res as SkuRatingSummary) || null;
       }),
       catchError(() => of(null))
     );
@@ -68,7 +68,7 @@ export class RatingService {
       ApiEndpoints.ratings.submit,
       payload
     ).pipe(
-      map((res: any) => (res && res.data ? res.data : res))
+      map((res) => (res && 'data' in res && res.data ? res.data : (res as RatingDto)))
     );
   }
 }

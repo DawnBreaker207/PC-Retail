@@ -55,7 +55,7 @@ export class TemplateListComponent {
 
   private loadSuggestions() {
     this.http
-      .get<any[]>(`${ApiEndpoints.ai.buildSuggestions}?limit=3`)
+      .get<{ label: string; totalPrice: number; slots: { type: string; sku: { name: string; price: number } }[] }[]>(`${ApiEndpoints.ai.buildSuggestions}?limit=3`)
       .pipe(catchError(() => of([])), takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
         this.suggestedBuilds.set(res || []);

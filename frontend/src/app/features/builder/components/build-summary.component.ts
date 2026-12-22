@@ -1,7 +1,7 @@
 import { Component, input, output, inject, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
-import { ClipboardModule, CdkCopyToClipboard } from '@angular/cdk/clipboard';
+import { ClipboardModule } from '@angular/cdk/clipboard';
 import {
   LucideAngularModule,
   ShoppingCart,
@@ -19,9 +19,6 @@ import {
   Info,
   ChevronDown,
   ChevronRight,
-  Cpu,
-  Layers,
-  HardDrive,
 } from 'lucide-angular';
 import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmBadgeDirective } from '@shared/ui/badge';

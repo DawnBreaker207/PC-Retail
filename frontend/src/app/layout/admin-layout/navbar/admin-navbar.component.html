@@ -51,11 +51,11 @@
       </button>
 
       @if (notifyMenuOpen()) {
-        <div class="fixed inset-0 z-40" (click)="notifyMenuOpen.set(false)"></div>
+        <div role="presentation" class="fixed inset-0 z-40" (click)="notifyMenuOpen.set(false)"></div>
         <div class="absolute right-0 mt-2 w-80 bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded-2xl shadow-xl p-2 z-50 animate-scale-in">
           <div class="px-3 py-2 border-b border-border/60 dark:border-border-dark/60 flex items-center justify-between">
             <span class="text-xs font-bold text-ink dark:text-ink-dark">Việc cần xử lý</span>
-            <span class="text-[11px] font-mono font-semibold text-primary">{{ notificationCount() }} đang chờ</span>
+            <span class="text-xs font-mono font-semibold text-primary">{{ notificationCount() }} đang chờ</span>
           </div>
 
           <div class="py-1.5 space-y-1">
@@ -165,7 +165,7 @@
       </button>
 
       @if (userMenuOpen()) {
-        <div class="fixed inset-0 z-40" (click)="userMenuOpen.set(false)"></div>
+        <div role="presentation" class="fixed inset-0 z-40" (click)="userMenuOpen.set(false)"></div>
         <div class="absolute right-0 mt-2 w-52 bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded-xl shadow-xl p-1.5 z-50 animate-scale-in">
           <a
             routerLink="/admin"

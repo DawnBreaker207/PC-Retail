@@ -79,11 +79,11 @@ const echartsCore = { init };
     <div class="bg-surface dark:bg-surface-dark rounded-2xl border border-border/80 dark:border-border-dark shadow-2xs p-4 mb-6">
       <div class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
-          <label class="text-xs font-medium text-foreground">Từ ngày:</label>
+          <span class="text-xs font-medium text-foreground">Từ ngày:</span>
           <input hlmInput type="date" [(ngModel)]="fromDate" class="h-9 px-3 text-xs w-36 rounded-xl" />
         </div>
         <div class="flex items-center gap-2">
-          <label class="text-xs font-medium text-foreground">Đến ngày:</label>
+          <span class="text-xs font-medium text-foreground">Đến ngày:</span>
           <input hlmInput type="date" [(ngModel)]="toDate" class="h-9 px-3 text-xs w-36 rounded-xl" />
         </div>
 

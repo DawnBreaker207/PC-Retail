@@ -1,4 +1,4 @@
-import { ErrorHandler, Injectable, inject, NgZone } from '@angular/core';
+import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { ToastService } from '@core/services/toast.service';
 
 /**
@@ -13,9 +13,14 @@ export class GlobalErrorHandler implements ErrorHandler {
   private lastErrorTimestamp = 0;
   private readonly THROTTLE_WINDOW_MS = 2000;
 
-  handleError(error: any): void {
+  handleError(error: unknown): void {
     const now = Date.now();
-    const message = error?.message || (typeof error === 'string' ? error : 'Đã có lỗi bất ngờ xảy ra.');
+    const message =
+      error instanceof Error
+        ? error.message
+        : typeof error === 'string'
+          ? error
+          : 'Đã có lỗi bất ngờ xảy ra.';
 
     // Always log full error trace for debugging and monitoring
     console.error('[GlobalErrorHandler] Uncaught application exception:', error);

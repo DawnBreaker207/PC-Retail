@@ -11,7 +11,6 @@ import {
   ShieldAlert,
   Loader2,
 } from 'lucide-angular';
-import { HlmButtonDirective } from '@shared/ui/button';
 import { HlmInputDirective } from '@shared/ui/input';
 import { HlmSelectDirective } from '@shared/ui/select';
 import { HlmBadgeDirective } from '@shared/ui/badge';

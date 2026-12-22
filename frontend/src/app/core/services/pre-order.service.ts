@@ -10,19 +10,19 @@ export class PreOrderService {
 
   register(skuId: number, quantity: number, userEmail: string): Observable<void> {
     return this.http
-      .post<any>(ApiEndpoints.preOrders.register(skuId), { quantity, userEmail })
-      .pipe(map((res) => res?.data ?? res));
+      .post<void | { data?: void }>(ApiEndpoints.preOrders.register(skuId), { quantity, userEmail })
+      .pipe(map((res) => (res && typeof res === 'object' && 'data' in res ? res.data : res) as void));
   }
 
   cancel(skuId: number): Observable<void> {
     return this.http
-      .delete<any>(ApiEndpoints.preOrders.cancel(skuId))
-      .pipe(map((res) => res?.data ?? res));
+      .delete<void | { data?: void }>(ApiEndpoints.preOrders.cancel(skuId))
+      .pipe(map((res) => (res && typeof res === 'object' && 'data' in res ? res.data : res) as void));
   }
 
   getMyPreOrders(): Observable<PreOrderDto[]> {
     return this.http
-      .get<any>(ApiEndpoints.preOrders.myPreOrders)
-      .pipe(map((res) => (Array.isArray(res) ? res : res?.data ?? []) as PreOrderDto[]));
+      .get<PreOrderDto[] | { data?: PreOrderDto[] }>(ApiEndpoints.preOrders.myPreOrders)
+      .pipe(map((res) => (Array.isArray(res) ? res : res?.data ?? [])));
   }
 }

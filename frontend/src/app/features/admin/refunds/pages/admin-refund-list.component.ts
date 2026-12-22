@@ -121,7 +121,7 @@ export class AdminRefundListComponent {
   loadPendingRefunds() {
     this.loading.set(true);
     this.http
-      .get<any>(ApiEndpoints.returns.pendingRefunds)
+      .get<Refund[] | { data?: Refund[] }>(ApiEndpoints.returns.pendingRefunds)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (res) => {
