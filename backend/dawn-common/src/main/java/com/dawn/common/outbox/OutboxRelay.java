@@ -1,11 +1,14 @@
 package com.dawn.common.outbox;
 
+import com.dawn.common.lock.PostgresAdvisoryLockService;
+import com.dawn.common.persistence.ChunkedPurgeSupport;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.annotation.PreDestroy;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
 import org.apache.kafka.common.serialization.StringSerializer;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -27,8 +30,15 @@ import java.util.concurrent.TimeUnit;
 @ConditionalOnProperty(name = "app.outbox.relay.enabled", havingValue = "true", matchIfMissing = true)
 public class OutboxRelay {
 
+    private static final long OUTBOX_CLEANUP_LOCK_KEY = 7_402_001L;
+    private static final int OUTBOX_RETENTION_DAYS = 7;
+    private static final int OUTBOX_CLEANUP_BATCH_SIZE = 1000;
+    private static final int OUTBOX_CLEANUP_MAX_BATCHES = 50;
+
     private final OutboxRepository outboxRepository;
     private final String bootstrapServers;
+    private ChunkedPurgeSupport chunkedPurgeSupport;
+    private PostgresAdvisoryLockService advisoryLockService;
     private KafkaProducer<String, String> producer;
 
     public OutboxRelay(
@@ -37,6 +47,14 @@ public class OutboxRelay {
             String bootstrapServers) {
         this.outboxRepository = outboxRepository;
         this.bootstrapServers = bootstrapServers;
+    }
+
+    @Autowired(required = false)
+    public void setPersistenceUtilities(
+            ChunkedPurgeSupport chunkedPurgeSupport,
+            PostgresAdvisoryLockService advisoryLockService) {
+        this.chunkedPurgeSupport = chunkedPurgeSupport;
+        this.advisoryLockService = advisoryLockService;
     }
 
     @Transactional
@@ -68,10 +86,33 @@ public class OutboxRelay {
     @Transactional
     @Scheduled(cron = "${app.outbox.relay.cleanup-cron:0 0 3 * * ?}")
     public void cleanupOldPublishedEvents() {
-        Instant threshold = Instant.now().minus(Duration.ofDays(7));
+        if (chunkedPurgeSupport != null && advisoryLockService != null) {
+            boolean acquired = advisoryLockService.executeWithTryLock(OUTBOX_CLEANUP_LOCK_KEY, () -> {
+                int totalDeleted = 0;
+                for (int i = 0; i < OUTBOX_CLEANUP_MAX_BATCHES; i++) {
+                    int deleted = chunkedPurgeSupport.purgeOlderThanDays(
+                            "outbox_events", "id", "published_at",
+                            OUTBOX_RETENTION_DAYS, OUTBOX_CLEANUP_BATCH_SIZE);
+                    totalDeleted += deleted;
+                    if (deleted < OUTBOX_CLEANUP_BATCH_SIZE) {
+                        break;
+                    }
+                }
+                if (totalDeleted > 0) {
+                    log.info("Outbox relay chunk-cleaned {} published events older than {} days",
+                            totalDeleted, OUTBOX_RETENTION_DAYS);
+                }
+            });
+            if (!acquired) {
+                log.debug("Outbox cleanup skipped: advisory lock {} held by another instance", OUTBOX_CLEANUP_LOCK_KEY);
+            }
+            return;
+        }
+        Instant threshold = Instant.now().minus(Duration.ofDays(OUTBOX_RETENTION_DAYS));
         int deleted = outboxRepository.deleteOldPublishedEvents(threshold);
         if (deleted > 0) {
-            log.info("Outbox relay cleaned up {} old published events older than 7 days", deleted);
+            log.info("Outbox relay cleaned up {} old published events older than {} days",
+                    deleted, OUTBOX_RETENTION_DAYS);
         }
     }
 
