@@ -24,6 +24,11 @@ import java.util.concurrent.atomic.AtomicLong;
 @RequiredArgsConstructor
 public class AuthService {
 
+    // Dummy BCrypt hash (cost 10) used when email does not exist to equalize login response time
+    // and prevent timing side-channel account enumeration.
+    private static final String DUMMY_BCRYPT_HASH =
+            "$2a$10$abcdefghijklmnopqrstuu000000000000000000000000000000";
+
     private final UserCredentialRepository userCredentialRepository;
     private final PasswordEncoder passwordEncoder;
     private final TokenService tokenService;
@@ -68,6 +73,7 @@ public class AuthService {
 
         Optional<UserCredential> credOpt = userCredentialRepository.findByEmail(req.email());
         if (credOpt.isEmpty()) {
+            passwordEncoder.matches(req.password(), DUMMY_BCRYPT_HASH);
             accountLockoutService.recordFailedAttempt(identifier);
             if (accountLockoutService.isLocked(identifier)) {
                 throw new ApiException(HttpStatus.LOCKED, "Account is temporarily locked due to 5 consecutive failed login attempts. Please try again after 15 minutes.");
