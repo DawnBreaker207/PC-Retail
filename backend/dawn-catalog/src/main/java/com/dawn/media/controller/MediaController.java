@@ -22,12 +22,14 @@ public class MediaController {
     private final MediaQueryService mediaQueryService;
 
     @PostMapping("/presigned")
+    @PreAuthorize("isAuthenticated()")
     public ResponseObject<PresignedUrlResponse> generatePresignedUrl(
             @RequestBody PresignedUrlRequest request) {
         return ResponseObject.success(mediaQueryService.generatePresignedUrl(request));
     }
 
     @PostMapping("/confirm")
+    @PreAuthorize("isAuthenticated()")
     public ResponseObject<MediaUploadResult> confirmUpload(
             @RequestBody Map<String, String> body) {
         String objectKey = body.get("objectKey");

@@ -31,14 +31,8 @@ func NewAuthMiddleware(v *jwks.Verifier, rdb *redis.Client, extraHosts []string)
 	return &AuthMiddleware{verifier: v, redis: rdb, extraHosts: extraHosts}
 }
 
-// publicExact are paths that match exactly and need no JWT.
+// publicExact are paths that match exactly and need no JWT (any method).
 var publicExact = map[string]bool{
-	"/api/v1/brands":               true,
-	"/api/v1/categories":           true,
-	"/api/v1/skus":                 true,
-	"/api/v1/stores":               true,
-	"/api/v1/articles":             true,
-	"/api/v1/installment":          true,
 	"/api/v1/cart/guest":           true,
 	"/api/v1/orders/guest-checkout": true,
 	"/actuator/health":             true,
@@ -46,35 +40,75 @@ var publicExact = map[string]bool{
 	"/actuator/health/readiness":   true,
 }
 
-// publicPrefixes are path prefixes that need no JWT (any sub-path is also public).
+// publicReadOnlyExact are exact paths that need no JWT only for GET/HEAD.
+var publicReadOnlyExact = map[string]bool{
+	"/api/v1/brands":      true,
+	"/api/v1/categories":  true,
+	"/api/v1/skus":        true,
+	"/api/v1/stores":      true,
+	"/api/v1/articles":    true,
+	"/api/v1/installment": true,
+}
+
+// publicPrefixes are path prefixes that need no JWT (any method).
 var publicPrefixes = []string{
 	"/api/v1/auth/",
-	"/api/v1/brands/",
-	"/api/v1/categories/",
-	"/api/v1/skus/",
-	"/api/v1/stores/",
 	"/api/v1/installment/",
 	"/api/v1/builder/",
-	"/api/v1/articles/",
 	"/api/v1/ai/",
-	"/api/v1/promotion/",
 	"/api/v1/cart/guest/",
 	"/api/v1/payments/callback/",
 	"/api/v1/payments/webhook/",
-	"/api/v1/ratings/",
 	"/api/v1/recommendations/",
 	"/pc-retail/",
 	"/ws/",
 	"/actuator/health/",
 }
 
-func isPublic(path string) bool {
+// publicReadOnlyPrefixes need no JWT only for GET/HEAD requests.
+var publicReadOnlyPrefixes = []string{
+	"/api/v1/brands/",
+	"/api/v1/categories/",
+	"/api/v1/skus/",
+	"/api/v1/stores/",
+	"/api/v1/articles/",
+	"/api/v1/promotion/",
+	"/api/v1/ratings/",
+}
+
+// privateAIPrefixes require JWT even though /api/v1/ai/ is otherwise public.
+var privateAIPrefixes = []string{
+	"/api/v1/ai/fraud/",
+	"/api/v1/ai/embeddings/",
+}
+
+func isPublic(method, path string) bool {
+	for _, prefix := range privateAIPrefixes {
+		if strings.HasPrefix(path, prefix) {
+			return false
+		}
+	}
 	if publicExact[path] {
+		return true
+	}
+	isRead := method == http.MethodGet || method == http.MethodHead
+	if isRead && publicReadOnlyExact[path] {
+		return true
+	}
+	// Keep anonymous SKU view tracking working.
+	if method == http.MethodPost && strings.HasPrefix(path, "/api/v1/skus/") && strings.HasSuffix(path, "/view") {
 		return true
 	}
 	for _, prefix := range publicPrefixes {
 		if strings.HasPrefix(path, prefix) {
 			return true
+		}
+	}
+	if isRead {
+		for _, prefix := range publicReadOnlyPrefixes {
+			if strings.HasPrefix(path, prefix) {
+				return true
+			}
 		}
 	}
 	return false
@@ -131,7 +165,7 @@ func (m *AuthMiddleware) Handle(next http.Handler) http.Handler {
 		r.Header.Set("X-Correlation-Id", correlationID)
 
 		// CORS preflight or public path: forward without JWT verification
-		if r.Method == http.MethodOptions || isPublic(path) {
+		if r.Method == http.MethodOptions || isPublic(r.Method, path) {
 			next.ServeHTTP(w, r)
 			return
 		}
