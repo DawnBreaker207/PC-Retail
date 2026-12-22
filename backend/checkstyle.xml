@@ -1,0 +1,84 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+          "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+          "https://checkstyle.org/dtds/configuration_1_3.dtd">
+
+<!--
+  PC-Retail Backend - Checkstyle Configuration
+  Adapted for Spring Boot 4 / Java 25 (Virtual Threads)
+-->
+<module name="Checker">
+    <property name="charset" value="UTF-8"/>
+    <property name="severity" value="warning"/>
+    <property name="fileExtensions" value="java, properties, xml"/>
+
+    <!-- Exclude Flyway migrations and generated files -->
+    <module name="BeforeExecutionExclusionFileFilter">
+        <property name="fileNamePattern" value=".*[\\/]src[\\/]main[\\/]resources[\\/]db[\\/]migration[\\/].*"/>
+    </module>
+
+    <!-- Suppressions Filter -->
+    <module name="SuppressionFilter">
+        <property name="file" value="${checkstyle.suppressions.file}"/>
+        <property name="optional" value="true"/>
+    </module>
+
+    <module name="FileLength">
+        <property name="max" value="1500"/>
+    </module>
+
+    <module name="NewlineAtEndOfFile"/>
+
+    <module name="TreeWalker">
+        <module name="AvoidNestedBlocks"/>
+        <module name="EmptyBlock">
+            <property name="option" value="text"/>
+        </module>
+        <module name="NeedBraces">
+            <property name="allowSingleLineStatement" value="true"/>
+        </module>
+
+        <module name="OneTopLevelClass"/>
+        <module name="CovariantEquals"/>
+        <module name="DefaultComesLast"/>
+        <module name="EmptyStatement"/>
+        <module name="EqualsHashCode"/>
+        <module name="NoFinalizer"/>
+        <module name="SimplifyBooleanExpression"/>
+        <module name="SimplifyBooleanReturn"/>
+        <module name="StringLiteralEquality"/>
+
+        <!-- Imports -->
+        <module name="AvoidStarImport">
+            <property name="allowClassImports" value="false"/>
+            <property name="allowStaticMemberImports" value="true"/>
+        </module>
+        <module name="IllegalImport"/>
+        <module name="RedundantImport"/>
+        <module name="UnusedImports"/>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="AvoidInlineFQCN"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="^(?!\s*(?:import|package)\b).*\b(?:java|jakarta|org\.springframework|com\.dawn|io\.|tools\.)[a-z0-9_.]*\.[A-Z][A-Za-z0-9_]*"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Import classes at the top of the file instead of using inline fully-qualified names."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="ForbidSuppressWarnings"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="@SuppressWarnings\b"/>
+            <property name="ignoreComments" value="true"/>
+            <property name="message" value="Do not use @SuppressWarnings; fix the underlying type/compiler warning instead."/>
+        </module>
+        <module name="RegexpSinglelineJava">
+            <property name="id" value="ForbidSuppressionComments"/>
+            <property name="severity" value="error"/>
+            <property name="format" value="(?:CHECKSTYLE:OFF|NOSONAR)"/>
+            <property name="ignoreComments" value="false"/>
+            <property name="message" value="Do not disable Checkstyle or Sonar rules with CHECKSTYLE:OFF or NOSONAR."/>
+        </module>
+
+        <module name="ModifierOrder"/>
+        <module name="RedundantModifier"/>
+    </module>
+</module>

@@ -81,7 +81,7 @@
                       <div>
                         <span class="font-medium text-foreground">Doanh nghiệp</span>
                         @if (inv.businessTaxCode) {
-                          <div class="text-[11px] font-mono text-muted-foreground">MST: {{ inv.businessTaxCode }}</div>
+                          <div class="text-xs font-mono text-muted-foreground">MST: {{ inv.businessTaxCode }}</div>
                         }
                       </div>
                     } @else {
@@ -110,7 +110,7 @@
                       'bg-emerald-600 text-white': inv.invoiceStatus === 'ISSUED',
                       'bg-rose-600 text-white': inv.invoiceStatus === 'CANCELLED'
                     }"
-                    class="text-[11px] font-semibold px-2 py-0.5"
+                    class="text-xs font-semibold px-2 py-0.5"
                   >
                     @switch (inv.invoiceStatus) {
                       @case ('PENDING') { Đang xử lý }

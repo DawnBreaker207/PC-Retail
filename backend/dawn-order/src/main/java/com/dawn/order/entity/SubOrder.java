@@ -19,7 +19,8 @@ import java.util.Map;
 
 @Entity
 @Table(name = "sub_order")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

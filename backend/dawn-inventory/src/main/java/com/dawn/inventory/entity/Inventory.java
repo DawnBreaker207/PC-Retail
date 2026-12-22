@@ -13,7 +13,8 @@ import java.time.Instant;
     name = "inventory",
     uniqueConstraints = @UniqueConstraint(columnNames = {"sku_id", "warehouse_id"})
 )
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

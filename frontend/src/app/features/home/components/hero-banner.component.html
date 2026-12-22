@@ -27,7 +27,7 @@
               <img [src]="slide.image" [priority]="i === 0" [attr.loading]="i === 0 ? 'eager' : 'lazy'" appFallbackImage alt="{{ slide.title }}" class="w-full h-full object-cover" />
               <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent"></div>
               <div class="absolute left-0 top-0 bottom-0 flex flex-col justify-center p-4 sm:p-6 xl:p-10 max-w-lg">
-                <p class="text-primary font-bold text-[10px] sm:text-xs tracking-wider uppercase mb-1 sm:mb-2">{{ slide.tag }}</p>
+                <p class="text-primary font-bold text-xs sm:text-xs tracking-wider uppercase mb-1 sm:mb-2">{{ slide.tag }}</p>
                 <h2 class="text-white text-lg sm:text-xl xl:text-3xl font-black leading-tight mb-1 sm:mb-2 tracking-tight line-clamp-2">{{ slide.title }}</h2>
                 <p class="text-white/80 text-xs sm:text-sm mb-3 sm:mb-5 line-clamp-2 leading-relaxed">{{ slide.subtitle }}</p>
                 <a [routerLink]="slide.cta.path" [queryParams]="slide.cta.queryParams" class="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-dark text-white rounded-xl px-4 py-2 sm:px-5 sm:py-2.5 text-xs sm:text-sm font-bold shadow-md shadow-primary/30 hover:shadow-lg transition-all w-fit">
@@ -67,7 +67,7 @@
             <img [src]="banner.imageUrl" loading="lazy" appFallbackImage alt="" class="w-full h-full object-cover group-hover:scale-108 transition-transform duration-500" />
             <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
             <div class="absolute bottom-0 left-0 right-0 p-4">
-              <span class="inline-block px-1.5 py-0.5 rounded bg-primary/90 text-white text-[10px] font-bold uppercase mb-1">Hot</span>
+              <span class="inline-block px-1.5 py-0.5 rounded bg-primary/90 text-white text-xs font-bold uppercase mb-1">Hot</span>
               <p class="text-white text-sm font-bold leading-tight">{{ banner.title }}</p>
               @if (banner.subtitle) {
                 <p class="text-white/75 text-xs mt-0.5 line-clamp-1">{{ banner.subtitle }}</p>

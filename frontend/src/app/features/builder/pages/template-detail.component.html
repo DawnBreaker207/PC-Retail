@@ -44,7 +44,7 @@
                       </div>
                       <span class="text-xs sm:text-sm font-bold text-foreground">{{ slot.slotName }}</span>
                       @if (slot.isRemovable) {
-                        <span class="text-[10px] text-muted dark:text-muted-dark font-normal">(Tùy chọn)</span>
+                        <span class="text-xs text-muted dark:text-muted-dark font-normal">(Tùy chọn)</span>
                       }
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
@@ -88,12 +88,15 @@
                       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 w-full">
                         @for (alt of slot.allowedSkus.slice(0, 3); track alt.id) {
                           <div
+                            role="button"
+                            tabindex="0"
                             class="border border-border/60 dark:border-border-dark/60 rounded-lg p-2 cursor-pointer hover:border-primary/50 transition-colors bg-surface-card"
                             (click)="onProductPicked(alt)"
+                            (keydown.enter)="onProductPicked(alt)"
                           >
                             <img [src]="alt.imageUrls[0]" loading="lazy" appFallbackImage [alt]="alt.name" class="w-full aspect-square object-contain mb-1 bg-bg dark:bg-bg-dark rounded p-1" />
-                            <p class="text-[11px] font-medium text-foreground truncate">{{ alt.name }}</p>
-                            <p class="text-[11px] font-bold text-primary">{{ alt.price | currencyFormat }}</p>
+                            <p class="text-xs font-medium text-foreground truncate">{{ alt.name }}</p>
+                            <p class="text-xs font-bold text-primary">{{ alt.price | currencyFormat }}</p>
                           </div>
                         }
                       </div>

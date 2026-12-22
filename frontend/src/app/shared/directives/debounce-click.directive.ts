@@ -22,13 +22,13 @@ export class DebounceClickDirective implements OnInit {
   private destroyRef = inject(DestroyRef);
   private clicks = new Subject<MouseEvent>();
 
-  debounceTimeMs = input<number>(300, { alias: 'appDebounceTime' });
+  appDebounceTime = input<number>(300);
   debounceClick = output<MouseEvent>({ alias: 'appDebounceClick' });
 
   ngOnInit() {
     this.clicks
       .pipe(
-        debounceTime(this.debounceTimeMs()),
+        debounceTime(this.appDebounceTime()),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((e) => this.debounceClick.emit(e));

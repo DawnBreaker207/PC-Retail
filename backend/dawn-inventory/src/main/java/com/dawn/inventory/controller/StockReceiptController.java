@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -22,7 +24,7 @@ public class StockReceiptController {
 
     @PostMapping
     public StockReceipt create(@RequestBody Map<String, Object> body) {
-        List<StockReceiptItem> receiptItems = new java.util.ArrayList<>();
+        List<StockReceiptItem> receiptItems = new ArrayList<>();
         Object raw = body.get("items");
         if (raw instanceof List<?> list) {
             for (Object o : list) {
@@ -31,7 +33,7 @@ public class StockReceiptController {
                             .skuId(Long.valueOf(String.valueOf(m.get("skuId"))))
                             .quantity(Integer.parseInt(String.valueOf(m.get("quantity"))))
                             .unitCost(m.get("unitCost") == null ? null
-                                    : new java.math.BigDecimal(String.valueOf(m.get("unitCost"))))
+                                    : new BigDecimal(String.valueOf(m.get("unitCost"))))
                             .build();
                     receiptItems.add(item);
                 }

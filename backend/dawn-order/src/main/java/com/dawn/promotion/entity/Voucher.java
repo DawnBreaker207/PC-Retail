@@ -13,7 +13,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "voucher")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

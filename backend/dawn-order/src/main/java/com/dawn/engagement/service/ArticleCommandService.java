@@ -1,7 +1,7 @@
 package com.dawn.engagement.service;
 
 import com.dawn.engagement.entity.Article;
-import com.dawn.engagement.infra.persistence.JpaArticleRepository;
+import com.dawn.engagement.port.out.ArticlePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +12,7 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class ArticleCommandService {
 
-    private final JpaArticleRepository articleRepo;
+    private final ArticlePort articleRepo;
 
     @Transactional
     public Article create(Article a, Long authorId) {

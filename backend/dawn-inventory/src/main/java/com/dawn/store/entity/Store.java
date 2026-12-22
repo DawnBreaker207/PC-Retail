@@ -7,7 +7,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "stores")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

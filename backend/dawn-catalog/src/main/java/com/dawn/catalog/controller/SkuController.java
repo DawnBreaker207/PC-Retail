@@ -5,6 +5,7 @@ import com.dawn.catalog.controller.request.SkuUpdatedRequest;
 import com.dawn.catalog.dto.SkuCompareResponse;
 import com.dawn.catalog.dto.SkuDetailDto;
 import com.dawn.catalog.dto.SkuSummaryDto;
+import com.dawn.catalog.service.CatalogQueryService;
 import com.dawn.catalog.service.SkuCommandService;
 import com.dawn.catalog.service.SkuQueryService;
 import com.dawn.common.event.ClickstreamEvent;
@@ -13,6 +14,7 @@ import com.dawn.common.response.CursorPage;
 import com.dawn.common.response.CursorResult;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
+import java.util.Map;
 import com.dawn.common.security.AuthorizationConstants;
 import com.dawn.common.utils.SecurityUtils;
 import jakarta.validation.Valid;
@@ -26,7 +28,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/skus")
@@ -36,9 +37,9 @@ public class SkuController {
     private final SkuCommandService skuCommandService;
     private final SkuQueryService skuQueryService;
     private final ClickstreamPublisher clickstreamPublisher;
-    private final com.dawn.catalog.repository.CategoryRepository categoryRepository;
+    private final CatalogQueryService catalogQueryService;
 
-    private static final java.util.Map<String, String> SLUG_FALLBACK = java.util.Map.of(
+    private static final Map<String, String> SLUG_FALLBACK = Map.of(
             "tai-nghe", "tai-nghe-gaming",
             "case-nguon-tan", "vo-may-tinh-case",
             "o-cung-ram", "ram",
@@ -56,9 +57,7 @@ public class SkuController {
             return Long.parseLong(category);
         } catch (NumberFormatException e) {
             String targetSlug = SLUG_FALLBACK.getOrDefault(category, category);
-            return categoryRepository.findBySlugAndDeletedAtIsNull(targetSlug)
-                    .map(com.dawn.catalog.entity.Category::getId)
-                    .orElse(null);
+            return catalogQueryService.findCategoryIdBySlug(targetSlug);
         }
     }
 

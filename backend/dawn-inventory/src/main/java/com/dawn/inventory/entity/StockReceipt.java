@@ -1,13 +1,15 @@
 package com.dawn.inventory.entity;
 
 import com.dawn.common.entity.AbstractMappedEntity;
+import java.time.Instant;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "stock_receipt")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
@@ -22,5 +24,5 @@ public class StockReceipt extends AbstractMappedEntity {
     private Long createdBy;
 
     @Column(name = "confirmed_at")
-    private java.time.Instant confirmedAt;
+    private Instant confirmedAt;
 }

@@ -102,7 +102,6 @@ public class CompatibilityEngine {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private void checkIn(Map<String, Object> item, Map<String, Object> holder, String key, String allowedKey,
                          String slot, String code, List<Issue> out) {
         Object v = val(item, key);

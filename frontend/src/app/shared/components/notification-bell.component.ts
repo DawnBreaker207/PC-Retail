@@ -74,7 +74,10 @@ import { AuthService } from '@core/auth/auth.service';
             <div class="divide-y divide-border/40 dark:divide-border-dark/40">
               @for (n of notif.items(); track n.id) {
                 <div
+                  role="button"
+                  tabindex="0"
                   (click)="markRead(n.id)"
+                  (keydown.enter)="markRead(n.id)"
                   class="p-2.5 hover:bg-bg/60 dark:hover:bg-bg-dark/60 rounded-lg cursor-pointer transition-colors"
                 >
                   <p class="text-xs font-semibold text-ink dark:text-ink-dark line-clamp-1">

@@ -64,7 +64,7 @@
               <lucide-icon [img]="step.icon" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></lucide-icon>
             </div>
             <span
-              class="text-[10px] sm:text-xs mt-1.5 sm:mt-2 font-medium text-center line-clamp-1 sm:line-clamp-none"
+              class="text-xs sm:text-xs mt-1.5 sm:mt-2 font-medium text-center line-clamp-1 sm:line-clamp-none"
               [ngClass]="currentStep >= step.index ? 'text-foreground font-semibold' : 'text-muted-foreground'"
             >
               {{ step.title }}
@@ -149,7 +149,7 @@
             <span
               hlmBadge
               variant="outline"
-              class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+              class="px-2.5 py-0.5 rounded-full text-xs font-medium"
               [ngClass]="o.paymentStatus === 'PAID' ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400'"
             >
               {{ o.paymentStatus === 'PAID' ? 'Đã thanh toán' : 'Chưa thanh toán' }}
@@ -195,7 +195,7 @@
                   </div>
                 }
                 @if (sub.deliveryNote) {
-                  <div class="text-[11px] text-destructive bg-destructive/10 p-1.5 rounded mt-1">
+                  <div class="text-xs text-destructive bg-destructive/10 p-1.5 rounded mt-1">
                     <span class="font-bold">Ghi chú giao:</span> {{ sub.deliveryNote }}
                   </div>
                 }
@@ -235,7 +235,7 @@
 
               <div class="relative flex py-1 items-center">
                 <div class="flex-grow border-t border-border/60"></div>
-                <span class="flex-shrink mx-2 text-[10px] text-muted-foreground uppercase">hoặc giao qua hãng</span>
+                <span class="flex-shrink mx-2 text-xs text-muted-foreground uppercase">hoặc giao qua hãng</span>
                 <div class="flex-grow border-t border-border/60"></div>
               </div>
 
@@ -289,7 +289,7 @@
 
 <!-- Assign Shipper Spartan Modal -->
 @if (assignShipperModalOpen()) {
-  <div hlmDialogOverlay (click)="assignShipperModalOpen.set(false)"></div>
+  <div role="presentation" hlmDialogOverlay (click)="assignShipperModalOpen.set(false)"></div>
   <div
     hlmDialogContent
     class="w-full max-w-md p-6 bg-surface dark:bg-surface-dark border border-border/80 shadow-2xl rounded-2xl animate-in fade-in-0 zoom-in-95"
@@ -304,9 +304,9 @@
     </div>
 
     <div class="space-y-3 mb-6">
-      <label class="block text-xs font-semibold text-foreground">
+      <span class="block text-xs font-semibold text-foreground">
         Mã nhân viên Shipper (User ID) <span class="text-destructive">*</span>
-      </label>
+      </span>
       <input
         hlmInput
         type="number"
@@ -315,7 +315,7 @@
         (ngModelChange)="assignShipperId.set($event)"
         class="w-full h-10 text-sm rounded-xl font-mono"
       />
-      <p class="text-[11px] text-muted-foreground">
+      <p class="text-xs text-muted-foreground">
         Shipper sẽ tiếp nhận kiện hàng, tiến hành pickup và cập nhật kết quả giao / thu tiền COD.
       </p>
     </div>

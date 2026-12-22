@@ -5,7 +5,8 @@ import lombok.*;
 
 @Entity
 @Table(name = "stocktake_item")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

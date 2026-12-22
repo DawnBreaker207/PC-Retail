@@ -27,7 +27,7 @@
     <section class="mb-8">
       <div class="flex items-center gap-2 mb-3">
         <h2 class="text-sm font-bold text-foreground">AI đề xuất cấu hình phù hợp</h2>
-        <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">AI</span>
+        <span class="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">AI</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
         @for (build of suggestedBuilds(); track $index) {
@@ -38,7 +38,7 @@
             </div>
             <ul class="space-y-1 flex-1">
               @for (slot of (build.slots || []).slice(0, 4); track $index) {
-                <li class="text-[11px] text-muted-foreground flex gap-1.5">
+                <li class="text-xs text-muted-foreground flex gap-1.5">
                   <span class="font-semibold text-foreground/70 w-16 shrink-0">{{ slot.type }}</span>
                   <span class="truncate">{{ slot.sku?.name || '—' }}</span>
                 </li>
@@ -82,13 +82,13 @@
               <div class="aspect-video bg-bg dark:bg-bg-dark flex items-center justify-center p-6 border-b border-border/50">
                 <div class="text-center">
                   <lucide-icon [img]="MonitorIcon" class="size-12 text-primary mx-auto mb-2" />
-                  <p class="text-[11px] font-bold text-muted dark:text-muted-dark uppercase tracking-wider">DAWN PC Build</p>
+                  <p class="text-xs font-bold text-muted dark:text-muted-dark uppercase tracking-wider">DAWN PC Build</p>
                 </div>
               </div>
               <div class="p-5 pb-0">
                 <div class="flex items-center gap-1.5 mb-2.5 flex-wrap">
                   @for (tag of getTags(tpl.tags); track tag) {
-                    <span hlmBadge variant="secondary" class="text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                    <span hlmBadge variant="secondary" class="text-xs px-2 py-0.5 rounded-md font-semibold">
                       {{ tag }}
                     </span>
                   }

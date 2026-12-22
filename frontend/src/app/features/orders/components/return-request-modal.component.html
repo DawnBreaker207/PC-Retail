@@ -1,4 +1,4 @@
-<div hlmDialogOverlay (click)="closed.emit()"></div>
+<div role="presentation" hlmDialogOverlay (click)="closed.emit()"></div>
 <div
   hlmDialogContent
   class="w-full max-w-xl max-h-[90vh] overflow-y-auto p-6 bg-surface dark:bg-surface-dark border border-border/80 shadow-2xl rounded-2xl animate-in fade-in-0 zoom-in-95"
@@ -23,10 +23,10 @@
     <!-- Reason -->
     <div class="space-y-1.5">
       <div class="flex items-center justify-between">
-        <label hlmLabel class="font-semibold text-foreground">
+        <span hlmLabel class="font-semibold text-foreground">
           Lý do đổi trả / hoàn tiền <span class="text-destructive">*</span>
-        </label>
-        <span class="text-[11px] text-muted dark:text-muted-dark">Hỗ trợ 1 đổi 1 trong 30 ngày</span>
+        </span>
+        <span class="text-xs text-muted dark:text-muted-dark">Hỗ trợ 1 đổi 1 trong 30 ngày</span>
       </div>
       <!-- Quick Reason Pills -->
       <div class="flex flex-wrap gap-1.5 pb-1">
@@ -34,7 +34,7 @@
           <button
             type="button"
             (click)="selectReason(r)"
-            class="px-2.5 py-1 text-[11px] rounded-lg border font-medium transition-all text-left"
+            class="px-2.5 py-1 text-xs rounded-lg border font-medium transition-all text-left"
             [class.bg-primary/10]="reason === r"
             [class.border-primary]="reason === r"
             [class.text-primary]="reason === r"
@@ -62,19 +62,19 @@
         <lucide-icon [img]="CardIcon" class="size-4 text-primary" />
         <span class="font-bold text-xs sm:text-sm text-foreground">Thông tin tài khoản nhận tiền hoàn</span>
       </div>
-      <p class="text-[11px] text-muted dark:text-muted-dark">
+      <p class="text-xs text-muted dark:text-muted-dark">
         Khoản tiền sẽ được chuyển thẳng về tài khoản ngân hàng sau khi nhân viên thẩm định kiện hàng.
       </p>
 
       <!-- Popular Banks Quick Pills -->
       <div class="space-y-1">
-        <label hlmLabel class="text-[11px] font-medium text-muted">Ngân hàng phổ biến</label>
+        <span hlmLabel class="text-xs font-medium text-muted">Ngân hàng phổ biến</span>
         <div class="flex flex-wrap gap-1.5">
           @for (bank of popularBanks; track bank) {
             <button
               type="button"
               (click)="selectBank(bank)"
-              class="px-2.5 py-1 text-[11px] rounded-lg border font-medium transition-all"
+              class="px-2.5 py-1 text-xs rounded-lg border font-medium transition-all"
               [class.bg-primary]="bankName === bank"
               [class.text-white]="bankName === bank"
               [class.border-primary]="bankName === bank"
@@ -90,9 +90,9 @@
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div class="space-y-1">
-          <label hlmLabel class="text-xs font-semibold text-foreground">
+          <span hlmLabel class="text-xs font-semibold text-foreground">
             Tên ngân hàng <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="text"
@@ -105,9 +105,9 @@
         </div>
 
         <div class="space-y-1">
-          <label hlmLabel class="text-xs font-semibold text-foreground">
+          <span hlmLabel class="text-xs font-semibold text-foreground">
             Số tài khoản <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="text"
@@ -120,9 +120,9 @@
         </div>
 
         <div class="sm:col-span-2 space-y-1">
-          <label hlmLabel class="text-xs font-semibold text-foreground">
+          <span hlmLabel class="text-xs font-semibold text-foreground">
             Tên chủ tài khoản (viết hoa không dấu) <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="text"
@@ -138,10 +138,10 @@
 
     <!-- Proof Images -->
     <div class="space-y-2">
-      <label hlmLabel class="font-semibold text-foreground flex items-center justify-between">
+      <span hlmLabel class="font-semibold text-foreground flex items-center justify-between">
         <span>Hình ảnh minh chứng (tối đa 5 ảnh)</span>
-        <span class="text-[11px] text-muted">{{ images.length }}/5 ảnh</span>
-      </label>
+        <span class="text-xs text-muted">{{ images.length }}/5 ảnh</span>
+      </span>
 
       <div class="flex gap-2">
         <input

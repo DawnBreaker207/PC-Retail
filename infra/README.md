@@ -61,13 +61,13 @@ Sử dụng script PowerShell tự động hóa:
 
 ```powershell
 # Build toàn bộ Docker images (:local) và deploy toàn bộ K8s stack
-powershell -File scripts/k8s-local.ps1 -Action up -BuildImages
+powershell -File infra/scripts/k8s-local.ps1 -Action up -BuildImages
 
 # Kiểm tra trạng thái toàn bộ pods, services và ingress
-powershell -File scripts/k8s-local.ps1 -Action status
+powershell -File infra/scripts/k8s-local.ps1 -Action status
 
 # Dỡ bỏ toàn bộ tài nguyên khi cần
-powershell -File scripts/k8s-local.ps1 -Action down
+powershell -File infra/scripts/k8s-local.ps1 -Action down
 ```
 
 ---

@@ -9,7 +9,8 @@ import lombok.experimental.SuperBuilder;
 @Table(name = "wishlist_item", uniqueConstraints = {
         @UniqueConstraint(name = "uq_wishlist_user_sku", columnNames = {"user_id", "sku_id"})
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

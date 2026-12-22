@@ -14,7 +14,7 @@ import com.dawn.order.entity.enums.RefundMethod;
 import com.dawn.order.entity.enums.RefundStatus;
 import com.dawn.order.entity.enums.ReturnStatus;
 import com.dawn.order.entity.enums.SubOrderStatus;
-import com.dawn.order.infra.kafka.NotificationEventPublisher;
+import com.dawn.order.port.out.NotificationEventPort;
 import com.dawn.order.port.out.OrderRepository;
 import com.dawn.order.port.out.RefundRepository;
 import com.dawn.order.port.out.ReturnRequestRepository;
@@ -43,7 +43,7 @@ public class ReturnRequestService {
     private final RefundRepository refundRepo;
     private final SubOrderRepository subOrderRepo;
     private final OrderRepository orderRepo;
-    private final NotificationEventPublisher notificationEventPublisher;
+    private final NotificationEventPort notificationEventPublisher;
     private final ObjectMapper objectMapper;
 
     @Transactional

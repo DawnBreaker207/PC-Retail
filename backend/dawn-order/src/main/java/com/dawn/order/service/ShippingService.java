@@ -3,7 +3,7 @@ package com.dawn.order.service;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.order.entity.ShippingZone;
 import com.dawn.order.entity.enums.FulfillmentType;
-import com.dawn.order.infra.persistence.JpaShippingZoneRepository;
+import com.dawn.order.port.out.ShippingZonePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -16,7 +16,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class ShippingService {
 
-    private final JpaShippingZoneRepository zoneRepo;
+    private final ShippingZonePort zoneRepo;
 
     public BigDecimal resolveFee(FulfillmentType type, Map<String, Object> address) {
         if (type == FulfillmentType.PICKUP) return BigDecimal.ZERO;

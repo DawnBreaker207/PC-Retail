@@ -2,7 +2,7 @@ package com.dawn.engagement.service;
 
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.engagement.entity.Article;
-import com.dawn.engagement.infra.persistence.JpaArticleRepository;
+import com.dawn.engagement.port.out.ArticlePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ArticleQueryService {
 
-    private final JpaArticleRepository articleRepo;
+    private final ArticlePort articleRepo;
 
     @Transactional(readOnly = true)
     public List<Article> listPublished() {

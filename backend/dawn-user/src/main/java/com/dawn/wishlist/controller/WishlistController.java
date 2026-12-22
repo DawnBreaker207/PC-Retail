@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/wishlist")
@@ -31,7 +32,7 @@ public class WishlistController {
     }
 
     @PostMapping
-    public ResponseObject<WishlistItemDto> addItemFromBody(@RequestBody java.util.Map<String, Object> body) {
+    public ResponseObject<WishlistItemDto> addItemFromBody(@RequestBody Map<String, Object> body) {
         Long userId = SecurityUtils.getCurrentUserId();
         Long skuId = Long.valueOf(body.get("skuId").toString());
         return ResponseObject.created(wishlistCommandService.addItem(userId, skuId));

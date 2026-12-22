@@ -10,7 +10,8 @@ import java.time.Instant;
 
 @Entity(name = "RmaRefund")
 @Table(name = "refund")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

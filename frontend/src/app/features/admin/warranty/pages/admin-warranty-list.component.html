@@ -266,7 +266,7 @@
 
 <!-- Spartan Sheet: Update Claim Status Slide-over Drawer -->
 @if (selectedClaim(); as claim) {
-  <div hlmSheetOverlay (click)="closeUpdateModal()"></div>
+  <div role="presentation" hlmSheetOverlay (click)="closeUpdateModal()"></div>
   <div hlmSheetContent side="right" class="w-full sm:max-w-lg bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
     <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
       <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark flex items-center gap-2">
@@ -282,9 +282,9 @@
       <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3.5">
         <!-- Status Select -->
         <div>
-          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          <span class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">
             Trạng thái xử lý <span class="text-destructive">*</span>
-          </label>
+          </span>
           <select
             hlmSelect
             size="sm"
@@ -300,9 +300,9 @@
 
         <!-- Diagnosis Note -->
         <div>
-          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          <span class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">
             Kết quả chẩn đoán kỹ thuật
-          </label>
+          </span>
           <textarea
             hlmTextarea
             rows="3"
@@ -315,9 +315,9 @@
 
         <!-- Resolution -->
         <div>
-          <label class="block text-[11px] font-semibold text-ink dark:text-ink-dark mb-1.5">
+          <span class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">
             Biện pháp giải quyết / Kết quả
-          </label>
+          </span>
           <textarea
             hlmTextarea
             rows="2"

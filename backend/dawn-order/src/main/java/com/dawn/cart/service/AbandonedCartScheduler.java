@@ -1,8 +1,8 @@
 package com.dawn.cart.service;
 
 import com.dawn.cart.entity.CartAbandonNotification;
-import com.dawn.cart.infra.persistence.CartAbandonNotificationRepository;
-import com.dawn.cart.infra.persistence.JpaCartItemRepository;
+import com.dawn.cart.port.out.CartAbandonNotificationPort;
+import com.dawn.cart.port.out.CartItemRepository;
 import tools.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,8 +25,8 @@ public class AbandonedCartScheduler {
     private static final long ABANDON_MINUTES = 30;
     private static final long COOLDOWN_HOURS = 24;
 
-    private final JpaCartItemRepository cartItemRepository;
-    private final CartAbandonNotificationRepository notificationRepository;
+    private final CartItemRepository cartItemRepository;
+    private final CartAbandonNotificationPort notificationRepository;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
 

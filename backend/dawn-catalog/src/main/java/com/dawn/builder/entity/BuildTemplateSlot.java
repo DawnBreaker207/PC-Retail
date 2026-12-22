@@ -13,7 +13,8 @@ import java.util.List;
 @Table(name = "build_template_slot", uniqueConstraints = {
         @UniqueConstraint(name = "uq_template_slot", columnNames = {"template_id", "slot_type"})
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

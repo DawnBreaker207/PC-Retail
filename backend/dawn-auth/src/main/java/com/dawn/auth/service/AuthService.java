@@ -13,6 +13,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
@@ -96,7 +99,7 @@ public class AuthService {
     public TokenResponse refresh(String rawRefreshToken) {
         // We need to find the user by refresh token hash before rotating
         String hash = hashToken(rawRefreshToken);
-        var stored = tokenService.findByHash(hash)
+        var stored = tokenService.findAnyByHash(hash)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid refresh token"));
 
         UserCredential cred = userCredentialRepository.findByUserId(stored.getUserId())
@@ -115,9 +118,9 @@ public class AuthService {
 
     private String hashToken(String raw) {
         try {
-            var digest = java.security.MessageDigest.getInstance("SHA-256");
-            byte[] hash = digest.digest(raw.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            return java.util.Base64.getEncoder().encodeToString(hash);
+            var digest = MessageDigest.getInstance("SHA-256");
+            byte[] hash = digest.digest(raw.getBytes(StandardCharsets.UTF_8));
+            return Base64.getEncoder().encodeToString(hash);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }

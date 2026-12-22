@@ -1,5 +1,6 @@
 package com.dawn.user.controller;
 
+import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.user.controller.request.PhoneOtpRequest;
@@ -49,7 +50,7 @@ public class AuthController {
     public ResponseObject<Map<String, String>> debugPhoneOtp(@PathVariable String phone) {
         String code = phoneOtpService.debugPeek(phone);
         if (code == null) {
-            throw new com.dawn.common.exception.wrapper.ResourceNotFoundException("No OTP for phone");
+            throw new ResourceNotFoundException("No OTP for phone");
         }
         return ResponseObject.success(Map.of("code", code));
     }

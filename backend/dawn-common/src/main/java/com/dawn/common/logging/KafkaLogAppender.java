@@ -4,6 +4,7 @@ import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.classic.spi.ThrowableProxyUtil;
 import ch.qos.logback.core.AppenderBase;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Duration;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -94,7 +95,7 @@ public class KafkaLogAppender extends AppenderBase<ILoggingEvent> {
         if (producer != null) {
             try {
                 producer.flush();
-                producer.close(java.time.Duration.ofSeconds(2));
+                producer.close(Duration.ofSeconds(2));
             } catch (RuntimeException ignored) {
                 // shutdown must not throw
             }

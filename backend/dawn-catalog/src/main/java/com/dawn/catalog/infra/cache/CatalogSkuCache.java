@@ -1,5 +1,6 @@
 package com.dawn.catalog.infra.cache;
 
+import com.dawn.catalog.port.out.CatalogSkuCachePort;
 import com.dawn.common.contract.SkuPriceInfo;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -22,7 +23,7 @@ import java.util.stream.Collectors;
 @Component
 @Slf4j
 @ConditionalOnProperty(name = "app.cache.custom-redis.enabled", havingValue = "true")
-public class CatalogSkuCache {
+public class CatalogSkuCache implements CatalogSkuCachePort {
 
     private static final Duration TTL = Duration.ofMinutes(5);
     private static final String PREFIX = "catalog:sku-details:";
@@ -36,6 +37,7 @@ public class CatalogSkuCache {
         this.objectMapper = objectMapper;
     }
 
+    @Override
     public Optional<Map<Long, SkuPriceInfo>> get(List<Long> skuIds) {
         try {
             String json = redisTemplate.opsForValue().get(key(skuIds));
@@ -50,6 +52,7 @@ public class CatalogSkuCache {
         }
     }
 
+    @Override
     public void put(List<Long> skuIds, Map<Long, SkuPriceInfo> details) {
         try {
             redisTemplate.opsForValue().set(key(skuIds), objectMapper.writeValueAsString(details), TTL);

@@ -26,13 +26,14 @@ import {
   ArrowRight,
   Sparkles,
   Command,
+  type LucideIconData,
 } from 'lucide-angular';
 
 export interface CommandItem {
   id: string;
   title: string;
   description: string;
-  icon: any;
+  icon: LucideIconData;
   category: 'Điều hướng' | 'Quản trị' | 'Công cụ';
   route: string;
   badge?: string;
@@ -48,11 +49,13 @@ export interface CommandItem {
     @if (isOpen()) {
       <!-- Backdrop -->
       <div
+        role="presentation"
         class="fixed inset-0 z-[9999] bg-black/60 backdrop-blur-xs flex items-start justify-center pt-20 px-4 animate-in fade-in duration-150"
         (click)="close()"
       >
         <!-- Modal Dialog Box -->
         <div
+          role="presentation"
           class="w-full max-w-xl bg-card dark:bg-card border border-border/80 dark:border-border-dark rounded-2xl shadow-2xl overflow-hidden text-foreground flex flex-col max-h-[520px] animate-in zoom-in-95 duration-150"
           (click)="$event.stopPropagation()"
         >
@@ -83,7 +86,10 @@ export interface CommandItem {
             } @else {
               @for (item of filteredCommands(); track item.id; let i = $index) {
                 <div
+                  role="button"
+                  tabindex="0"
                   (click)="execute(item)"
+                  (keydown.enter)="execute(item)"
                   (mouseenter)="selectedIndex.set(i)"
                   class="flex items-center justify-between px-3 py-2.5 rounded-xl cursor-pointer transition-colors text-xs"
                   [ngClass]="selectedIndex() === i ? 'bg-primary text-white shadow-2xs font-semibold' : 'hover:bg-muted/40 text-foreground'"

@@ -12,7 +12,8 @@ import java.time.Instant;
 @Table(
         name = "cart_item",
         uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "sku_id"}))
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

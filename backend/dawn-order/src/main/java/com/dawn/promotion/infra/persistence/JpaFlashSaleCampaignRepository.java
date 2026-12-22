@@ -1,6 +1,7 @@
 package com.dawn.promotion.infra.persistence;
 
 import com.dawn.promotion.entity.FlashSaleCampaign;
+import com.dawn.promotion.port.out.FlashSaleCampaignPort;
 import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -11,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 
 @Repository
-public interface JpaFlashSaleCampaignRepository extends JpaRepository<FlashSaleCampaign, Long> {
+public interface JpaFlashSaleCampaignRepository extends JpaRepository<FlashSaleCampaign, Long>, FlashSaleCampaignPort {
 
     @Query("""
             UPDATE FlashSaleCampaign c SET c.status = 'ACTIVE'

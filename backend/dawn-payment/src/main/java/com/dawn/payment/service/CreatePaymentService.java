@@ -8,9 +8,9 @@ import com.dawn.payment.dto.CreatePaymentResult;
 import com.dawn.payment.entity.Payment;
 import com.dawn.payment.entity.enums.PaymentMethod;
 import com.dawn.payment.entity.enums.PaymentResultStatus;
-import com.dawn.payment.infra.gateway.PaymentGatewayRegistry;
 import com.dawn.payment.port.in.CreatePaymentUseCase;
 import com.dawn.common.contract.OrderClientPort;
+import com.dawn.payment.port.out.PaymentGatewayPort;
 import com.dawn.payment.port.out.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class CreatePaymentService implements CreatePaymentUseCase {
 
     private final PaymentRepository paymentRepo;
     private final OrderClientPort orderClient;
-    private final PaymentGatewayRegistry gatewayRegistry;
+    private final PaymentGatewayPort gatewayPort;
 
     @Override
     @Transactional
@@ -52,7 +52,7 @@ public class CreatePaymentService implements CreatePaymentUseCase {
                 .orElse(null);
 
         if (pending != null) {
-            return gatewayRegistry.get(effectiveMethod).createPayment(pending);
+            return gatewayPort.createPayment(effectiveMethod, pending);
         }
 
         BigDecimal amount = orderClient.getOrderTotalAmount(req.orderId());
@@ -71,6 +71,6 @@ public class CreatePaymentService implements CreatePaymentUseCase {
                 .build();
         paymentRepo.save(payment);
 
-        return gatewayRegistry.get(effectiveMethod).createPayment(payment);
+        return gatewayPort.createPayment(effectiveMethod, payment);
     }
 }

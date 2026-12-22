@@ -46,7 +46,7 @@
             <p class="text-sm font-bold text-ink dark:text-ink-dark">Giảm {{ formatDiscount(v) }}</p>
             <p class="text-xs text-muted dark:text-muted-dark mt-0.5 line-clamp-1">{{ v.description }}</p>
           </div>
-          <div class="pt-2 border-t border-primary/20 text-[11px] text-muted dark:text-muted-dark">
+          <div class="pt-2 border-t border-primary/20 text-xs text-muted dark:text-muted-dark">
             Đơn tối thiểu {{ v.minOrder | currencyFormat }} · HSD: {{ v.expiry }}
           </div>
         </div>

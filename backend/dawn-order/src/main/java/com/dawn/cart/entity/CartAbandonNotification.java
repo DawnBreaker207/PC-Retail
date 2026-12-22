@@ -7,7 +7,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "cart_abandon_notifications")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

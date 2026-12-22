@@ -14,9 +14,8 @@ import java.util.List;
 @Service
 public class DeadLetterService {
     private final DeadLetterRepository deadLetterRepository;
-    @SuppressWarnings("rawtypes")
     @Autowired(required = false)
-    private KafkaTemplate kafkaTemplate;
+    private KafkaTemplate<String, String> kafkaTemplate;
 
     public DeadLetterService(DeadLetterRepository deadLetterRepository) {
         this.deadLetterRepository = deadLetterRepository;
@@ -41,7 +40,6 @@ public class DeadLetterService {
     }
 
     @Transactional
-    @SuppressWarnings("unchecked")
     public void replay(Long id) {
         DeadLetterRecord record = deadLetterRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("DLT record not found with id: " + id));

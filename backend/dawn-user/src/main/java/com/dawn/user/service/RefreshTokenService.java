@@ -7,8 +7,8 @@ import com.dawn.user.controller.response.AuthResponse;
 import com.dawn.user.dto.UserMapper;
 import com.dawn.user.entity.RefreshToken;
 import com.dawn.user.entity.User;
-import com.dawn.user.infra.persistence.RefreshTokenRepository;
-import com.dawn.user.infra.persistence.JpaUserRepository;
+import com.dawn.user.port.out.RefreshTokenPort;
+import com.dawn.user.port.out.UserRepository;
 import com.dawn.user.entity.enums.UserStatus;
 import com.dawn.user.util.TokenUtils;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +22,8 @@ import java.time.Instant;
 @RequiredArgsConstructor
 public class RefreshTokenService {
 
-    private final RefreshTokenRepository refreshTokenRepository;
-    private final JpaUserRepository userRepository;
+    private final RefreshTokenPort refreshTokenRepository;
+    private final UserRepository userRepository;
     private final JWTUtils jwtUtils;
 
     @Value("${app.jwtRefreshExpirationsMs:604800000}")

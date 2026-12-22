@@ -72,22 +72,22 @@
                   </span>
                 </div>
               </td>
-              <td hlmTableCell class="text-muted-foreground font-mono text-[11px]">{{ log.entityType }} #{{ log.entityId }}</td>
+              <td hlmTableCell class="text-muted-foreground font-mono text-xs">{{ log.entityType }} #{{ log.entityId }}</td>
               <td hlmTableCell>
                 <div class="font-medium text-foreground">{{ log.actorName }}</div>
-                <div class="text-[10px] text-muted-foreground">Role: {{ log.actorRole }}</div>
+                <div class="text-xs text-muted-foreground">Role: {{ log.actorRole }}</div>
               </td>
               <td hlmTableCell class="text-center">
                 <span
                   hlmBadge
                   variant="outline"
-                  class="px-2 py-0.5 rounded-full text-[10px] font-medium"
+                  class="px-2 py-0.5 rounded-full text-xs font-medium"
                   [ngClass]="log.outcome === 'SUCCESS' ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400'"
                 >
                   {{ log.outcome === 'SUCCESS' ? 'Thành công' : 'Thất bại' }}
                 </span>
               </td>
-              <td hlmTableCell class="text-muted-foreground text-[11px]">{{ log.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td hlmTableCell class="text-muted-foreground text-xs">{{ log.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
             </tr>
 
             @if (expandedId() === log.id) {
@@ -107,9 +107,9 @@
                         <tbody hlmTableBody>
                           @for (field of getDiff(log); track field.key) {
                             <tr hlmTableRow class="border-b border-border/40">
-                              <td hlmTableCell class="py-1.5 font-mono text-[11px] text-foreground">{{ field.key }}</td>
-                              <td hlmTableCell class="py-1.5 text-rose-600 line-through font-mono text-[11px]">{{ field.oldValue }}</td>
-                              <td hlmTableCell class="py-1.5 text-emerald-600 font-semibold font-mono text-[11px]">{{ field.newValue }}</td>
+                              <td hlmTableCell class="py-1.5 font-mono text-xs text-foreground">{{ field.key }}</td>
+                              <td hlmTableCell class="py-1.5 text-rose-600 line-through font-mono text-xs">{{ field.oldValue }}</td>
+                              <td hlmTableCell class="py-1.5 text-emerald-600 font-semibold font-mono text-xs">{{ field.newValue }}</td>
                             </tr>
                           }
                         </tbody>

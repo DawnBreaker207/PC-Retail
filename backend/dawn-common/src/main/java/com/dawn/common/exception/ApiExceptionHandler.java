@@ -1,14 +1,26 @@
 package com.dawn.common.exception;
 
+import io.jsonwebtoken.JwtException;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 import com.dawn.common.exception.payload.ExceptionMessage;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.ZonedDateTime;
 
@@ -69,24 +81,24 @@ public class ApiExceptionHandler {
 
     //  403 Forbidden (Spring Security 6+: AuthorizationDeniedException from @PreAuthorize)
     @ExceptionHandler({
-            org.springframework.security.access.AccessDeniedException.class,
-            org.springframework.security.authorization.AuthorizationDeniedException.class
+            AccessDeniedException.class,
+            AuthorizationDeniedException.class
     })
     public ResponseEntity<ExceptionMessage> handlerAccessDenied(final Exception ex) {
         return buildResponse(HttpStatus.FORBIDDEN, "You don't have permission to access this resource");
     }
 
     //  405 Method Not Allowed
-    @ExceptionHandler(org.springframework.web.HttpRequestMethodNotSupportedException.class)
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ExceptionMessage> handlerMethodNotSupported(
-            final org.springframework.web.HttpRequestMethodNotSupportedException ex) {
+            final HttpRequestMethodNotSupportedException ex) {
         return buildResponse(HttpStatus.METHOD_NOT_ALLOWED, ex.getMessage());
     }
 
     //  400 Missing param / type mismatch
     @ExceptionHandler({
-            org.springframework.web.bind.MissingServletRequestParameterException.class,
-            org.springframework.web.method.annotation.MethodArgumentTypeMismatchException.class
+            MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class
     })
     public ResponseEntity<ExceptionMessage> handlerBadParam(final Exception ex) {
         return buildResponse(DEFAULT_STATUS, ex.getMessage());
@@ -94,8 +106,8 @@ public class ApiExceptionHandler {
 
     //  503 Redis down: fail-closed for writes (reads already fall back to DB in service)
     @ExceptionHandler({
-            org.springframework.data.redis.RedisConnectionFailureException.class,
-            org.springframework.dao.QueryTimeoutException.class
+            RedisConnectionFailureException.class,
+            QueryTimeoutException.class
     })
     public ResponseEntity<ExceptionMessage> handlerRedisDown(final Exception ex) {
         log.error("Redis unavailable", ex);
@@ -103,40 +115,40 @@ public class ApiExceptionHandler {
     }
 
     //  404 route not found (Spring static resource fallback)
-    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ExceptionMessage> handlerNoResource(
-            final org.springframework.web.servlet.resource.NoResourceFoundException ex) {
+            final NoResourceFoundException ex) {
         return buildResponse(HttpStatus.NOT_FOUND, "Not found");
     }
 
     //  400 malformed JSON body (unknown enum, type mismatch, missing field)
-    @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
+    @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ExceptionMessage> handlerNotReadable(
-            final org.springframework.http.converter.HttpMessageNotReadableException ex) {
+            final HttpMessageNotReadableException ex) {
         log.error("Malformed request body", ex);
         return buildResponse(DEFAULT_STATUS, "Malformed request body");
     }
 
     //  409 concurrent write on same row (optimistic-lock retries exhausted) — client should retry
-    @ExceptionHandler(org.springframework.orm.ObjectOptimisticLockingFailureException.class)
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<ExceptionMessage> handlerOptimisticLock(
-            final org.springframework.orm.ObjectOptimisticLockingFailureException ex) {
+            final ObjectOptimisticLockingFailureException ex) {
         log.warn("Concurrent write conflict", ex);
         return buildResponse(HttpStatus.CONFLICT, "Conflict, please retry");
     }
 
     //  400 DB constraint violation (FK/unique) — usually invalid reference id
     // log full stack: root cause is often wrapped in multiple layers (flushed after exception)
-    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ExceptionMessage> handlerDataIntegrity(
-            final org.springframework.dao.DataIntegrityViolationException ex) {
+            final DataIntegrityViolationException ex) {
         log.error("Data integrity violation", ex);
         return buildResponse(DEFAULT_STATUS, "Invalid request: referenced data does not exist");
     }
 
     //  401 Invalid or expired JWT
-    @ExceptionHandler(io.jsonwebtoken.JwtException.class)
-    public ResponseEntity<ExceptionMessage> handleJwtException(final io.jsonwebtoken.JwtException ex) {
+    @ExceptionHandler(JwtException.class)
+    public ResponseEntity<ExceptionMessage> handleJwtException(final JwtException ex) {
         log.warn("Invalid JWT token: {}", ex.getMessage());
         return buildResponse(HttpStatus.UNAUTHORIZED, "Invalid or expired token");
     }

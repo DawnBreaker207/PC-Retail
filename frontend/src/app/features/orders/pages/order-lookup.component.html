@@ -52,9 +52,9 @@
     <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-4">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
         <div>
-          <label class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
+          <span class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
             Mã đơn hàng <span class="text-primary">*</span>
-          </label>
+          </span>
           <div class="relative">
             <input
               hlmInput
@@ -66,9 +66,9 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
+          <span class="block text-xs font-bold text-ink dark:text-ink-dark mb-1.5">
             Số điện thoại đặt hàng <span class="text-primary">*</span>
-          </label>
+          </span>
           <div class="relative">
             <input
               hlmInput
@@ -82,7 +82,7 @@
       </div>
 
       <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
-        <span class="text-[11px] text-muted dark:text-muted-dark flex items-center gap-1.5">
+        <span class="text-xs text-muted dark:text-muted-dark flex items-center gap-1.5">
           <lucide-angular [img]="HelpCircleIcon" class="size-3.5 text-primary" />
           Mã đơn hàng được gửi kèm trong email hoặc SMS xác nhận khi bạn hoàn tất đặt hàng.
         </span>
@@ -164,7 +164,7 @@
                       }
                     </div>
                     <span
-                      class="text-[10px] sm:text-xs font-semibold leading-tight break-words hyphens-auto text-center"
+                      class="text-xs sm:text-xs font-semibold leading-tight break-words hyphens-auto text-center"
                       [class.text-primary]="idx === getStepIndex(firstSub.status)"
                       [class.text-foreground]="idx < getStepIndex(firstSub.status)"
                       [class.text-muted]="idx > getStepIndex(firstSub.status)"
@@ -302,17 +302,17 @@
                     <div>
                       <div class="flex items-center justify-between gap-2 mb-2">
                         @if (isExpired(w.expiresAt)) {
-                          <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">
+                          <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400">
                             <span class="size-1.5 rounded-full bg-rose-500"></span>
                             Hết hạn bảo hành
                           </span>
                         } @else {
-                          <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                          <span class="inline-flex items-center gap-1 text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                             <span class="size-1.5 rounded-full bg-emerald-500"></span>
                             Đang trong hạn bảo hành
                           </span>
                         }
-                        <span class="text-[11px] font-mono text-muted dark:text-muted-dark">{{ w.serialNumber || 'SN: DAWN-' + w.skuId }}</span>
+                        <span class="text-xs font-mono text-muted dark:text-muted-dark">{{ w.serialNumber || 'SN: DAWN-' + w.skuId }}</span>
                       </div>
                       <h4 class="text-xs sm:text-sm font-bold text-ink dark:text-ink-dark mb-1.5 line-clamp-2">
                         {{ w.skuName }}
@@ -325,12 +325,12 @@
 
                     <div class="mt-4 pt-3 border-t border-border/40 flex items-center justify-between">
                       @if (isEligibleOneToOne(w.activatedAt)) {
-                        <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md flex items-center gap-1">
+                        <span class="text-xs font-semibold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md flex items-center gap-1">
                           <lucide-angular [img]="SparklesIcon" class="size-3" />
                           Hỗ trợ 1 đổi 1 ngay
                         </span>
                       } @else {
-                        <span class="text-[11px] text-muted dark:text-muted-dark">Bảo hành tiêu chuẩn chính hãng</span>
+                        <span class="text-xs text-muted dark:text-muted-dark">Bảo hành tiêu chuẩn chính hãng</span>
                       }
                       <button
                         type="button"
@@ -387,21 +387,21 @@
       <lucide-angular [img]="ShieldCheckIcon" class="size-5 text-primary shrink-0 mt-0.5" />
       <div>
         <h4 class="text-xs font-bold text-foreground mb-0.5">Cam kết 100% Chính hãng</h4>
-        <p class="text-[11px] text-muted dark:text-muted-dark">Xuất xứ minh bạch, đầy đủ hóa đơn VAT và bảo hành hãng.</p>
+        <p class="text-xs text-muted dark:text-muted-dark">Xuất xứ minh bạch, đầy đủ hóa đơn VAT và bảo hành hãng.</p>
       </div>
     </div>
     <div class="p-4 rounded-xl bg-surface dark:bg-surface-dark border border-border/60 flex items-start gap-3">
       <lucide-angular [img]="RotateCcwIcon" class="size-5 text-primary shrink-0 mt-0.5" />
       <div>
         <h4 class="text-xs font-bold text-foreground mb-0.5">Đổi trả 1-đổi-1 trong 30 ngày</h4>
-        <p class="text-[11px] text-muted dark:text-muted-dark">Áp dụng cho mọi linh kiện và PC phát sinh lỗi từ nhà sản xuất.</p>
+        <p class="text-xs text-muted dark:text-muted-dark">Áp dụng cho mọi linh kiện và PC phát sinh lỗi từ nhà sản xuất.</p>
       </div>
     </div>
     <div class="p-4 rounded-xl bg-surface dark:bg-surface-dark border border-border/60 flex items-start gap-3">
       <lucide-angular [img]="StoreIcon" class="size-5 text-primary shrink-0 mt-0.5" />
       <div>
         <h4 class="text-xs font-bold text-foreground mb-0.5">Showroom Toàn quốc</h4>
-        <p class="text-[11px] text-muted dark:text-muted-dark">Trực tiếp hỗ trợ kỹ thuật và bảo hành nhanh tại cửa hàng.</p>
+        <p class="text-xs text-muted dark:text-muted-dark">Trực tiếp hỗ trợ kỹ thuật và bảo hành nhanh tại cửa hàng.</p>
       </div>
     </div>
   </div>

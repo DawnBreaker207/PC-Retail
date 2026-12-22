@@ -4,6 +4,7 @@ import com.dawn.common.entity.AuditableEntity;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import java.time.Instant;
 import jakarta.persistence.Table;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -14,7 +15,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "review")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder
@@ -47,5 +49,5 @@ public class Review extends AuditableEntity {
     private String shopReply;
 
     @Column(name = "shop_reply_at")
-    private java.time.Instant shopReplyAt;
+    private Instant shopReplyAt;
 }

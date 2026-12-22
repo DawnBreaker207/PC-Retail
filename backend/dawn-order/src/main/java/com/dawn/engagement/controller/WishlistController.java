@@ -4,6 +4,7 @@ import com.dawn.common.security.AuthorizationConstants;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.engagement.entity.WishlistItem;
 import com.dawn.engagement.service.WishlistCommandService;
+import java.util.Map;
 import com.dawn.engagement.service.WishlistQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -26,7 +27,7 @@ public class WishlistController {
     }
 
     @PostMapping
-    public WishlistItem add(@RequestBody java.util.Map<String, Object> body) {
+    public WishlistItem add(@RequestBody Map<String, Object> body) {
         Long skuId = Long.valueOf(body.get("skuId").toString());
         return wishlistCommandService.addItem(SecurityUtils.getCurrentUserId(), skuId);
     }

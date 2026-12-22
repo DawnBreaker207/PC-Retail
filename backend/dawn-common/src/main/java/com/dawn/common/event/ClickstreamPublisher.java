@@ -1,6 +1,7 @@
 package com.dawn.common.event;
 
 import lombok.extern.slf4j.Slf4j;
+import jakarta.annotation.PreDestroy;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -11,6 +12,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.Duration;
 import java.util.Properties;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Best-effort producer cho clickstream: Kafka chết không được làm hỏng request xem sản phẩm.
@@ -23,7 +25,8 @@ public class ClickstreamPublisher {
     private final ObjectMapper objectMapper;
     private final String bootstrapServers;
     private final String topic;
-    private KafkaProducer<String, String> producer;
+    private final ReentrantLock producerLock = new ReentrantLock();
+    private volatile KafkaProducer<String, String> producer;
 
     public ClickstreamPublisher(
             ObjectMapper objectMapper,
@@ -50,29 +53,43 @@ public class ClickstreamPublisher {
         }
     }
 
-    private synchronized KafkaProducer<String, String> producer() {
-        if (producer == null) {
-            Properties props = new Properties();
-            props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-            props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-            props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
-            props.put(ProducerConfig.ACKS_CONFIG, "1");
-            props.put(ProducerConfig.RETRIES_CONFIG, "0");
-            props.put(ProducerConfig.LINGER_MS_CONFIG, "50");
-            props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, "500");
-            props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, "2000");
-            props.put(ProducerConfig.CLIENT_ID_CONFIG, "dawn-clickstream");
-            producer = new KafkaProducer<>(props);
+    private KafkaProducer<String, String> producer() {
+        KafkaProducer<String, String> current = producer;
+        if (current != null) {
+            return current;
         }
-        return producer;
+        producerLock.lock();
+        try {
+            if (producer == null) {
+                Properties props = new Properties();
+                props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+                props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+                props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, StringSerializer.class.getName());
+                props.put(ProducerConfig.ACKS_CONFIG, "1");
+                props.put(ProducerConfig.RETRIES_CONFIG, "0");
+                props.put(ProducerConfig.LINGER_MS_CONFIG, "50");
+                props.put(ProducerConfig.MAX_BLOCK_MS_CONFIG, "500");
+                props.put(ProducerConfig.DELIVERY_TIMEOUT_MS_CONFIG, "2000");
+                props.put(ProducerConfig.CLIENT_ID_CONFIG, "dawn-clickstream");
+                producer = new KafkaProducer<>(props);
+            }
+            return producer;
+        } finally {
+            producerLock.unlock();
+        }
     }
 
-    @jakarta.annotation.PreDestroy
-    public synchronized void close() {
-        if (producer != null) {
-            producer.flush();
-            producer.close(Duration.ofSeconds(2));
-            producer = null;
+    @PreDestroy
+    public void close() {
+        producerLock.lock();
+        try {
+            if (producer != null) {
+                producer.flush();
+                producer.close(Duration.ofSeconds(2));
+                producer = null;
+            }
+        } finally {
+            producerLock.unlock();
         }
     }
 }

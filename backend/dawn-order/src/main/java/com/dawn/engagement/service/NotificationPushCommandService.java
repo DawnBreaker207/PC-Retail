@@ -2,7 +2,7 @@ package com.dawn.engagement.service;
 
 import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.engagement.entity.Notification;
-import com.dawn.engagement.infra.persistence.JpaNotificationRepository;
+import com.dawn.engagement.port.out.NotificationPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -17,7 +17,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 @Slf4j
 public class NotificationPushCommandService {
 
-    private final JpaNotificationRepository notificationRepo;
+    private final NotificationPort notificationRepo;
     private final SimpMessagingTemplate messaging;
 
     // After checkout commit: persist for offline pull + push via WebSocket.

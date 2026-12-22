@@ -2,7 +2,7 @@ package com.dawn.inventory.service;
 
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
-import com.dawn.inventory.controller.request.StocktakeRequest;
+import com.dawn.inventory.dto.StocktakeRequest;
 import com.dawn.inventory.dto.StocktakeVarianceDto;
 import com.dawn.inventory.entity.Inventory;
 import com.dawn.inventory.entity.Stocktake;

@@ -31,7 +31,7 @@
     >
       <lucide-angular [img]="Warehouse" class="w-4 h-4" />
       <span>Bản đồ kho trực quan</span>
-      <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary">Map</span>
+      <span class="px-1.5 py-0.5 rounded-full text-xs font-bold bg-primary/10 text-primary">Map</span>
     </button>
   </div>
 </div>
@@ -218,7 +218,7 @@
 
 <!-- SPARTAN DIALOG: RESTOCK MODAL (100% Spartan UI) -->
 @if (restockItem(); as item) {
-  <div hlmDialogOverlay (click)="closeRestockModal()"></div>
+  <div role="presentation" hlmDialogOverlay (click)="closeRestockModal()"></div>
   <div hlmDialogContent class="max-w-md bg-surface dark:bg-surface-dark border-border/80 dark:border-border-dark p-6">
     <div hlmDialogHeader class="mb-4">
       <h3 hlmDialogTitle class="text-base font-bold text-ink dark:text-ink-dark">Nhập kho bổ sung</h3>
@@ -274,7 +274,7 @@
 
 <!-- SPARTAN DIALOG: TRANSACTION HISTORY MODAL (100% Spartan UI) -->
 @if (historyItem(); as item) {
-  <div hlmDialogOverlay (click)="closeHistoryModal()"></div>
+  <div role="presentation" hlmDialogOverlay (click)="closeHistoryModal()"></div>
   <div hlmDialogContent class="max-w-xl bg-surface dark:bg-surface-dark border-border/80 dark:border-border-dark p-6">
     <div hlmDialogHeader class="mb-4">
       <h3 hlmDialogTitle class="text-base font-bold text-ink dark:text-ink-dark">Lịch sử giao dịch kho</h3>
@@ -304,12 +304,12 @@
           <tbody hlmTableBody>
             @for (tx of historyTransactions(); track tx.id) {
               <tr hlmTableRow>
-                <td hlmTableCell class="font-mono text-[11px]">{{ tx.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td hlmTableCell class="font-mono text-xs">{{ tx.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
                 <td hlmTableCell>
                   <span
                     hlmBadge
                     [variant]="tx.type === 'IN' ? 'default' : 'secondary'"
-                    class="text-[10px] font-bold"
+                    class="text-xs font-bold"
                   >
                     {{ tx.type === 'IN' ? 'NHẬP' : 'XUẤT' }}
                   </span>

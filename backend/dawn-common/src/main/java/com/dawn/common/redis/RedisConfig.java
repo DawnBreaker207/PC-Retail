@@ -1,6 +1,8 @@
 package com.dawn.common.redis;
 
 
+import io.lettuce.core.ClientOptions;
+import io.lettuce.core.SocketOptions;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -46,10 +48,10 @@ public class RedisConfig {
     @Bean
     @Primary
     public RedisConnectionFactory redisConnectionFactory() {
-        io.lettuce.core.SocketOptions socketOptions = io.lettuce.core.SocketOptions.builder()
+        SocketOptions socketOptions = SocketOptions.builder()
                 .connectTimeout(Duration.ofSeconds(2))
                 .build();
-        io.lettuce.core.ClientOptions clientOptions = io.lettuce.core.ClientOptions.builder()
+        ClientOptions clientOptions = ClientOptions.builder()
                 .socketOptions(socketOptions)
                 .build();
         LettuceClientConfiguration clientConfig = LettuceClientConfiguration.builder()

@@ -25,17 +25,17 @@
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-4">
       <div>
-        <label hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Họ và tên</label>
+        <span hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Họ và tên</span>
         <input hlmInput formControlName="fullName" placeholder="Nhập họ và tên của bạn" class="w-full" />
       </div>
 
       <div>
-        <label hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Số điện thoại</label>
+        <span hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Số điện thoại</span>
         <input hlmInput formControlName="phone" placeholder="Nhập số điện thoại liên hệ" class="w-full" />
       </div>
 
       <div>
-        <label hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Nội dung yêu cầu</label>
+        <span hlmLabel class="block text-xs font-medium text-ink dark:text-ink-dark mb-1.5">Nội dung yêu cầu</span>
         <textarea
           hlmTextarea
           formControlName="content"

@@ -14,7 +14,8 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "flash_sale_item",
         uniqueConstraints = @UniqueConstraint(columnNames = {"campaign_id", "sku_id"}))
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

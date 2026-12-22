@@ -7,6 +7,7 @@ import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -84,7 +85,7 @@ public class MailtrapAdapter implements EmailPort {
             log.debug("Email '{}' send to {}", subject, to);
         } catch (MessagingException ex) {
             log.warn("Failed to send email '{}' to {}: {}", subject, to, ex.getMessage());
-        } catch (org.springframework.mail.MailException ex) {
+        } catch (MailException ex) {
             // SMTP down/timeout: swallowed so the caller's flow is not broken; caller decides retry/DLQ
             log.warn("Mail provider error for '{}' to {}: {}", subject, to, ex.getMessage());
         }

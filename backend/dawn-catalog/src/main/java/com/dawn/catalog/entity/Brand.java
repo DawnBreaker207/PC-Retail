@@ -12,7 +12,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "brand")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

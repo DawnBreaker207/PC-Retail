@@ -80,6 +80,8 @@ app:
     seller-tax-code: ${INVOICE_SELLER_TAX_CODE:}
     seller-address: ${INVOICE_SELLER_ADDRESS:}
     vat-rate: ${INVOICE_VAT_RATE:0.10}
+  ghn:
+    webhook-secret: ${GHN_WEBHOOK_SECRET:}
   jwtCookieName: ${JWT_COOKIE_NAME}
   jwtRefreshCookieName: ${JWT_REFRESH_COOKIE_NAME}
   jwtExpirationsMs: ${JWT_EXPIRATION_MS}

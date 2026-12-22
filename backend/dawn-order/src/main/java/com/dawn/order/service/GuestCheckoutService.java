@@ -4,6 +4,7 @@ import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.message.Message;
+import com.dawn.order.controller.request.CheckoutRequest;
 import com.dawn.common.redis.service.RedisService;
 import com.dawn.order.controller.request.GuestCheckoutRequest;
 import com.dawn.common.contract.CartItemSnapshot;
@@ -116,7 +117,7 @@ public class GuestCheckoutService {
         }
 
         try {
-            var checkoutReq = new com.dawn.order.controller.request.CheckoutRequest(
+            var checkoutReq = new CheckoutRequest(
                     req.idempotencyKey(), req.fulfillmentType(), req.shippingAddress(), null, null,
                     req.resolvedPaymentMethod());
             OrderDto dto = orderCommandService.createOrder(checkoutReq, null,

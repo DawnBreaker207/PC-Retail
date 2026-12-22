@@ -1,4 +1,4 @@
-<div hlmDialogOverlay (click)="closed.emit()"></div>
+<div role="presentation" hlmDialogOverlay (click)="closed.emit()"></div>
 <div
   hlmDialogContent
   class="w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 bg-surface dark:bg-surface-dark border border-border/80 shadow-2xl rounded-2xl animate-in fade-in-0 zoom-in-95"
@@ -35,10 +35,10 @@
     <!-- Budget Selector -->
     <div class="p-4 rounded-xl bg-muted/20 border border-border/60 space-y-3">
       <div class="flex items-center justify-between">
-        <label class="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
           <lucide-icon [img]="SlidersIcon" class="size-4 text-primary"></lucide-icon>
           Ngân sách dự kiến của bạn (VND)
-        </label>
+        </span>
         <span class="text-base font-bold text-primary font-mono">
           {{ budget() | currencyFormat }}
         </span>
@@ -78,13 +78,16 @@
 
     <!-- Use Case Selector -->
     <div class="space-y-2">
-      <label class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
         Nhu cầu sử dụng chính
-      </label>
+      </span>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         @for (item of useCases; track item.value) {
           <div
+            role="button"
+            tabindex="0"
             (click)="useCase.set(item.value)"
+            (keydown.enter)="useCase.set(item.value)"
             class="p-3 rounded-xl border transition-all cursor-pointer flex flex-col justify-between"
             [class.border-primary]="useCase() === item.value"
             [class.bg-primary/5]="useCase() === item.value"
@@ -108,9 +111,9 @@
     <!-- Preferred Brand & Generate Action -->
     <div class="flex flex-col sm:flex-row items-center gap-3 pt-1">
       <div class="w-full sm:flex-1">
-        <label class="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted-foreground block mb-1.5">
           Thương hiệu ưu tiên
-        </label>
+        </span>
         <select
           class="w-full h-10 px-3 rounded-lg border border-input bg-background text-foreground text-xs focus:outline-none focus:ring-2 focus:ring-ring"
           [ngModel]="preferBrand()"
@@ -159,7 +162,7 @@
                 [class.text-foreground]="selectedIndex() !== $index"
               >
                 Phương án {{ $index + 1 }}
-                <span class="text-[10px] opacity-80">({{ build.totalPrice | currencyFormat }})</span>
+                <span class="text-xs opacity-80">({{ build.totalPrice | currencyFormat }})</span>
               </button>
             }
           </div>
@@ -186,7 +189,7 @@
               @for (comp of curBuild.components; track comp.skuId) {
                 <div class="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-muted/40 transition-colors text-xs">
                   <div class="flex items-center gap-2 min-w-0">
-                    <span hlmBadge variant="secondary" class="font-bold text-[10px] uppercase w-20 shrink-0 text-center">
+                    <span hlmBadge variant="secondary" class="font-bold text-xs uppercase w-20 shrink-0 text-center">
                       {{ comp.slotType }}
                     </span>
                     <span class="font-medium text-foreground truncate" [title]="comp.name">

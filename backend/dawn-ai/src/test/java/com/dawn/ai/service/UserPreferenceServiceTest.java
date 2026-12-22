@@ -1,7 +1,7 @@
 package com.dawn.ai.service;
 
 import com.dawn.ai.entity.UserPreference;
-import com.dawn.ai.infra.persistence.JpaUserPreferenceRepository;
+import com.dawn.ai.port.out.UserPreferenceRepository;
 import com.dawn.common.event.ClickstreamEvent;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 class UserPreferenceServiceTest {
 
     @Mock
-    JpaUserPreferenceRepository repository;
+    UserPreferenceRepository repository;
 
     @Test
     @DisplayName("record: cộng dồn trọng số danh mục + giá trung bình")

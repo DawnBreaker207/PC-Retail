@@ -12,7 +12,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "return_request")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

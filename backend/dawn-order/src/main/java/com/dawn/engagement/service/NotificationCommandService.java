@@ -1,7 +1,7 @@
 package com.dawn.engagement.service;
 
 import com.dawn.engagement.entity.Notification;
-import com.dawn.engagement.infra.persistence.JpaNotificationRepository;
+import com.dawn.engagement.port.out.NotificationPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,7 +12,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NotificationCommandService {
 
-    private final JpaNotificationRepository notificationRepo;
+    private final NotificationPort notificationRepo;
 
     @Transactional
     public Notification markRead(Long id) {

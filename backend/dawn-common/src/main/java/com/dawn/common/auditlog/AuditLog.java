@@ -8,7 +8,8 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "audit_logs")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

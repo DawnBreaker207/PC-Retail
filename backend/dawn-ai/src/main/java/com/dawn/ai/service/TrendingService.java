@@ -4,6 +4,7 @@ import com.dawn.common.event.ClickstreamEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -99,7 +100,7 @@ public class TrendingService {
     }
 
     private void mergeZSet(String key, Map<String, Double> combined, double weight) {
-        Set<org.springframework.data.redis.core.ZSetOperations.TypedTuple<String>> tuples =
+        Set<ZSetOperations.TypedTuple<String>> tuples =
                 redis.opsForZSet().reverseRangeWithScores(key, 0, -1);
         if (tuples == null) return;
         for (var tuple : tuples) {

@@ -1,6 +1,7 @@
 package com.dawn.rma.controller;
 
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.rma.entity.ReturnRequest;
 import com.dawn.rma.port.in.QueryReturnUseCase;
@@ -31,11 +32,12 @@ public class ReturnController {
             subOrderId = Long.valueOf(body.get("subOrderId").toString());
         }
         if (subOrderId == null) {
-            throw new com.dawn.common.exception.wrapper.InvalidRequestException("subOrderId is required");
+            throw new InvalidRequestException("subOrderId is required");
         }
         String reason = (String) body.getOrDefault("reason", "");
-        @SuppressWarnings("unchecked")
-        List<String> images = (List<String>) body.getOrDefault("images", List.of());
+        List<String> images = body.get("images") instanceof List<?> rawImages
+                ? rawImages.stream().map(String::valueOf).toList()
+                : List.of();
         return returnCommandService.request(subOrderId, userId, reason, images);
     }
 

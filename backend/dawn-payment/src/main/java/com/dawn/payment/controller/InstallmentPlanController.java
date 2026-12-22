@@ -1,7 +1,7 @@
 package com.dawn.payment.controller;
 
 import com.dawn.payment.dto.InstallmentPlanDto;
-import com.dawn.payment.infra.installment.InstallmentProperties;
+import com.dawn.payment.port.in.QueryInstallmentPlansUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -14,16 +14,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InstallmentPlanController {
 
-    private final InstallmentProperties props;
+    private final QueryInstallmentPlansUseCase queryInstallmentPlansUseCase;
 
     @GetMapping("/plans")
     public List<InstallmentPlanDto> getPlans() {
-        return props.providers().entrySet().stream()
-                .map(e -> new InstallmentPlanDto(
-                        e.getKey(),
-                        e.getValue().displayName(),
-                        e.getValue().terms(),
-                        e.getValue().minAmount()))
-                .toList();
+        return queryInstallmentPlansUseCase.getPlans();
     }
 }

@@ -1,5 +1,6 @@
 package com.dawn.tax.controller;
 
+import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.utils.SecurityUtils;
@@ -36,7 +37,7 @@ public class TaxController {
                 .stream()
                 .filter(i -> i.getId().equals(invoiceId))
                 .findFirst()
-                .orElseThrow(() -> new com.dawn.common.exception.wrapper.ResourceNotFoundException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Invoice not found: " + invoiceId));
         return ResponseObject.success(TaxInvoiceDto.from(invoice));
     }

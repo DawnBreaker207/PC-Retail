@@ -5,6 +5,7 @@ import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.exception.wrapper.UnauthorizedException;
 import com.dawn.common.message.Message;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.dawn.user.controller.request.*;
 import com.dawn.user.controller.response.AuthResponse;
 import com.dawn.user.controller.response.RegisterInitResponse;
@@ -54,7 +55,7 @@ public class AuthService implements RegisterUseCase, LoginUseCase, TokenRefreshU
 
         try {
             userRepository.save(user);
-        } catch (org.springframework.dao.DataIntegrityViolationException dup) {
+        } catch (DataIntegrityViolationException dup) {
             // concurrent check-then-insert race: return 409 instead of 500
             throw new ConflictException(Message.User.EMAIL_ALREADY_USED);
         }

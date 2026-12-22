@@ -6,6 +6,7 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import java.security.PrivateKey;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -100,7 +101,7 @@ public class JWTUtils {
                 .compact();
     }
 
-    private java.security.PrivateKey privateKey() {
+    private PrivateKey privateKey() {
         if (keyProvider.privateKey() == null) {
             throw new IllegalStateException("This service has no JWT private key; token signing is auth-service only");
         }

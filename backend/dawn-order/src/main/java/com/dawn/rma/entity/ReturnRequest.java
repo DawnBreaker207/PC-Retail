@@ -12,7 +12,8 @@ import java.util.List;
 
 @Entity(name = "RmaReturnRequest")
 @Table(name = "return_request")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

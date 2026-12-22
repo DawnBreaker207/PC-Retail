@@ -2,6 +2,7 @@ package com.dawn.common.utils;
 
 import com.dawn.common.exception.wrapper.UnauthorizedException;
 import com.dawn.common.message.Message;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -51,7 +52,7 @@ public class SecurityUtils {
     }
 
     /** IP client sau nginx (X-Forwarded-For) — dùng cho rate limit, không tin tuyệt đối. */
-    public static String getCurrentClientIp(jakarta.servlet.http.HttpServletRequest req) {
+    public static String getCurrentClientIp(HttpServletRequest req) {
         if (req == null) return "unknown";
         String forwarded = req.getHeader("X-Forwarded-For");
         if (forwarded != null && !forwarded.isBlank()) {

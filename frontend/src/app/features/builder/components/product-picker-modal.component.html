@@ -1,6 +1,6 @@
 <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
   <!-- Backdrop -->
-  <div class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" (click)="onClose()"></div>
+  <div role="presentation" class="fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity" (click)="onClose()"></div>
 
   <!-- Modal Dialog (Spartan Dialog) -->
   <div hlmDialogContent class="relative w-full max-w-2xl bg-card text-card-foreground rounded-2xl border border-border shadow-2xl p-6 overflow-hidden flex flex-col max-h-[85vh] animate-in fade-in zoom-in-95 duration-200">
@@ -58,8 +58,11 @@
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto pr-1">
         @for (sku of filtered; track sku.id) {
           <div
+            role="button"
+            tabindex="0"
             class="group border border-border/70 dark:border-border-dark/70 rounded-xl p-3 cursor-pointer transition-all hover:border-primary/50 hover:shadow-md bg-surface-card dark:bg-surface-card-dark flex flex-col justify-between cv-auto-card contain-card"
             (click)="selectProduct(sku)"
+            (keydown.enter)="selectProduct(sku)"
           >
             <div>
               <div class="aspect-square bg-bg dark:bg-bg-dark rounded-lg overflow-hidden mb-2.5 flex items-center justify-center border border-border/50">
@@ -70,7 +73,7 @@
             <div>
               <p class="text-sm font-bold text-primary mb-1.5">{{ sku.price | currencyFormat }}</p>
               @if (sku.brandName) {
-                <span hlmBadge variant="secondary" class="text-[10px] px-2 py-0.5 rounded mb-2">
+                <span hlmBadge variant="secondary" class="text-xs px-2 py-0.5 rounded mb-2">
                   {{ sku.brandName }}
                 </span>
               }

@@ -12,11 +12,12 @@ import com.dawn.payment.dto.VnpayQueryResult;
 import com.dawn.payment.entity.Payment;
 import com.dawn.payment.entity.enums.PaymentMethod;
 import com.dawn.payment.entity.enums.PaymentResultStatus;
-import com.dawn.payment.infra.gateway.PaymentGateway;
-import com.dawn.payment.infra.gateway.PaymentGatewayRegistry;
-import com.dawn.payment.infra.vnpay.VnpayGatewayAdapter;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
+import java.util.function.Supplier;
 import com.dawn.payment.port.in.QueryPaymentStatusUseCase;
 import com.dawn.common.contract.OrderClientPort;
+import com.dawn.payment.port.out.PaymentGatewayPort;
 import com.dawn.payment.port.out.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -41,7 +42,7 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     private static final Duration VNPAY_TIMEOUT = Duration.ofSeconds(5);
 
     private final PaymentRepository paymentRepo;
-    private final PaymentGatewayRegistry gatewayRegistry;
+    private final PaymentGatewayPort gatewayPort;
     private final OrderClientPort orderClient;
     private final OutboxPublisher outboxPublisher;
 
@@ -106,19 +107,16 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     public PaymentDto handleWebhook(String provider, Map<String, String> payload) {
         if ("mock".equals(provider)) {
             // programs scenario from params then reuses sync flow, idempotent like VNPay
-            com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                    (com.dawn.payment.infra.mock.MockGatewayAdapter) gatewayRegistry.get(PaymentMethod.MOCK);
             String rawId = payload.get("paymentId");
             if (rawId == null) throw new InvalidRequestException("Mock webhook requires paymentId");
             Long paymentId = Long.parseLong(rawId);
-            if (payload.get("result") != null) mock.programScenario(paymentId, payload.get("result"));
+            if (payload.get("result") != null) gatewayPort.programMockScenario(paymentId, payload.get("result"));
             return queryAndSync(paymentId);
         }
         if (!"vnpay".equals(provider)) {
             throw new UnsupportedOperationException(Message.Payment.WEBHOOK_NOT_SUPPORTED);
         }
-        VnpayGatewayAdapter vnpay = (VnpayGatewayAdapter) gatewayRegistry.get(PaymentMethod.VNPAY);
-        if (!vnpay.verifyCallback(payload)) {
+        if (!gatewayPort.verifyCallback(PaymentMethod.VNPAY, payload)) {
             throw new InvalidRequestException(Message.Payment.VNPAY_WEBHOOK_INVALID_SIGNATURE);
         }
         Long paymentId = Long.parseLong(payload.get("vnp_TxnRef"));
@@ -156,19 +154,16 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     public PaymentDto handleCallback(String provider, Map<String, String> params) {
         Long paymentId;
         if ("vnpay".equals(provider)) {
-            VnpayGatewayAdapter vnpay = (VnpayGatewayAdapter) gatewayRegistry.get(PaymentMethod.VNPAY);
-            if (!vnpay.verifyCallback(params)) {
+            if (!gatewayPort.verifyCallback(PaymentMethod.VNPAY, params)) {
                 throw new InvalidRequestException(Message.Payment.VNPAY_CALLBACK_INVALID_SIGNATURE);
             }
             paymentId = Long.parseLong(params.get("vnp_TxnRef"));
         } else if ("mock".equals(provider)) {
-            com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                    (com.dawn.payment.infra.mock.MockGatewayAdapter) gatewayRegistry.get(PaymentMethod.MOCK);
-            if (!mock.verifyCallback(params)) {
+            if (!gatewayPort.verifyCallback(PaymentMethod.MOCK, params)) {
                 throw new InvalidRequestException("Mock callback requires paymentId");
             }
             paymentId = Long.parseLong(params.get("paymentId"));
-            if (params.get("result") != null) mock.programScenario(paymentId, params.get("result"));
+            if (params.get("result") != null) gatewayPort.programMockScenario(paymentId, params.get("result"));
         } else {
             PaymentMethod method;
             try {
@@ -176,8 +171,7 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
             } catch (IllegalArgumentException e) {
                 throw new InvalidRequestException(Message.format(Message.Payment.CALLBACK_PROVIDER_UNSUPPORTED, provider));
             }
-            PaymentGateway gateway = gatewayRegistry.get(method);
-            PaymentDto result = gateway.processCallback(null, params);
+            PaymentDto result = gatewayPort.processCallback(method, null, params);
             if (result == null) throw new InvalidRequestException(Message.format(Message.Payment.CALLBACK_PROVIDER_UNSUPPORTED, provider));
             return result;
         }
@@ -197,21 +191,14 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
             return null;
         }
         try {
-            java.util.function.Supplier<VnpayQueryResult> query = () -> {
-                if (payment.getMethod() == PaymentMethod.MOCK) {
-                    com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                            (com.dawn.payment.infra.mock.MockGatewayAdapter) gatewayRegistry.get(PaymentMethod.MOCK);
-                    return mock.queryTransaction(payment.getTransactionRef(), payment.getId());
-                }
-                return ((VnpayGatewayAdapter) gatewayRegistry.get(payment.getMethod()))
-                        .queryTransaction(payment.getTransactionRef(), payment.getId());
-            };
+            Supplier<VnpayQueryResult> query = () ->
+                    gatewayPort.queryTransaction(payment.getMethod(), payment.getTransactionRef(), payment.getId());
             return CompletableFuture
                     .supplyAsync(query)
-                    .orTimeout(VNPAY_TIMEOUT.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                    .orTimeout(VNPAY_TIMEOUT.toMillis(), TimeUnit.MILLISECONDS)
                     .join();
         } catch (CancellationException | CompletionException e) {
-            if (e.getCause() instanceof java.util.concurrent.TimeoutException
+            if (e.getCause() instanceof TimeoutException
                     || e.getMessage() != null && e.getMessage().contains("timed out")) {
                 log.warn("VNPay query timed out after {}ms for payment {}", VNPAY_TIMEOUT.toMillis(), payment.getId());
             } else {

@@ -14,7 +14,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "payment")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

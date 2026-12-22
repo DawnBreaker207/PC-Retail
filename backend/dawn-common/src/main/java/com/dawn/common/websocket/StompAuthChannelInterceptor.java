@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageChannel;
+import org.springframework.messaging.MessagingException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
 import org.springframework.messaging.support.ChannelInterceptor;
@@ -43,7 +45,7 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
                                 new UsernamePasswordAuthenticationToken(
                                         userId,
                                         null,
-                                        List.of(new org.springframework.security.core.authority.SimpleGrantedAuthority("ROLE_" + role)));
+                                        List.of(new SimpleGrantedAuthority("ROLE_" + role)));
                         accessor.setUser(authentication);
                         return message;
                     }
@@ -52,7 +54,7 @@ public class StompAuthChannelInterceptor implements ChannelInterceptor {
                 }
             }
             log.warn("Rejecting STOMP CONNECT without valid Bearer token");
-            throw new org.springframework.messaging.MessagingException("Missing or invalid Authorization header");
+            throw new MessagingException("Missing or invalid Authorization header");
         }
         return message;
     }

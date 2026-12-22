@@ -17,7 +17,8 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "outbox_events")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

@@ -3,6 +3,8 @@ package com.dawn.common.auditlog;
 import com.dawn.common.response.ResponsePage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Propagation;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.data.domain.Page;
@@ -21,7 +23,7 @@ import java.time.ZoneOffset;
 @Slf4j
 public class AuditLogService {
     private final AuditLogRepository auditLogRepository;
-    private final tools.jackson.databind.ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper;
 
     @Autowired
     @Lazy
@@ -64,7 +66,7 @@ public class AuditLogService {
         }
     }
 
-    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.REQUIRES_NEW)
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void writeTier1Log(String action, String entityType, Long entityId, String oldValue, String newValue, Long actorId, String actorRole) {
         persist(action, entityType, entityId, oldValue, newValue, actorId, actorRole, 1, "SUCCESS", null);
     }

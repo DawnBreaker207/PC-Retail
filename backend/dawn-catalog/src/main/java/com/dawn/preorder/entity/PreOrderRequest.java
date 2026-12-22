@@ -7,7 +7,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "pre_order_requests")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

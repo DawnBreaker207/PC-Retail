@@ -7,7 +7,8 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "stock_take_item")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

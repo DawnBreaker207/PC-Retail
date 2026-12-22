@@ -9,7 +9,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "stock_take_session")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

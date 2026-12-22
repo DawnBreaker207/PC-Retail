@@ -1,7 +1,7 @@
 package com.dawn.promotion.service;
 
 import com.dawn.promotion.entity.FlashSaleCampaign;
-import com.dawn.promotion.infra.persistence.JpaFlashSaleCampaignRepository;
+import com.dawn.promotion.port.out.FlashSaleCampaignPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +13,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FlashSaleQueryService {
 
-    private final JpaFlashSaleCampaignRepository campaignRepo;
+    private final FlashSaleCampaignPort campaignRepo;
 
     @Transactional(readOnly = true)
     public List<FlashSaleCampaign> getActiveCampaigns() {

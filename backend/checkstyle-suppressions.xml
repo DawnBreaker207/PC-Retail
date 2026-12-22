@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+        "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+        "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+
+<suppressions>
+    <!-- Exclude Flyway migrations and generated sources -->
+    <suppress files="[\\/]db[\\/]migration[\\/]" checks=".*"/>
+    <suppress files="[\\/]target[\\/]" checks=".*"/>
+    <!-- JPQL @Query strings require fully qualified enum names inside string literals -->
+    <suppress files="RatingReadRepository\.java$" id="AvoidInlineFQCN"/>
+    <!-- Unavoidable same simple class name collision with port interface -->
+    <suppress files="ShippingOrderRepository\.java$" id="AvoidInlineFQCN"/>
+</suppressions>

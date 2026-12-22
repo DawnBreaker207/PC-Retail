@@ -6,10 +6,9 @@ import com.dawn.common.utils.SecurityUtils;
 import com.dawn.order.dto.SubOrderDto;
 import com.dawn.order.entity.enums.SubOrderStatus;
 import com.dawn.order.port.in.TransitionSubOrderUseCase;
-import com.dawn.order.port.out.SubOrderRepository;
+import com.dawn.order.service.ShipperOrderQueryService;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class ShipperController {
 
     private final TransitionSubOrderUseCase transitionUseCase;
-    private final SubOrderRepository subOrderRepo;
+    private final ShipperOrderQueryService shipperOrderQueryService;
 
     /** List sub-orders assigned to the calling shipper. */
     @GetMapping("/my-orders")
@@ -28,12 +27,7 @@ public class ShipperController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) SubOrderStatus status) {
-        Long shipperId = SecurityUtils.getCurrentUserId();
-        var pageable = PageRequest.of(page, size);
-        var result = status != null
-                ? subOrderRepo.findByShipperIdAndStatus(shipperId, status, pageable)
-                : subOrderRepo.findByShipperId(shipperId, pageable);
-        return ResponsePage.of(result.map(this::toDto));
+        return shipperOrderQueryService.myOrders(SecurityUtils.getCurrentUserId(), page, size, status);
     }
 
     /** Shipper picks up the order — READY_TO_SHIP → OUT_FOR_DELIVERY. */
@@ -41,7 +35,7 @@ public class ShipperController {
     @PreAuthorize(AuthorizationConstants.SHIPPER_ONLY)
     public SubOrderDto pickup(@PathVariable Long id) {
         Long shipperId = SecurityUtils.getCurrentUserId();
-        assertAssignedToMe(id, shipperId);
+        shipperOrderQueryService.assertAssignedToMe(id, shipperId);
         return transitionUseCase.transition(id, SubOrderStatus.OUT_FOR_DELIVERY, shipperId);
     }
 
@@ -51,7 +45,7 @@ public class ShipperController {
     public SubOrderDto delivered(@PathVariable Long id,
                                  @RequestParam(defaultValue = "false") boolean codCollected) {
         Long shipperId = SecurityUtils.getCurrentUserId();
-        assertAssignedToMe(id, shipperId);
+        shipperOrderQueryService.assertAssignedToMe(id, shipperId);
         return transitionUseCase.deliver(id, shipperId, codCollected);
     }
 
@@ -61,23 +55,7 @@ public class ShipperController {
     public SubOrderDto failed(@PathVariable Long id,
                               @RequestParam @Size(max = 500) String note) {
         Long shipperId = SecurityUtils.getCurrentUserId();
-        assertAssignedToMe(id, shipperId);
+        shipperOrderQueryService.assertAssignedToMe(id, shipperId);
         return transitionUseCase.deliveryFailed(id, shipperId, note);
-    }
-
-    private void assertAssignedToMe(Long subOrderId, Long shipperId) {
-        subOrderRepo.findById(subOrderId).ifPresent(so -> {
-            if (!shipperId.equals(so.getShipperId())) {
-                throw new com.dawn.common.exception.wrapper.InvalidRequestException(
-                        "Sub-order not assigned to you");
-            }
-        });
-    }
-
-    private SubOrderDto toDto(com.dawn.order.entity.SubOrder so) {
-        return new SubOrderDto(so.getId(), so.getOrderId(), so.getFulfillmentType(),
-                so.getSubtotal(), so.getShippingFee(), so.getDiscountAmount(), so.getFinalAmount(),
-                so.getStatus(), so.getShippingMethod(), so.getShipperId(),
-                so.getDeliveryAttemptedAt(), so.getCodCollectedAt(), null);
     }
 }

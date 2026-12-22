@@ -33,7 +33,7 @@ spec:
         - name: DB_URL
           value: "jdbc:postgresql://postgres:5432/dawn_auth_db?socketTimeout=10&tcpKeepAlive=true&connectTimeout=5"
         - name: JAVA_OPTS
-          value: "-Xms128m -Xmx256m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+ExitOnOutOfMemoryError"
+          value: "-Xms128m -Xmx256m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=192m -XX:ReservedCodeCacheSize=64m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError"
         envFrom:
         - configMapRef:
             name: dawn-common

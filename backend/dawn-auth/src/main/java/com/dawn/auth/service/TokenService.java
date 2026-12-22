@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 
 @Service
@@ -53,9 +54,18 @@ public class TokenService {
     public TokenResponse rotate(String rawRefreshToken, UserCredential cred) {
         String hash = sha256(rawRefreshToken);
         RefreshToken stored = refreshTokenRepository.findByTokenHash(hash)
-                .filter(t -> !t.isRevoked())
-                .filter(t -> t.getExpiresAt().isAfter(Instant.now()))
                 .orElseThrow(() -> new IllegalArgumentException("Invalid or expired refresh token"));
+
+        if (stored.isRevoked()) {
+            // Reuse of an already-rotated/revoked refresh token indicates potential theft:
+            // revoke the entire token family for this user.
+            revokeAll(stored.getUserId());
+            throw new IllegalArgumentException("Refresh token reuse detected; all sessions revoked");
+        }
+
+        if (!stored.getExpiresAt().isAfter(Instant.now())) {
+            throw new IllegalArgumentException("Invalid or expired refresh token");
+        }
 
         stored.setRevoked(true);
         refreshTokenRepository.save(stored);
@@ -93,10 +103,14 @@ public class TokenService {
         }
     }
 
-    public java.util.Optional<RefreshToken> findByHash(String hash) {
+    public Optional<RefreshToken> findByHash(String hash) {
         return refreshTokenRepository.findByTokenHash(hash)
                 .filter(t -> !t.isRevoked())
                 .filter(t -> t.getExpiresAt().isAfter(Instant.now()));
+    }
+
+    public Optional<RefreshToken> findAnyByHash(String hash) {
+        return refreshTokenRepository.findByTokenHash(hash);
     }
 
     private String generateRaw() {

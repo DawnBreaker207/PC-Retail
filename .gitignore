@@ -16,13 +16,17 @@ dist/
 *.xlsx
 **/orders_export_1m.csv
 
-# Local scripts
-scripts/*
-!scripts/etl/
+# Local scratch & telemetry scripts
+.local/
 
 # JMeter reports & logs
 jmeter/report/
 jmeter/report_optimized/
 jmeter/html-report/
 jmeter/*.jtl
+
+# k6 load & chaos test raw outputs
+tests/load/k6/results/
+tests/load/k6/*-report.json
+tests/load/k6/*.html
 

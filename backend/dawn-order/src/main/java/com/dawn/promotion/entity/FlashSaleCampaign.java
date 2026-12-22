@@ -11,7 +11,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "flash_sale_campaign")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

@@ -51,13 +51,13 @@
                 <td hlmTableCell class="p-3 max-w-xs truncate text-muted-foreground">{{ store.address }}</td>
                 <td hlmTableCell class="p-3 font-medium">{{ store.phone }}</td>
                 <td hlmTableCell class="p-3">
-                  <span class="px-2 py-0.5 rounded-md font-bold text-[10px] bg-primary/10 text-primary">
+                  <span class="px-2 py-0.5 rounded-md font-bold text-xs bg-primary/10 text-primary">
                     {{ store.regionCode }}
                   </span>
                 </td>
                 <td hlmTableCell class="p-3 text-center">
                   <span
-                    class="px-2 py-0.5 rounded-full font-bold text-[10px]"
+                    class="px-2 py-0.5 rounded-full font-bold text-xs"
                     [class.bg-emerald-500/10]="store.active"
                     [class.text-emerald-600]="store.active"
                     [class.dark:text-emerald-400]="store.active"
@@ -103,7 +103,7 @@
 
   <!-- Create/Edit Store Slide-over Drawer (Spartan Sheet) -->
   @if (showModal()) {
-    <div hlmSheetOverlay (click)="showModal.set(false)"></div>
+    <div role="presentation" hlmSheetOverlay (click)="showModal.set(false)"></div>
     <div hlmSheetContent side="right" class="w-full sm:max-w-lg bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
       <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60 pr-8 relative">
         <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">
@@ -129,7 +129,7 @@
         <div class="rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-border/60 dark:border-border-dark/70 p-3.5 space-y-3">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Mã chi nhánh (Code) *</label>
+              <span class="block text-xs font-semibold mb-1.5 text-ink dark:text-ink-dark">Mã chi nhánh (Code) *</span>
               <input
                 hlmInput
                 type="text"
@@ -139,7 +139,7 @@
               />
             </div>
             <div>
-              <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Vùng miền (Region Code) *</label>
+              <span class="block text-xs font-semibold mb-1.5 text-ink dark:text-ink-dark">Vùng miền (Region Code) *</span>
               <input
                 hlmInput
                 type="text"
@@ -151,7 +151,7 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Tên showroom / chi nhánh *</label>
+            <span class="block text-xs font-semibold mb-1.5 text-ink dark:text-ink-dark">Tên showroom / chi nhánh *</span>
             <input
               hlmInput
               type="text"
@@ -162,7 +162,7 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Địa chỉ chi tiết *</label>
+            <span class="block text-xs font-semibold mb-1.5 text-ink dark:text-ink-dark">Địa chỉ chi tiết *</span>
             <input
               hlmInput
               type="text"
@@ -173,7 +173,7 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-semibold mb-1.5 text-ink dark:text-ink-dark">Số điện thoại / Hotline *</label>
+            <span class="block text-xs font-semibold mb-1.5 text-ink dark:text-ink-dark">Số điện thoại / Hotline *</span>
             <input
               hlmInput
               type="text"

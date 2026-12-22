@@ -81,19 +81,17 @@ public class PgvectorEmbeddingAdapter implements EmbeddingPort {
                 skuId, skuId, skuId, safeLimit);
     }
 
-    @SuppressWarnings("unchecked")
     private SkuEmbeddingSourceDto fetchSkuSource(Long skuId) {
         try {
             String url = catalogBaseUrl + "/api/v1/skus/" + skuId;
-            Map<String, Object> resp = restTemplate.getForObject(url, Map.class);
-            if (resp != null && resp.get("data") instanceof Map<?, ?> dataMap) {
-                Map<String, Object> data = (Map<String, Object>) dataMap;
+            Map<?, ?> resp = restTemplate.getForObject(url, Map.class);
+            if (resp != null && resp.get("data") instanceof Map<?, ?> data) {
                 return new SkuEmbeddingSourceDto(
                         skuId,
-                        (String) data.get("name"),
-                        (String) data.get("categoryName"),
-                        (String) data.get("brandName"),
-                        (String) data.get("description"),
+                        asString(data.get("name")),
+                        asString(data.get("categoryName")),
+                        asString(data.get("brandName")),
+                        asString(data.get("description")),
                         data.get("specs") != null ? data.get("specs").toString() : "{}"
                 );
             }
@@ -107,13 +105,12 @@ public class PgvectorEmbeddingAdapter implements EmbeddingPort {
                 .orElseGet(() -> new SkuEmbeddingSourceDto(skuId, "SKU-" + skuId, "", "", "", "{}"));
     }
 
-    @SuppressWarnings("unchecked")
     private long fetchPrice(Long skuId) {
         try {
             String url = catalogBaseUrl + "/api/v1/skus/" + skuId;
-            Map<String, Object> resp = restTemplate.getForObject(url, Map.class);
-            if (resp != null && resp.get("data") instanceof Map<?, ?> dataMap) {
-                Object priceObj = ((Map<String, Object>) dataMap).get("price");
+            Map<?, ?> resp = restTemplate.getForObject(url, Map.class);
+            if (resp != null && resp.get("data") instanceof Map<?, ?> data) {
+                Object priceObj = data.get("price");
                 if (priceObj instanceof Number n) {
                     return n.longValue();
                 }
@@ -122,5 +119,9 @@ public class PgvectorEmbeddingAdapter implements EmbeddingPort {
             log.debug("REST call to fetch price for SKU {} failed, default to 0: {}", skuId, e.getMessage());
         }
         return 0L;
+    }
+
+    private static String asString(Object value) {
+        return value instanceof String s ? s : null;
     }
 }

@@ -5,8 +5,8 @@ import com.dawn.common.utils.JWTUtils;
 import com.dawn.user.entity.RefreshToken;
 import com.dawn.user.entity.User;
 import com.dawn.user.entity.enums.UserStatus;
-import com.dawn.user.infra.persistence.JpaUserRepository;
-import com.dawn.user.infra.persistence.RefreshTokenRepository;
+import com.dawn.user.port.out.RefreshTokenPort;
+import com.dawn.user.port.out.UserRepository;
 import com.dawn.user.util.TokenUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,9 +27,9 @@ import static org.mockito.Mockito.*;
 class RefreshTokenServiceTest {
 
     @Mock
-    RefreshTokenRepository refreshTokenRepository;
+    RefreshTokenPort refreshTokenRepository;
     @Mock
-    JpaUserRepository userRepository;
+    UserRepository userRepository;
     @Mock
     JWTUtils jwtUtils;
 

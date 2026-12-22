@@ -1,6 +1,7 @@
 package com.dawn.order.controller;
 
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.response.ResponsePage;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.order.controller.request.TransitionRequest;
 import com.dawn.order.dto.OrderDto;
@@ -22,7 +23,7 @@ public class StaffOrderController {
 
     @GetMapping
     @PreAuthorize(AuthorizationConstants.STAFF_OR_ADMIN)
-    public com.dawn.common.response.ResponsePage<OrderDto> list(
+    public ResponsePage<OrderDto> list(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         return queryOrderUseCase.getAllForStaff(page, size);

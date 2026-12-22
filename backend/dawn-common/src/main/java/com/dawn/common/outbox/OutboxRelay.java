@@ -1,6 +1,7 @@
 package com.dawn.common.outbox;
 
 import lombok.extern.slf4j.Slf4j;
+import jakarta.annotation.PreDestroy;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
@@ -89,7 +90,7 @@ public class OutboxRelay {
         return producer;
     }
 
-    @jakarta.annotation.PreDestroy
+    @PreDestroy
     public void close() {
         if (producer != null) {
             producer.flush();

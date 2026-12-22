@@ -12,7 +12,8 @@ import java.util.List;
 
 @Entity
 @Table(name = "warranty_claims")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

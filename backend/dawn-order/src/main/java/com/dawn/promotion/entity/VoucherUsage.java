@@ -18,7 +18,8 @@ import java.math.BigDecimal;
                 columnNames = {"voucher_id", "user_id"}
         )
 )
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

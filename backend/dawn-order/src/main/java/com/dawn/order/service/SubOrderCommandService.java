@@ -4,6 +4,9 @@ import com.dawn.common.auditlog.LogConstant;
 import com.dawn.common.auditlog.Loggable;
 import com.dawn.common.event.SubOrderCancelledEvent;
 import com.dawn.common.event.SubOrderStatusChangedEvent;
+import com.dawn.order.entity.SubOrder;
+import com.dawn.order.entity.enums.PaymentStatus;
+import java.util.ArrayList;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.message.Message;
@@ -18,7 +21,7 @@ import com.dawn.order.entity.enums.PaymentMethod;
 import com.dawn.order.entity.enums.PaymentStatus;
 import com.dawn.order.entity.enums.SubOrderStatus;
 import com.dawn.order.event.SubOrderDeliveredEvent;
-import com.dawn.order.infra.kafka.NotificationEventPublisher;
+import com.dawn.order.port.out.NotificationEventPort;
 import com.dawn.order.port.in.TransitionSubOrderUseCase;
 import com.dawn.common.contract.InventoryClientPort;
 import com.dawn.common.contract.GuestRiskPort;
@@ -53,7 +56,7 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
     private final GuestRiskPort guestRiskPort;
     private final RedisService redisService;
     private final ApplicationEventPublisher eventPublisher;
-    private final NotificationEventPublisher notificationEventPublisher;
+    private final NotificationEventPort notificationEventPublisher;
     private final ObjectMapper objectMapper;
 
     @Override
@@ -121,7 +124,7 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
     @Transactional
     public void expiredUnpaidOrders() {
         Instant now = Instant.now();
-        List<SubOrder> expired = new java.util.ArrayList<>(
+        List<SubOrder> expired = new ArrayList<>(
                 subOrderRepo.findByStatusAndReservedUntilBefore(SubOrderStatus.PENDING_PAYMENT, now));
         // SAGA Stuck Order Detection: Auto-expire orders stuck in PENDING_PAYMENT over 30 mins
         List<SubOrder> stuckOrders = subOrderRepo.findByStatusAndCreatedAtBefore(
@@ -166,7 +169,7 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
 
     private List<StockDecrementCommand> toStockCommands(Long subOrderId) {
         Long warehouseId = subOrderRepo.findById(subOrderId)
-                .map(com.dawn.order.entity.SubOrder::getWarehouseId).orElse(null);
+                .map(SubOrder::getWarehouseId).orElse(null);
         return orderItemRepo.findBySubOrderId(subOrderId)
                 .stream()
                 .map(item -> new StockDecrementCommand(item.getSkuId(), item.getQuantity(), warehouseId))
@@ -269,7 +272,7 @@ public class SubOrderCommandService implements TransitionSubOrderUseCase {
             fresh.setCodCollectedAt(Instant.now());
             // mark order as paid for COD
             orderRepo.findById(fresh.getOrderId()).ifPresent(o -> {
-                o.setPaymentStatus(com.dawn.order.entity.enums.PaymentStatus.PAID);
+                o.setPaymentStatus(PaymentStatus.PAID);
                 orderRepo.save(o);
             });
         }

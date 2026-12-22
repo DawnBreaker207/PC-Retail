@@ -134,7 +134,7 @@
                 <span
                   hlmBadge
                   variant="secondary"
-                  class="absolute -bottom-1 right-0 rounded-full border border-surface dark:border-surface-dark shadow-xs text-[11px] px-2"
+                  class="absolute -bottom-1 right-0 rounded-full border border-surface dark:border-surface-dark shadow-xs text-xs px-2"
                 >
                   {{ userRoleLabel }}
                 </span>
@@ -148,17 +148,17 @@
             <p class="text-xs font-bold text-muted dark:text-muted-dark uppercase tracking-wider mb-4">Thông tin cơ bản</p>
             <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
               <div>
-                <label hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Họ và tên</label>
+                <span hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Họ và tên</span>
                 <input hlmInput formControlName="fullName" placeholder="Họ và tên" class="w-full" />
               </div>
 
               <div>
-                <label hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Số điện thoại</label>
+                <span hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Số điện thoại</span>
                 <input hlmInput formControlName="phone" placeholder="Số điện thoại" class="w-full" />
               </div>
 
               <div class="md:col-span-2">
-                <label hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Email</label>
+                <span hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Email</span>
                 <div class="relative">
                   <input
                     hlmInput
@@ -167,7 +167,7 @@
                   />
                   <lucide-angular [img]="Lock" class="w-4 h-4 text-muted absolute right-3 top-1/2 -translate-y-1/2" />
                 </div>
-                <p class="text-[11px] text-muted dark:text-muted-dark mt-1">Email được dùng làm tài khoản đăng nhập và không thể thay đổi.</p>
+                <p class="text-xs text-muted dark:text-muted-dark mt-1">Email được dùng làm tài khoản đăng nhập và không thể thay đổi.</p>
               </div>
 
               <div class="md:col-span-2 flex justify-end pt-4 border-t border-border/60 dark:border-border-dark/60 mt-2">
@@ -187,12 +187,12 @@
             <p class="text-xs font-bold text-muted dark:text-muted-dark uppercase tracking-wider mb-4">Bảo mật tài khoản</p>
             <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" class="space-y-4">
               <div>
-                <label hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Mật khẩu hiện tại</label>
+                <span hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Mật khẩu hiện tại</span>
                 <input hlmInput type="password" formControlName="currentPassword" placeholder="Nhập mật khẩu hiện tại" class="w-full" />
               </div>
 
               <div>
-                <label hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Mật khẩu mới</label>
+                <span hlmLabel class="block text-xs font-semibold text-ink dark:text-ink-dark mb-1.5">Mật khẩu mới</span>
                 <input hlmInput type="password" formControlName="newPassword" placeholder="Tối thiểu 6 ký tự" class="w-full" />
               </div>
 
@@ -258,13 +258,13 @@
                         <p class="font-bold text-xs sm:text-sm text-foreground">
                           {{ item.skuName || ('Mã SKU: #' + item.skuId) }}
                         </p>
-                        <p class="text-[11px] text-muted mt-0.5">
+                        <p class="text-xs text-muted mt-0.5">
                           Giá mục tiêu: <strong class="text-primary">{{ item.targetPrice | currencyFormat }}</strong>
                           @if (item.createdAt) {
                             — Đăng ký: {{ item.createdAt | date:'dd/MM/yyyy' }}
                           }
                         </p>
-                        <p class="text-[10px] text-muted">Email nhận: {{ item.userEmail }}</p>
+                        <p class="text-xs text-muted">Email nhận: {{ item.userEmail }}</p>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center">
@@ -323,17 +323,17 @@
                           <p class="font-bold text-xs sm:text-sm text-foreground">
                             {{ po.skuName || ('Mã SKU: #' + po.skuId) }}
                           </p>
-                          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
+                          <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600">
                             {{ po.status || 'Đang chờ hàng' }}
                           </span>
                         </div>
-                        <p class="text-[11px] text-muted mt-0.5">
+                        <p class="text-xs text-muted mt-0.5">
                           Số lượng đặt: <strong class="text-foreground">{{ po.quantity }}</strong>
                           @if (po.createdAt) {
                             — Ngày tạo: {{ po.createdAt | date:'dd/MM/yyyy HH:mm' }}
                           }
                         </p>
-                        <p class="text-[10px] text-muted">Email liên hệ: {{ po.userEmail }}</p>
+                        <p class="text-xs text-muted">Email liên hệ: {{ po.userEmail }}</p>
                       </div>
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center">

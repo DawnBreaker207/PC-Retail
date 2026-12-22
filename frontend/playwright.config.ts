@@ -17,6 +17,7 @@ export default defineConfig({
   use: {
     baseURL: (process.env.E2E_BASE_URL || 'http://localhost:8080/api/v1') + '/',
     headless: !headed,
+    serviceWorkers: 'block',
     actionTimeout: 15_000,
     navigationTimeout: 30_000,
     screenshot: 'only-on-failure',

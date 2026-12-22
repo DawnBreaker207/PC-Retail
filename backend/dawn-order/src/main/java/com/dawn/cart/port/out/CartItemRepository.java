@@ -4,6 +4,7 @@ import com.dawn.cart.entity.CartItem;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -34,5 +35,7 @@ public interface CartItemRepository {
     void deleteByGuestTokenAndSkuId(String guestToken, Long skuId);
 
     void deleteByGuestToken(String guestToken);
+
+    List<Long> findUserIdsWithCartOlderThan(Instant cutoff);
 
 }

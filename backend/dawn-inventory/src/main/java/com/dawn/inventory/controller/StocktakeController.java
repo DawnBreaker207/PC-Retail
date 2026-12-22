@@ -3,7 +3,7 @@ package com.dawn.inventory.controller;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.security.AuthorizationConstants;
 import com.dawn.common.utils.SecurityUtils;
-import com.dawn.inventory.controller.request.StocktakeRequest;
+import com.dawn.inventory.dto.StocktakeRequest;
 import com.dawn.inventory.dto.StocktakeVarianceDto;
 import com.dawn.inventory.service.StocktakeService;
 import jakarta.validation.Valid;

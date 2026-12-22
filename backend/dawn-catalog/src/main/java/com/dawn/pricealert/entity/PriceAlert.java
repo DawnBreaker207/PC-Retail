@@ -8,7 +8,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "price_alerts")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

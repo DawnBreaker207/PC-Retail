@@ -6,8 +6,8 @@ import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.promotion.entity.FlashSaleCampaign;
 import com.dawn.promotion.entity.FlashSaleItem;
 import com.dawn.promotion.entity.enums.FlashSaleStatus;
-import com.dawn.promotion.infra.persistence.JpaFlashSaleCampaignRepository;
-import com.dawn.promotion.infra.persistence.JpaFlashSaleItemRepository;
+import com.dawn.promotion.port.out.FlashSaleCampaignPort;
+import com.dawn.promotion.port.out.FlashSaleItemPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,8 +20,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FlashSaleCommandService {
 
-    private final JpaFlashSaleCampaignRepository campaignRepo;
-    private final JpaFlashSaleItemRepository itemRepo;
+    private final FlashSaleCampaignPort campaignRepo;
+    private final FlashSaleItemPort itemRepo;
 
     @Transactional
     public FlashSaleCampaign createCampaign(String name, Instant startTime, Instant endTime) {

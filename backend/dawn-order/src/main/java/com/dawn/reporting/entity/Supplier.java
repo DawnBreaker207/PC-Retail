@@ -11,7 +11,8 @@ import java.util.Map;
 
 @Entity
 @Table(name = "supplier")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

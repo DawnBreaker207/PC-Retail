@@ -3,6 +3,8 @@ package com.dawn.order.service;
 import com.dawn.common.event.InventoryLine;
 import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.common.outbox.OutboxPublisher;
+import com.dawn.common.exception.wrapper.InvalidRequestException;
+import com.dawn.common.message.Message;
 import com.dawn.order.controller.request.CheckoutRequest;
 import com.dawn.common.contract.CartItemSnapshot;
 import com.dawn.order.dto.OrderDto;
@@ -119,9 +121,9 @@ public class OrderCommandService {
                 .map(item -> {
                     BigDecimal price = priceMap.get(item.skuId());
                     if (price == null) {
-                        throw new com.dawn.common.exception.wrapper.InvalidRequestException(
-                                com.dawn.common.message.Message.format(
-                                        com.dawn.common.message.Message.Catalog.SKU_NOT_FOUND, item.skuId()));
+                        throw new InvalidRequestException(
+                                Message.format(
+                                        Message.Catalog.SKU_NOT_FOUND, item.skuId()));
                     }
                     return OrderItem.builder()
                             .subOrderId(subOrder.getId())

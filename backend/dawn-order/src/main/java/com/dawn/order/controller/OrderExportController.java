@@ -1,5 +1,6 @@
 package com.dawn.order.controller;
 
+import com.dawn.common.persistence.JdbcStreamExporter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,6 +39,8 @@ public class OrderExportController {
             "Quantity", "Unit Price", "Total Price", "Status", "Created At"
     };
 
+    private static final int STREAM_FETCH_SIZE = 500;
+
     private final JdbcTemplate jdbcTemplate;
 
     @GetMapping("/export-excel")
@@ -68,6 +71,7 @@ public class OrderExportController {
             }
 
             AtomicInteger rowIdx = new AtomicInteger(1);
+            jdbcTemplate.setFetchSize(STREAM_FETCH_SIZE);
             jdbcTemplate.query(EXPORT_SQL, rs -> {
                 Row row = sheet.createRow(rowIdx.getAndIncrement());
                 row.createCell(0).setCellValue(rs.getLong("id"));
@@ -101,17 +105,18 @@ public class OrderExportController {
             writer.write("Order ID,Customer ID,SKU ID,Product Name,Quantity,Unit Price,Total Price,Status,Created At\r\n");
 
             AtomicInteger count = new AtomicInteger(0);
+            jdbcTemplate.setFetchSize(STREAM_FETCH_SIZE);
             jdbcTemplate.query(EXPORT_SQL, rs -> {
                 try {
-                    writer.write(String.format("%d,%d,%d,\"%s\",%d,%.2f,%.2f,%s,%s\r\n",
+                    writer.write(String.format("%d,%d,%d,%s,%d,%.2f,%.2f,%s,%s\r\n",
                             rs.getLong("id"),
                             rs.getLong("user_id"),
                             rs.getLong("sku_id"),
-                            rs.getString("product_name").replace("\"", "\"\""),
+                            JdbcStreamExporter.escapeCsv(rs.getString("product_name")),
                             rs.getInt("quantity"),
                             rs.getDouble("unit_price"),
                             rs.getDouble("total_price"),
-                            rs.getString("status"),
+                            JdbcStreamExporter.escapeCsv(rs.getString("status")),
                             rs.getTimestamp("created_at")));
                     if (count.incrementAndGet() % 200_000 == 0) {
                         writer.flush();

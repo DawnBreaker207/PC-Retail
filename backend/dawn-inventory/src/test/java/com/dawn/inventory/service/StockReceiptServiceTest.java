@@ -3,8 +3,8 @@ package com.dawn.inventory.service;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.inventory.entity.StockReceipt;
 import com.dawn.inventory.entity.StockReceiptItem;
-import com.dawn.inventory.infra.persistence.JpaStockReceiptItemRepository;
-import com.dawn.inventory.infra.persistence.JpaStockReceiptRepository;
+import com.dawn.inventory.port.out.StockReceiptItemRepository;
+import com.dawn.inventory.port.out.StockReceiptRepository;
 import com.dawn.inventory.port.in.RestockUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,9 +25,9 @@ import static org.mockito.Mockito.*;
 class StockReceiptServiceTest {
 
     @Mock
-    JpaStockReceiptRepository receiptRepo;
+    StockReceiptRepository receiptRepo;
     @Mock
-    JpaStockReceiptItemRepository itemRepo;
+    StockReceiptItemRepository itemRepo;
     @Mock
     RestockUseCase restockUseCase;
 

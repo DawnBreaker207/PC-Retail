@@ -4,6 +4,8 @@ import com.dawn.cart.dto.CartItemDto;
 import com.dawn.cart.entity.CartItem;
 import com.dawn.cart.port.in.AddCartItemUseCase;
 import com.dawn.cart.port.in.RemoveCartItemUseCase;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import com.dawn.cart.port.in.UpdateCartItemUseCase;
 import com.dawn.cart.port.out.CartCachePort;
 import com.dawn.cart.port.out.CartItemRepository;
@@ -36,8 +38,8 @@ public class CartCommandService implements AddCartItemUseCase, UpdateCartItemUse
 
     @Retryable(
             retryFor = {
-                    org.springframework.orm.ObjectOptimisticLockingFailureException.class,
-                    org.springframework.dao.DataIntegrityViolationException.class
+                    ObjectOptimisticLockingFailureException.class,
+                    DataIntegrityViolationException.class
             },
             maxAttempts = 3,
             backoff = @Backoff(delay = 50, multiplier = 2))

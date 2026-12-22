@@ -2,7 +2,7 @@ package com.dawn.engagement.service;
 
 import com.dawn.common.event.OrderCreatedEvent;
 import com.dawn.engagement.entity.Notification;
-import com.dawn.engagement.infra.persistence.JpaNotificationRepository;
+import com.dawn.engagement.port.out.NotificationPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import static org.mockito.Mockito.*;
 class NotificationPushServiceTest {
 
     @Mock
-    JpaNotificationRepository notificationRepo;
+    NotificationPort notificationRepo;
     @Mock
     SimpMessagingTemplate messaging;
 

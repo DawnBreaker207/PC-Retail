@@ -115,9 +115,9 @@
             >
               <lucide-angular [img]="CreditCardIcon" class="size-3.5" />
               <span>Trả góp 0% chỉ từ <strong>{{ installmentMonthly() | currencyFormat }}/tháng</strong></span>
-              <span class="text-[10px] bg-primary/10 px-1.5 py-0.5 rounded text-primary">Tính chi tiết →</span>
+              <span class="text-xs bg-primary/10 px-1.5 py-0.5 rounded text-primary">Tính chi tiết →</span>
             </button>
-            <span class="text-[11px] text-muted dark:text-muted-dark">Duyệt hồ sơ nhanh 5 phút</span>
+            <span class="text-xs text-muted dark:text-muted-dark">Duyệt hồ sơ nhanh 5 phút</span>
           </div>
         </div>
 
@@ -146,8 +146,11 @@
         <!-- Showroom Inventory Box (GearVN / HACOM In-Store Pickup) -->
         <div class="mb-4 rounded-xl border border-border/80 dark:border-border-dark/80 bg-surface dark:bg-surface-dark p-3.5">
           <div
+            role="button"
+            tabindex="0"
             class="flex items-center justify-between cursor-pointer select-none"
             (click)="showShowroomList.set(!showShowroomList())"
+            (keydown.enter)="showShowroomList.set(!showShowroomList())"
           >
             <div class="flex items-center gap-2">
               <lucide-angular [img]="MapPinIcon" class="size-4 text-primary" />
@@ -166,12 +169,12 @@
                     <div class="flex items-center gap-1.5">
                       <span class="font-bold text-foreground">{{ sr.name }}</span>
                       <span
-                        class="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                        class="text-xs px-1.5 py-0.2 rounded font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
                       >
                         {{ sr.code }} — Trải nghiệm máy trực tiếp
                       </span>
                     </div>
-                    <p class="text-[11px] text-muted dark:text-muted-dark mt-0.5">{{ sr.address }}</p>
+                    <p class="text-xs text-muted dark:text-muted-dark mt-0.5">{{ sr.address }}</p>
                   </div>
                   <a
                     [href]="'tel:' + sr.phone"
@@ -270,7 +273,7 @@
                 <lucide-angular [img]="CalendarClockIcon" class="size-4" />
                 ĐẶT HÀNG TRƯỚC (PRE-ORDER)
               </span>
-              <span class="text-[11px] font-normal opacity-90 text-white">Ưu tiên nhận hàng đầu tiên khi mở bán</span>
+              <span class="text-xs font-normal opacity-90 text-white">Ưu tiên nhận hàng đầu tiên khi mở bán</span>
             </button>
           } @else {
             <button
@@ -282,7 +285,7 @@
               (click)="buyNow(p)"
             >
               <span class="text-sm font-extrabold uppercase tracking-wide text-white">MUA NGAY</span>
-              <span class="text-[11px] font-normal opacity-90 text-white">Giao tận nơi hoặc nhận tại Showroom</span>
+              <span class="text-xs font-normal opacity-90 text-white">Giao tận nơi hoặc nhận tại Showroom</span>
             </button>
             <button
               type="button"
@@ -296,7 +299,7 @@
                 <lucide-icon [img]="CartIcon" class="size-3.5" />
                 THÊM VÀO GIỎ
               </span>
-              <span class="text-[10px] text-muted dark:text-muted-dark font-normal">Thêm để chọn tiếp</span>
+              <span class="text-xs text-muted dark:text-muted-dark font-normal">Thêm để chọn tiếp</span>
             </button>
           }
 
@@ -359,28 +362,28 @@
             <lucide-icon [img]="CheckCircle2Icon" class="size-5 text-emerald-500 shrink-0" />
             <div>
               <p class="text-xs font-semibold">Chính hãng</p>
-              <p class="text-[10px] text-muted">100% Nguyên seal</p>
+              <p class="text-xs text-muted">100% Nguyên seal</p>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
             <lucide-icon [img]="RotateCcwIcon" class="size-5 text-primary shrink-0" />
             <div>
               <p class="text-xs font-semibold">Đổi trả</p>
-              <p class="text-[10px] text-muted">Trong 30 ngày</p>
+              <p class="text-xs text-muted">Trong 30 ngày</p>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
             <lucide-icon [img]="TruckIcon" class="size-5 text-amber-500 shrink-0" />
             <div>
               <p class="text-xs font-semibold">Miễn phí ship</p>
-              <p class="text-[10px] text-muted">Đơn từ 2 triệu</p>
+              <p class="text-xs text-muted">Đơn từ 2 triệu</p>
             </div>
           </div>
           <div class="flex items-center gap-2.5">
             <lucide-icon [img]="ShieldCheckIcon" class="size-5 text-blue-500 shrink-0" />
             <div>
               <p class="text-xs font-semibold">Bảo hành</p>
-              <p class="text-[10px] text-muted">24 tháng chính hãng</p>
+              <p class="text-xs text-muted">24 tháng chính hãng</p>
             </div>
           </div>
         </div>
@@ -446,7 +449,7 @@
             <div class="rounded-xl border border-border/80 dark:border-border-dark/80 overflow-hidden bg-surface dark:bg-surface-dark shadow-xs">
               <div class="bg-muted/30 dark:bg-muted-dark/20 px-4 py-3 border-b border-border/70 dark:border-border-dark/70 font-bold text-xs uppercase tracking-wider text-muted dark:text-muted-dark flex items-center justify-between">
                 <span>Bảng thông số kỹ thuật chi tiết</span>
-                <span class="text-[11px] font-normal lowercase">({{ specEntries().length }} thông số)</span>
+                <span class="text-xs font-normal lowercase">({{ specEntries().length }} thông số)</span>
               </div>
               <table hlmTable class="w-full text-xs">
                 <tbody hlmTableBody>
@@ -486,7 +489,7 @@
                     </div>
                   </div>
                   <p class="text-xs text-foreground/80 leading-relaxed">{{ review.comment }}</p>
-                  <p class="text-[10px] text-muted mt-1">{{ review.createdAt | date:'dd/MM/yyyy' }}</p>
+                  <p class="text-xs text-muted mt-1">{{ review.createdAt | date:'dd/MM/yyyy' }}</p>
                 </div>
               }
             </div>
@@ -562,7 +565,7 @@
             <div class="space-y-4 text-xs">
               <!-- Chọn mức trả trước -->
               <div>
-                <label class="block font-bold mb-2">1. Chọn số tiền trả trước:</label>
+                <span class="block font-bold mb-2">1. Chọn số tiền trả trước:</span>
                 <div class="grid grid-cols-4 gap-2 mb-2">
                   @for (rate of [0, 20, 30, 50]; track rate) {
                     <button
@@ -591,14 +594,14 @@
                   />
                   <span class="text-xs font-bold text-primary min-w-[36px] text-right">{{ selectedDownPayment() }}%</span>
                 </div>
-                <p class="text-[11px] text-muted mt-1.5">
+                <p class="text-xs text-muted mt-1.5">
                   Trả trước: <strong class="text-foreground">{{ downPaymentAmount() | currencyFormat }}</strong>
                 </p>
               </div>
 
               <!-- Chọn kỳ hạn -->
               <div>
-                <label class="block font-bold mb-2">2. Chọn kỳ hạn thanh toán:</label>
+                <span class="block font-bold mb-2">2. Chọn kỳ hạn thanh toán:</span>
                 <div class="grid grid-cols-4 gap-2">
                   @for (m of [3, 6, 9, 12]; track m) {
                     <button
@@ -622,11 +625,11 @@
                   <span class="text-muted">Góp mỗi tháng ước tính:</span>
                   <span class="text-lg font-black text-primary">{{ installmentMonthly() | currencyFormat }}/tháng</span>
                 </div>
-                <div class="flex justify-between items-center text-[11px] text-muted">
+                <div class="flex justify-between items-center text-xs text-muted">
                   <span>Lãi suất:</span>
                   <span class="text-emerald-500 font-bold">0% Ưu đãi</span>
                 </div>
-                <div class="flex justify-between items-center text-[11px] text-muted mt-1">
+                <div class="flex justify-between items-center text-xs text-muted mt-1">
                   <span>Hình thức:</span>
                   <span>Thẻ tín dụng (Visa, Master) hoặc CCCD qua HD Saison</span>
                 </div>
@@ -679,7 +682,7 @@
               </div>
 
               <div>
-                <label class="block font-bold mb-1.5">Mức giá bạn kỳ vọng nhận thông báo (VNĐ):</label>
+                <span class="block font-bold mb-1.5">Mức giá bạn kỳ vọng nhận thông báo (VNĐ):</span>
                 <input
                   type="number"
                   hlmInput
@@ -687,11 +690,11 @@
                   [ngModel]="priceAlertTarget()"
                   (ngModelChange)="priceAlertTarget.set($event)"
                 />
-                <p class="text-[11px] text-muted mt-1">Hệ thống sẽ gửi email tự động ngay khi giá giảm chạm hoặc dưới mức này.</p>
+                <p class="text-xs text-muted mt-1">Hệ thống sẽ gửi email tự động ngay khi giá giảm chạm hoặc dưới mức này.</p>
               </div>
 
               <div>
-                <label class="block font-bold mb-1.5">Email nhận thông báo:</label>
+                <span class="block font-bold mb-1.5">Email nhận thông báo:</span>
                 <input
                   type="email"
                   hlmInput
@@ -755,7 +758,7 @@
               }
 
               <div>
-                <label class="block font-bold mb-1.5">Số lượng đặt trước:</label>
+                <span class="block font-bold mb-1.5">Số lượng đặt trước:</span>
                 <input
                   type="number"
                   hlmInput
@@ -768,7 +771,7 @@
               </div>
 
               <div>
-                <label class="block font-bold mb-1.5">Email nhận thông báo giữ hàng:</label>
+                <span class="block font-bold mb-1.5">Email nhận thông báo giữ hàng:</span>
                 <input
                   type="email"
                   hlmInput
@@ -777,7 +780,7 @@
                   (ngModelChange)="preOrderEmail.set($event)"
                   placeholder="nhap-email-cua-ban@gmail.com"
                 />
-                <p class="text-[11px] text-muted mt-1">Khi hàng về kho, bạn sẽ là người đầu tiên được ưu tiên mua sản phẩm này.</p>
+                <p class="text-xs text-muted mt-1">Khi hàng về kho, bạn sẽ là người đầu tiên được ưu tiên mua sản phẩm này.</p>
               </div>
 
               <button
@@ -810,7 +813,7 @@
         <div class="min-w-0">
           <p class="text-xs font-black text-primary leading-tight">{{ p.price | currencyFormat }}</p>
           @if (p.originalPrice && p.originalPrice > p.price) {
-            <p class="text-[10px] text-muted line-through">{{ p.originalPrice | currencyFormat }}</p>
+            <p class="text-xs text-muted line-through">{{ p.originalPrice | currencyFormat }}</p>
           }
         </div>
       </div>
@@ -835,7 +838,7 @@
             type="button"
             (click)="showInstallmentModal.set(true)"
             [disabled]="p.stockAvailable === 0"
-            class="h-10 px-2 rounded-xl border border-amber-500/60 text-amber-600 dark:text-amber-400 text-[10px] font-bold uppercase tracking-wide whitespace-nowrap"
+            class="h-10 px-2 rounded-xl border border-amber-500/60 text-amber-600 dark:text-amber-400 text-xs font-bold uppercase tracking-wide whitespace-nowrap"
           >
             TRẢ GÓP 0%
           </button>

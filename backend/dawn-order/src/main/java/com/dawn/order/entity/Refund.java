@@ -11,7 +11,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "refund")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder

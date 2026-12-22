@@ -2,12 +2,12 @@ package com.dawn.inventory.controller;
 
 import com.dawn.inventory.dto.StockDecrementCommandDto;
 import com.dawn.inventory.port.in.DeductStockUseCase;
+import com.dawn.inventory.port.in.InventoryCacheUseCase;
 import com.dawn.inventory.port.in.QueryInventoryUseCase;
 import com.dawn.inventory.port.in.ReleaseStockUseCase;
 import com.dawn.inventory.port.in.ReserveStockUseCase;
 import com.dawn.inventory.port.in.RestockUseCase;
 import com.dawn.inventory.port.in.RouteWarehouseUseCase;
-import com.dawn.inventory.port.out.InventoryCachePort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,7 +19,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InternalInventoryController {
 
-    private final InventoryCachePort cachePort;
+    private final InventoryCacheUseCase cacheUseCase;
     private final ReserveStockUseCase reserveStockUseCase;
     private final ReleaseStockUseCase releaseStockUseCase;
     private final DeductStockUseCase deductStockUseCase;
@@ -29,12 +29,12 @@ public class InternalInventoryController {
 
     @PostMapping("/decrement-batch")
     public List<Long> decrementBatch(@RequestBody List<StockDecrementCommandDto> items) {
-        return cachePort.decrementBatch(items);
+        return cacheUseCase.decrementBatch(items);
     }
 
     @PostMapping("/increment-batch")
     public void incrementBatch(@RequestBody List<StockDecrementCommandDto> items) {
-        cachePort.incrementBatch(items);
+        cacheUseCase.incrementBatch(items);
     }
 
     @PostMapping("/reserve")

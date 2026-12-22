@@ -11,7 +11,8 @@ import lombok.experimental.SuperBuilder;
 import java.time.Instant;
 @Entity
 @Table(name = "category")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

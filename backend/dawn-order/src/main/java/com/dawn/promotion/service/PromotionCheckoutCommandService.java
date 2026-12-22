@@ -2,6 +2,7 @@ package com.dawn.promotion.service;
 
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.message.Message;
+import org.springframework.dao.DataIntegrityViolationException;
 import com.dawn.promotion.dto.VoucherValidationResult;
 import com.dawn.promotion.entity.Voucher;
 import com.dawn.promotion.entity.VoucherUsage;
@@ -83,7 +84,7 @@ public class PromotionCheckoutCommandService implements PromotionCheckoutPort {
                         .orderId(orderId)
                         .discountAmount(calculateDiscount(voucher, orderTotal))
                         .build());
-            } catch (org.springframework.dao.DataIntegrityViolationException dup) {
+            } catch (DataIntegrityViolationException dup) {
                 throw new InvalidRequestException(Message.format(Message.Promotion.VOUCHER_ALREADY_USED, voucher.getCode()));
             }
             voucher.setRemainingQuantity(voucher.getRemainingQuantity() - 1);

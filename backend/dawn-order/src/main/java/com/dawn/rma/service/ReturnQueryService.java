@@ -4,6 +4,7 @@ import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.rma.entity.ReturnRequest;
 import com.dawn.rma.entity.ReturnStatus;
 import com.dawn.rma.port.in.QueryReturnUseCase;
+import java.util.Comparator;
 import com.dawn.rma.port.out.ReturnRequestRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class ReturnQueryService implements QueryReturnUseCase {
     public ReturnRequest getBySubOrder(Long subOrderId, Long userId) {
         return returnRepo.findBySubOrderId(subOrderId).stream()
                 .filter(r -> r.getRequestedBy().equals(userId))
-                .max(java.util.Comparator.comparing(ReturnRequest::getId))
+                .max(Comparator.comparing(ReturnRequest::getId))
                 .orElseThrow(() -> new ResourceNotFoundException("No return request for sub-order " + subOrderId));
     }
 

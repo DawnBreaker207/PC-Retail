@@ -3,10 +3,38 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
   pull_request:
     branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  security-scan:
+    name: Security Scan (Semgrep & Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gitleaks Secret Scan
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/path" zricethezav/gitleaks:latest detect --source="/path" --no-git --exit-code 1
+
+      - name: Semgrep SAST (Java, Go, Angular, K8s)
+        run: |
+          docker run --rm -v "${{ github.workspace }}:/src" semgrep/semgrep semgrep \
+            --config p/java --config p/spring --config p/golang --config p/typescript --config p/angular --config p/owasp-top-ten \
+            --severity ERROR --error /src
+
+      - name: Trivy Vuln & K8s Misconfig Scan
+        run: |
+          docker run --rm -v "${{ github.workspace }}/backend:/src" aquasec/trivy:latest fs --scanners vuln --severity CRITICAL --exit-code 1 /src
+          docker run --rm -v "${{ github.workspace }}/frontend:/src" aquasec/trivy:latest fs --scanners vuln --severity CRITICAL --exit-code 1 /src
+          docker run --rm -v "${{ github.workspace }}/infra:/src" aquasec/trivy:latest config --severity CRITICAL --exit-code 1 /src
+
   test:
     name: Test
     runs-on: ubuntu-latest
@@ -41,9 +69,9 @@ jobs:
       - name: Install dawn-common
         run: mvn -f backend/dawn-common/pom.xml install -DskipTests -q
 
-      - name: Test all modules
+      - name: Test Java modules
         run: |
-          for module in dawn-gateway dawn-auth dawn-user dawn-catalog dawn-inventory dawn-order dawn-payment dawn-notification dawn-ai; do
+          for module in dawn-auth dawn-user dawn-catalog dawn-inventory dawn-order dawn-payment dawn-ai; do
             echo "=== Testing $module ==="
             mvn -f backend/$module/pom.xml test -q \
               -Dspring.datasource.url=jdbc:postgresql://localhost:5432/dawn_test \
@@ -51,6 +79,17 @@ jobs:
               -Dspring.datasource.password=dawn_secret \
               -Dspring.data.redis.host=localhost \
               || exit 1
+          done
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+
+      - name: Test Go services
+        run: |
+          for svc in dawn-gateway dawn-notification; do
+            echo "=== Testing $svc ==="
+            (cd backend/$svc && go test ./...) || exit 1
           done
 
   build-images:
@@ -75,4 +114,11 @@ jobs:
           for svc in dawn-gateway dawn-auth dawn-user dawn-catalog dawn-inventory dawn-order dawn-payment dawn-notification dawn-ai; do
             echo "Building $svc..."
             docker build -t $svc:ci backend/$svc/ -q
+          done
+
+      - name: Trivy Image Scan (CRITICAL)
+        run: |
+          for svc in dawn-gateway dawn-auth dawn-user dawn-catalog dawn-inventory dawn-order dawn-payment dawn-notification dawn-ai; do
+            echo "Scanning $svc:ci..."
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:latest image --severity CRITICAL --exit-code 1 $svc:ci
           done

@@ -12,7 +12,8 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "product_embedding")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

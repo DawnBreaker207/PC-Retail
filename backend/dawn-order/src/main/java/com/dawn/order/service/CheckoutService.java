@@ -2,6 +2,7 @@ package com.dawn.order.service;
 
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.message.Message;
+import java.util.concurrent.CompletionException;
 import com.dawn.order.controller.request.CheckoutRequest;
 import com.dawn.common.contract.CartItemSnapshot;
 import com.dawn.order.dto.OrderDto;
@@ -150,7 +151,7 @@ public class CheckoutService implements CheckoutUseCase {
     private static <T> T joinUnchecked(CompletableFuture<T> future) {
         try {
             return future.join();
-        } catch (java.util.concurrent.CompletionException e) {
+        } catch (CompletionException e) {
             if (e.getCause() instanceof RuntimeException re) throw re;
             throw e;
         }

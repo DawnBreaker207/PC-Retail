@@ -7,9 +7,6 @@ import com.dawn.common.security.AuthorizationConstants;
 import com.dawn.payment.controller.request.CreatePaymentRequest;
 import com.dawn.payment.dto.CreatePaymentResult;
 import com.dawn.payment.dto.PaymentDto;
-import com.dawn.payment.entity.enums.PaymentMethod;
-import com.dawn.payment.infra.gateway.PaymentGatewayRegistry;
-import com.dawn.payment.infra.vnpay.VnpayGatewayAdapter;
 import com.dawn.payment.port.in.CreatePaymentUseCase;
 import com.dawn.payment.port.in.QueryPaymentStatusUseCase;
 import lombok.RequiredArgsConstructor;
@@ -30,8 +27,6 @@ import java.util.Map;
 public class PaymentController {
     private final CreatePaymentUseCase createPaymentUseCase;
     private final QueryPaymentStatusUseCase queryPaymentStatusUseCase;
-    private final PaymentGatewayRegistry gatewayRegistry;
-    private final VnpayGatewayAdapter vnpayGateway;
     private final StringRedisTemplate redisTemplate;
     private final ObjectMapper objectMapper;
 
@@ -93,18 +88,5 @@ public class PaymentController {
             @PathVariable String provider,
             @PathVariable Long id) {
         return queryPaymentStatusUseCase.queryAndSync(id);
-    }
-
-    // programs mock scenario for demo/black-box (SUCCESS/FAILED/TIMEOUT/PENDING)
-    @PostMapping("/mock/{id}/scenario")
-    @PreAuthorize(AuthorizationConstants.ADMIN_ONLY)
-    public Map<String, String> programMockScenario(
-            @PathVariable Long id,
-            @RequestBody Map<String, String> body) {
-        com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                (com.dawn.payment.infra.mock.MockGatewayAdapter) gatewayRegistry.get(
-                        com.dawn.payment.entity.enums.PaymentMethod.MOCK);
-        mock.programScenario(id, body.get("scenario"));
-        return Map.of("paymentId", String.valueOf(id), "scenario", mock.scenarioOf(id));
     }
 }

@@ -40,7 +40,7 @@ public class AdvisoryLocks {
         try {
             task.run();
         } finally {
-            jdbcTemplate.execute("SELECT pg_advisory_unlock(" + lockId + ")");
+            jdbcTemplate.queryForObject("SELECT pg_advisory_unlock(?)", Boolean.class, lockId);
         }
     }
 
@@ -58,7 +58,7 @@ public class AdvisoryLocks {
         try {
             return task.get();
         } finally {
-            jdbcTemplate.execute("SELECT pg_advisory_unlock(" + lockId + ")");
+            jdbcTemplate.queryForObject("SELECT pg_advisory_unlock(?)", Boolean.class, lockId);
         }
     }
 }

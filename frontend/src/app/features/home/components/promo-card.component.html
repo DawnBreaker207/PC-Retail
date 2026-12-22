@@ -10,12 +10,12 @@
     <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
         @if (badgeText()) {
-          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary text-white text-[10px] font-black uppercase tracking-wider shadow-xs">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary text-white text-xs font-black uppercase tracking-wider shadow-xs">
             {{ badgeText() }}
           </span>
         }
         @if (priceText()) {
-          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold">
+          <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 text-primary border border-primary/20 text-xs font-bold">
             {{ priceText() }}
           </span>
         }

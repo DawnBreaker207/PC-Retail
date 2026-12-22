@@ -6,9 +6,8 @@ import com.dawn.payment.dto.CreatePaymentResult;
 import com.dawn.payment.entity.Payment;
 import com.dawn.payment.entity.enums.PaymentMethod;
 import com.dawn.payment.entity.enums.PaymentResultStatus;
-import com.dawn.payment.infra.gateway.PaymentGateway;
-import com.dawn.payment.infra.gateway.PaymentGatewayRegistry;
 import com.dawn.common.contract.OrderClientPort;
+import com.dawn.payment.port.out.PaymentGatewayPort;
 import com.dawn.payment.port.out.PaymentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,19 +35,16 @@ class CreatePaymentServiceTest {
     @Mock
     OrderClientPort orderClient;
     @Mock
-    PaymentGatewayRegistry gatewayRegistry;
-    @Mock
-    PaymentGateway gateway;
+    PaymentGatewayPort gatewayPort;
 
     CreatePaymentService service;
 
     @BeforeEach
     void setUp() {
-        service = new CreatePaymentService(paymentRepo, orderClient, gatewayRegistry);
+        service = new CreatePaymentService(paymentRepo, orderClient, gatewayPort);
         lenient().when(orderClient.getOrderOwnerId(any())).thenReturn(9L);
-        lenient().when(gatewayRegistry.get(any())).thenReturn(gateway);
-        lenient().when(gateway.createPayment(any())).thenAnswer(inv -> {
-            Payment p = inv.getArgument(0);
+        lenient().when(gatewayPort.createPayment(any(), any())).thenAnswer(inv -> {
+            Payment p = inv.getArgument(1);
             return new CreatePaymentResult(p.getId(), "https://pay/" + p.getId());
         });
     }

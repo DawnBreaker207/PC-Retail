@@ -48,14 +48,14 @@
               <td hlmTableCell class="text-muted-foreground">{{ DISCOUNT_LABEL[v.discountType] || v.discountType }}</td>
               <td hlmTableCell class="font-semibold text-foreground">{{ formatDiscount(v) }}</td>
               <td hlmTableCell class="text-center font-mono text-muted-foreground">{{ getUsage(v) }}</td>
-              <td hlmTableCell class="text-muted-foreground text-[11px]">
+              <td hlmTableCell class="text-muted-foreground text-xs">
                 {{ v.validFrom | date:'dd/MM/yyyy' }} — {{ v.validTo | date:'dd/MM/yyyy' }}
               </td>
               <td hlmTableCell class="text-center">
                 <span
                   hlmBadge
                   variant="outline"
-                  class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  class="px-2.5 py-0.5 rounded-full text-xs font-medium"
                   [ngClass]="getStatus(v).badgeClass"
                 >
                   {{ getStatus(v).label }}
@@ -133,7 +133,7 @@
 
 <!-- Create Voucher Slide-over Drawer (Spartan Sheet) -->
 @if (isCreateModalOpen()) {
-  <div hlmSheetOverlay (click)="closeCreateModal()"></div>
+  <div role="presentation" hlmSheetOverlay (click)="closeCreateModal()"></div>
   <div hlmSheetContent side="right" class="w-full sm:max-w-xl bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
     <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
       <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">Tạo voucher mới</h3>

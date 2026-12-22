@@ -20,7 +20,8 @@ import java.util.Map;
         // prevents order enumeration by idempotency key; allows same key across different users
         @UniqueConstraint(name = "uq_orders_user_idempotency", columnNames = {"user_id", "idempotency_key"})
 })
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

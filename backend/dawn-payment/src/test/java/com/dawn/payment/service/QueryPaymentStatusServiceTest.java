@@ -3,12 +3,12 @@ package com.dawn.payment.service;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.outbox.OutboxPublisher;
 import com.dawn.payment.dto.PaymentDto;
+import com.dawn.payment.dto.VnpayQueryResult;
 import com.dawn.payment.entity.Payment;
 import com.dawn.payment.entity.enums.PaymentMethod;
 import com.dawn.payment.entity.enums.PaymentResultStatus;
-import com.dawn.payment.infra.gateway.PaymentGatewayRegistry;
-import com.dawn.payment.infra.vnpay.VnpayGatewayAdapter;
 import com.dawn.common.contract.OrderClientPort;
+import com.dawn.payment.port.out.PaymentGatewayPort;
 import com.dawn.payment.port.out.PaymentRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,11 +32,9 @@ class QueryPaymentStatusServiceTest {
     @Mock
     PaymentRepository paymentRepo;
     @Mock
-    PaymentGatewayRegistry gatewayRegistry;
+    PaymentGatewayPort gatewayPort;
     @Mock
     OrderClientPort orderClient;
-    @Mock
-    VnpayGatewayAdapter vnpay;
     @Mock
     OutboxPublisher outboxPublisher;
 
@@ -44,7 +42,7 @@ class QueryPaymentStatusServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new QueryPaymentStatusService(paymentRepo, gatewayRegistry, orderClient, outboxPublisher);
+        service = new QueryPaymentStatusService(paymentRepo, gatewayPort, orderClient, outboxPublisher);
     }
 
     private Payment payment(PaymentResultStatus status) {
@@ -74,8 +72,7 @@ class QueryPaymentStatusServiceTest {
     void duplicateWebhook_idempotent() {
         Payment done = payment(PaymentResultStatus.COMPLETED);
         when(paymentRepo.findById(3L)).thenReturn(Optional.of(done));
-        when(gatewayRegistry.get(PaymentMethod.VNPAY)).thenReturn(vnpay);
-        when(vnpay.verifyCallback(anyMap())).thenReturn(true);
+        when(gatewayPort.verifyCallback(eq(PaymentMethod.VNPAY), anyMap())).thenReturn(true);
 
         PaymentDto dto = service.handleWebhook("vnpay", webhookPayload());
 
@@ -89,8 +86,7 @@ class QueryPaymentStatusServiceTest {
     void firstWebhook_marksPaidOnce() {
         Payment pending = payment(PaymentResultStatus.PENDING);
         when(paymentRepo.findById(3L)).thenReturn(Optional.of(pending));
-        when(gatewayRegistry.get(PaymentMethod.VNPAY)).thenReturn(vnpay);
-        when(vnpay.verifyCallback(anyMap())).thenReturn(true);
+        when(gatewayPort.verifyCallback(eq(PaymentMethod.VNPAY), anyMap())).thenReturn(true);
 
         PaymentDto dto = service.handleWebhook("vnpay", webhookPayload());
 
@@ -108,10 +104,8 @@ class QueryPaymentStatusServiceTest {
     @Test
     @DisplayName("Mock TIMEOUT qua re-check: UNKNOWN để cron retry, không FAILED oan")
     void mockTimeout_unknown() {
-        com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                new com.dawn.payment.infra.mock.MockGatewayAdapter();
-        mock.programScenario(21L, "TIMEOUT");
-        when(gatewayRegistry.get(PaymentMethod.MOCK)).thenReturn(mock);
+        when(gatewayPort.queryTransaction(eq(PaymentMethod.MOCK), any(), eq(21L)))
+                .thenThrow(new RuntimeException("mock gateway timeout"));
         Payment pending21 = payment(PaymentMethod.MOCK, PaymentResultStatus.PENDING);
         pending21.setId(21L);
         Payment pending = pending21;
@@ -126,10 +120,8 @@ class QueryPaymentStatusServiceTest {
     @Test
     @DisplayName("Mock PENDING qua re-check: giữ PENDING, không FAILED")
     void mockPending_stays() {
-        com.dawn.payment.infra.mock.MockGatewayAdapter mock =
-                new com.dawn.payment.infra.mock.MockGatewayAdapter();
-        mock.programScenario(22L, "PENDING");
-        when(gatewayRegistry.get(PaymentMethod.MOCK)).thenReturn(mock);
+        when(gatewayPort.queryTransaction(eq(PaymentMethod.MOCK), any(), eq(22L)))
+                .thenReturn(new VnpayQueryResult(false, null, "PENDING"));
         Payment pending22 = payment(PaymentMethod.MOCK, PaymentResultStatus.PENDING);
         pending22.setId(22L);
         Payment pending = pending22;

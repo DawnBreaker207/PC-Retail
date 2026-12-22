@@ -36,7 +36,7 @@
         <div class="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold font-mono">
           <lucide-icon [img]="CheckCircleIcon" class="size-4" />
           <span>{{ appliedVoucher() }}</span>
-          <span class="font-normal text-[11px] text-foreground/80">(-{{ voucherDiscount() | currencyFormat }})</span>
+          <span class="font-normal text-xs text-foreground/80">(-{{ voucherDiscount() | currencyFormat }})</span>
         </div>
         <button
           hlmBtn
@@ -68,7 +68,7 @@
 
     <div class="flex justify-between items-center">
       <span class="text-muted dark:text-muted-dark">Phí vận chuyển</span>
-      <span class="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] bg-emerald-500/10 px-2 py-0.5 rounded-full">Miễn phí toàn quốc</span>
+      <span class="text-emerald-600 dark:text-emerald-400 font-semibold text-xs bg-emerald-500/10 px-2 py-0.5 rounded-full">Miễn phí toàn quốc</span>
     </div>
 
     <div hlmSeparator class="my-3"></div>

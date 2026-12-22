@@ -70,13 +70,13 @@
           @for (u of users(); track u.id) {
             <tr hlmTableRow>
               <td hlmTableCell class="font-medium text-foreground">{{ u.fullName }}</td>
-              <td hlmTableCell class="text-muted-foreground font-mono text-[11px]">{{ u.email }}</td>
+              <td hlmTableCell class="text-muted-foreground font-mono text-xs">{{ u.email }}</td>
               <td hlmTableCell class="text-muted-foreground">{{ u.phone || '—' }}</td>
               <td hlmTableCell class="text-center">
                 <span
                   hlmBadge
                   variant="outline"
-                  class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                  class="px-2 py-0.5 rounded text-xs font-mono font-semibold"
                   [ngClass]="{
                     'border-purple-400 bg-purple-50 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400': u.systemRole === 'SUPER_ADMIN',
                     'border-blue-400 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400': u.systemRole === 'ADMIN',
@@ -91,7 +91,7 @@
                 <span
                   hlmBadge
                   variant="outline"
-                  class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                  class="px-2.5 py-0.5 rounded-full text-xs font-medium"
                   [ngClass]="u.status === 'ACTIVE' ? 'border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400' : 'border-slate-300 bg-slate-50 text-slate-700 dark:bg-slate-900/40 dark:text-slate-400'"
                 >
                   {{ u.status === 'ACTIVE' ? 'Đang hoạt động' : 'Đã khóa' }}
@@ -194,7 +194,7 @@
 
 <!-- User Form Slide-over Drawer (Spartan Sheet) -->
 @if (formModalUser(); as item) {
-  <div hlmSheetOverlay (click)="closeFormModal()"></div>
+  <div role="presentation" hlmSheetOverlay (click)="closeFormModal()"></div>
   <div hlmSheetContent side="right" class="w-full sm:max-w-md bg-surface dark:bg-surface-dark border-l border-border/80 dark:border-border-dark overflow-y-auto p-6 space-y-5">
     <div hlmSheetHeader class="pb-3 border-b border-border/60 dark:border-border-dark/60">
       <h3 hlmSheetTitle class="text-base font-bold text-ink dark:text-ink-dark">

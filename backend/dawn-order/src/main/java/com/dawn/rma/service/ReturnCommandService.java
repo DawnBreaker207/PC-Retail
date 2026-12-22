@@ -4,6 +4,7 @@ import com.dawn.common.auditlog.LogConstant;
 import com.dawn.common.auditlog.Loggable;
 import com.dawn.common.exception.wrapper.ConflictException;
 import com.dawn.common.exception.wrapper.InvalidRequestException;
+import com.dawn.rma.entity.DisputeResolution;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.rma.entity.Refund;
 import com.dawn.rma.entity.RefundStatus;
@@ -77,8 +78,8 @@ public class ReturnCommandService implements RequestReturnUseCase {
         }
         r.setDisputeResolvedBy(adminId);
         r.setDisputeResolution(overturn
-                ? com.dawn.rma.entity.DisputeResolution.OVERTURN_APPROVE
-                : com.dawn.rma.entity.DisputeResolution.UPHOLD_REJECT);
+                ? DisputeResolution.OVERTURN_APPROVE
+                : DisputeResolution.UPHOLD_REJECT);
         r.setDisputeNote(note);
         r.setStatus(overturn ? ReturnStatus.APPROVED : ReturnStatus.REJECTED);
         r.setReviewedBy(adminId);

@@ -17,7 +17,8 @@ import java.util.Map;
 
 @Entity
 @Table(name = "sku")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @SuperBuilder

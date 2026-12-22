@@ -1,7 +1,7 @@
 package com.dawn.ai.service;
 
 import com.dawn.ai.entity.UserPreference;
-import com.dawn.ai.infra.persistence.JpaUserPreferenceRepository;
+import com.dawn.ai.port.out.UserPreferenceRepository;
 import com.dawn.common.event.ClickstreamEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -17,7 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class UserPreferenceService {
 
-    private final JpaUserPreferenceRepository repository;
+    private final UserPreferenceRepository repository;
 
     @Transactional
     public void record(ClickstreamEvent event) {

@@ -14,6 +14,8 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      timeout: 1500ms
+      connect-timeout: 1500ms
   main:
     lazy-initialization: true
   datasource:

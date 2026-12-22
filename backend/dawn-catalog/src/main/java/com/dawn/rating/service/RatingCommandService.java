@@ -8,7 +8,7 @@ import com.dawn.rating.dto.RatingDto;
 import com.dawn.rating.dto.RatingRequest;
 import com.dawn.rating.entity.Rating;
 import com.dawn.rating.entity.enums.RatingStatus;
-import com.dawn.rating.infra.remote.OrderVerifyFeignClient;
+import com.dawn.rating.port.out.OrderVerifyPort;
 import com.dawn.rating.repository.RatingRepository;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +24,7 @@ import java.util.Map;
 public class RatingCommandService {
 
     private final RatingRepository ratingRepository;
-    private final OrderVerifyFeignClient orderVerifyFeignClient;
+    private final OrderVerifyPort orderVerifyPort;
     private final OutboxPublisher outboxPublisher;
 
     @Transactional
@@ -34,7 +34,7 @@ public class RatingCommandService {
             throw new ConflictException("You have already rated this product for the given order.");
         }
 
-        Map<String, Boolean> verify = orderVerifyFeignClient.verifyPurchase(userId, req.skuId());
+        Map<String, Boolean> verify = orderVerifyPort.verifyPurchase(userId, req.skuId());
         if (!Boolean.TRUE.equals(verify.get("purchased"))) {
             throw new PermissionDeniedException("You must have purchased this product to leave a review.");
         }

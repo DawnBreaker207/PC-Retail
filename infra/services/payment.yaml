@@ -35,7 +35,7 @@ spec:
         - name: ORDER_SERVICE_URL
           value: http://dawn-order:8081
         - name: JAVA_OPTS
-          value: "-Xms128m -Xmx256m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=64m -XX:+ExitOnOutOfMemoryError"
+          value: "-Xms128m -Xmx256m -Xss256k -XX:+UseSerialGC -XX:MaxMetaspaceSize=256m -XX:ReservedCodeCacheSize=64m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError"
         envFrom:
         - configMapRef:
             name: dawn-common

@@ -1,7 +1,7 @@
 package com.dawn.engagement.service;
 
 import com.dawn.engagement.entity.WishlistItem;
-import com.dawn.engagement.infra.persistence.JpaWishlistRepository;
+import com.dawn.engagement.port.out.WishlistPort;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 public class WishlistCommandService {
 
-    private final JpaWishlistRepository wishlistRepo;
+    private final WishlistPort wishlistRepo;
 
     @Transactional
     public WishlistItem addItem(Long userId, Long skuId) {

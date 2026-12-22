@@ -52,7 +52,10 @@
         <div class="p-2 space-y-1.5 max-h-[600px] overflow-y-auto">
           @for (camp of campaigns(); track camp.id) {
             <div
+              role="button"
+              tabindex="0"
               (click)="selectCampaign(camp)"
+              (keydown.enter)="selectCampaign(camp)"
               class="p-3.5 transition-all cursor-pointer flex items-center justify-between gap-3 rounded-lg border"
               [class.bg-primary/10]="selectedCampaign()?.id === camp.id"
               [class.border-primary/40]="selectedCampaign()?.id === camp.id"
@@ -65,11 +68,11 @@
                   <h3 class="font-bold text-sm text-foreground truncate" [title]="camp.name">
                     {{ camp.name }}
                   </h3>
-                  <span hlmBadge variant="outline" class="text-[10px] uppercase font-mono px-1.5 py-0 shrink-0">
+                  <span hlmBadge variant="outline" class="text-xs uppercase font-mono px-1.5 py-0 shrink-0">
                     #{{ camp.id }}
                   </span>
                   <span
-                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0"
+                    class="text-xs font-semibold px-2 py-0.5 rounded-full border shrink-0"
                     [class]="getCampaignStatus(camp).badgeClass"
                   >
                     {{ getCampaignStatus(camp).label }}
@@ -108,7 +111,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span
-                class="text-[10px] font-semibold px-2 py-0.5 rounded-full border shrink-0"
+                class="text-xs font-semibold px-2 py-0.5 rounded-full border shrink-0"
                 [class]="getCampaignStatus(camp).badgeClass"
               >
                 {{ getCampaignStatus(camp).label }}
@@ -165,7 +168,7 @@
                     <td hlmTableCell class="font-mono font-bold text-foreground">
                       <span>SKU #{{ item.skuId }}</span>
                       @if (item.skuName) {
-                        <div class="text-[11px] font-normal text-muted-foreground truncate max-w-xs mt-0.5">{{ item.skuName }}</div>
+                        <div class="text-xs font-normal text-muted-foreground truncate max-w-xs mt-0.5">{{ item.skuName }}</div>
                       }
                     </td>
                     <td hlmTableCell class="text-right font-mono font-bold text-primary">
@@ -229,9 +232,9 @@
 
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <span class="block text-xs font-medium text-foreground mb-1.5">
             Tên chiến dịch <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="text"
@@ -244,9 +247,9 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-medium text-foreground mb-1.5">
+            <span class="block text-xs font-medium text-foreground mb-1.5">
               Thời gian bắt đầu <span class="text-destructive">*</span>
-            </label>
+            </span>
             <input
               hlmInput
               type="datetime-local"
@@ -257,9 +260,9 @@
           </div>
 
           <div>
-            <label class="block text-xs font-medium text-foreground mb-1.5">
+            <span class="block text-xs font-medium text-foreground mb-1.5">
               Thời gian kết thúc <span class="text-destructive">*</span>
-            </label>
+            </span>
             <input
               hlmInput
               type="datetime-local"
@@ -320,9 +323,9 @@
 
       <div class="space-y-4">
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <span class="block text-xs font-medium text-foreground mb-1.5">
             Mã SKU ID <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="number"
@@ -334,9 +337,9 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <span class="block text-xs font-medium text-foreground mb-1.5">
             Giá bán Flash Sale (VND) <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="number"
@@ -349,9 +352,9 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-foreground mb-1.5">
+          <span class="block text-xs font-medium text-foreground mb-1.5">
             Số lượng giới hạn mở bán <span class="text-destructive">*</span>
-          </label>
+          </span>
           <input
             hlmInput
             type="number"
