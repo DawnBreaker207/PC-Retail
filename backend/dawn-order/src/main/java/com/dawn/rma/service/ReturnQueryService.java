@@ -25,6 +25,15 @@ public class ReturnQueryService implements QueryReturnUseCase {
     }
 
     @Transactional(readOnly = true)
+    public ReturnRequest getForUser(Long id, Long userId, boolean privileged) {
+        ReturnRequest request = get(id);
+        if (!privileged && (request.getRequestedBy() == null || !request.getRequestedBy().equals(userId))) {
+            throw new ResourceNotFoundException("ReturnRequest not found: " + id);
+        }
+        return request;
+    }
+
+    @Transactional(readOnly = true)
     public ReturnRequest getBySubOrder(Long subOrderId, Long userId) {
         return returnRepo.findBySubOrderId(subOrderId).stream()
                 .filter(r -> r.getRequestedBy().equals(userId))

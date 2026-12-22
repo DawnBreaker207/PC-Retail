@@ -12,5 +12,7 @@ public interface QueryShipmentUseCase {
 
     ShippingOrderDto getByOrderId(Long orderId);
 
+    ShippingOrderDto getByOrderIdForUser(Long orderId, Long userId, boolean privileged);
+
     ResponsePage<ShippingOrderDto> listByUser(Long userId, Pageable pageable);
 }

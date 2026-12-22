@@ -48,6 +48,15 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
 
     @Override
     @Transactional
+    public PaymentDto queryAndSyncForUser(Long paymentId, Long userId) {
+        Payment payment = paymentRepo.findById(paymentId)
+                .filter(p -> p.getUserId() != null && p.getUserId().equals(userId))
+                .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Payment.NOT_FOUND, paymentId)));
+        return queryAndSync(payment.getId());
+    }
+
+    @Override
+    @Transactional
     public PaymentDto queryAndSync(Long paymentId) {
         Payment payment = paymentRepo.findById(paymentId)
                 .orElseThrow(() -> new ResourceNotFoundException(Message.format(Message.Payment.NOT_FOUND, paymentId)));

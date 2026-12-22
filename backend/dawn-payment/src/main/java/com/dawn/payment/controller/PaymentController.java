@@ -86,7 +86,8 @@ public class PaymentController {
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public PaymentDto reCheck(
             @PathVariable String provider,
-            @PathVariable Long id) {
-        return queryPaymentStatusUseCase.queryAndSync(id);
+            @PathVariable Long id,
+            @AuthenticationPrincipal Long userId) {
+        return queryPaymentStatusUseCase.queryAndSyncForUser(id, userId);
     }
 }

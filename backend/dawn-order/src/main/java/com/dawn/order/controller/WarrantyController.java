@@ -1,6 +1,7 @@
 package com.dawn.order.controller;
 
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.utils.SecurityUtils;
 import com.dawn.order.controller.request.SubmitWarrantyClaimRequest;
 import com.dawn.order.dto.WarrantyClaimDto;
 import com.dawn.order.dto.WarrantyItemDto;
@@ -22,20 +23,20 @@ public class WarrantyController {
     @GetMapping("/orders/sub-orders/{subOrderId}/warranty")
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public List<WarrantyItemDto> getWarrantyBySubOrder(@PathVariable Long subOrderId) {
-        return warrantyService.getBySubOrder(subOrderId);
+        return warrantyService.getBySubOrderForUser(subOrderId, SecurityUtils.getCurrentUserId());
     }
 
     @PostMapping("/warranty/{warrantyItemId}/claims")
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public WarrantyClaimDto submitClaim(@PathVariable Long warrantyItemId,
                                         @Valid @RequestBody SubmitWarrantyClaimRequest req) {
-        return warrantyService.submitClaim(warrantyItemId, req);
+        return warrantyService.submitClaim(warrantyItemId, SecurityUtils.getCurrentUserId(), req);
     }
 
     @GetMapping("/warranty/{warrantyItemId}/claims")
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public List<WarrantyClaimDto> getClaims(@PathVariable Long warrantyItemId) {
-        return warrantyService.getClaimsByItem(warrantyItemId);
+        return warrantyService.getClaimsByItemForUser(warrantyItemId, SecurityUtils.getCurrentUserId());
     }
 
     // ── Staff endpoints ────────────────────────────────────────────────────

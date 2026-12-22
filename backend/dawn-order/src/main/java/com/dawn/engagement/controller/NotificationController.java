@@ -27,7 +27,7 @@ public class NotificationController {
 
     @PutMapping("/{id}/read")
     public Notification read(@PathVariable Long id) {
-        return notificationCommandService.markRead(id);
+        return notificationCommandService.markRead(id, SecurityUtils.getCurrentUserId());
     }
 
     @PutMapping("/read-all")

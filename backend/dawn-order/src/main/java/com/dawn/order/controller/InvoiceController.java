@@ -24,7 +24,8 @@ public class InvoiceController {
     @GetMapping("/orders/{orderId}/invoice")
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public InvoiceDto getInvoice(@PathVariable Long orderId) {
-        return invoiceService.getByOrderId(orderId);
+        Long userId = SecurityUtils.getCurrentUserId();
+        return invoiceService.getByOrderIdForUser(orderId, userId);
     }
 
     @GetMapping("/staff/invoices/{orderId}")

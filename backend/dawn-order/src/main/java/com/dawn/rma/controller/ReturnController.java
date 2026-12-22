@@ -50,7 +50,10 @@ public class ReturnController {
     @GetMapping("/return-requests/{requestId}")
     @PreAuthorize("isAuthenticated()")
     public ReturnRequest get(@PathVariable Long requestId) {
-        return returnQueryService.get(requestId);
+        String role = SecurityUtils.getCurrentUserRole();
+        boolean privileged = "ROLE_ADMIN".equals(role) || "ROLE_STAFF".equals(role)
+                || "ADMIN".equals(role) || "STAFF".equals(role);
+        return returnQueryService.getForUser(requestId, SecurityUtils.getCurrentUserId(), privileged);
     }
 
     @GetMapping("/staff/return-requests")

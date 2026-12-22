@@ -37,6 +37,16 @@ public class ShippingQueryService implements QueryShipmentUseCase {
     }
 
     @Transactional(readOnly = true)
+    public ShippingOrderDto getByOrderIdForUser(Long orderId, Long userId, boolean privileged) {
+        ShippingOrder order = shippingOrderRepository.findByOrderId(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Shipping not found for order: " + orderId));
+        if (!privileged && (order.getUserId() == null || !order.getUserId().equals(userId))) {
+            throw new ResourceNotFoundException("Shipping not found for order: " + orderId);
+        }
+        return toDto(order);
+    }
+
+    @Transactional(readOnly = true)
     public ResponsePage<ShippingOrderDto> listByUser(Long userId, Pageable pageable) {
         Page<ShippingOrder> page = shippingOrderRepository.findByUserIdOrderByCreatedAtDesc(userId, pageable);
         return ResponsePage.of(page.map(this::toDto));

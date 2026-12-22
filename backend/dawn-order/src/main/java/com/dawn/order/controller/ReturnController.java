@@ -41,7 +41,8 @@ public class ReturnController {
     @GetMapping("/orders/returns/{returnId}")
     @PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
     public ReturnRequestDto getById(@PathVariable Long returnId) {
-        return returnRequestService.getById(returnId);
+        Long userId = SecurityUtils.getCurrentUserId();
+        return returnRequestService.getByIdForUser(returnId, userId);
     }
 
     // ── Staff endpoints ────────────────────────────────────────────────────

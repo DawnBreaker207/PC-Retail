@@ -68,6 +68,18 @@ public class InvoiceService {
         return toDto(generate(orderId, order, userId));
     }
 
+    @Transactional(readOnly = true)
+    public InvoiceDto getByOrderIdForUser(Long orderId, Long userId) {
+        Order order = orderRepo.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        Message.format(Message.Order.INVOICE_NOT_FOUND, orderId)));
+        if (order.getUserId() == null || !order.getUserId().equals(userId)) {
+            throw new ResourceNotFoundException(
+                    Message.format(Message.Order.INVOICE_NOT_FOUND, orderId));
+        }
+        return getByOrderId(orderId);
+    }
+
     @Transactional
     public InvoiceDto getByOrderId(Long orderId) {
         Invoice invoice = invoiceRepo.findByOrderIdAndStatus(orderId, InvoiceStatus.ISSUED)

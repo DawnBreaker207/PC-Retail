@@ -6,11 +6,15 @@ import com.dawn.common.message.Message;
 import com.dawn.order.controller.request.SubmitWarrantyClaimRequest;
 import com.dawn.order.dto.WarrantyClaimDto;
 import com.dawn.order.dto.WarrantyItemDto;
+import com.dawn.order.entity.Order;
 import com.dawn.order.entity.OrderItem;
+import com.dawn.order.entity.SubOrder;
 import com.dawn.order.entity.WarrantyClaim;
 import com.dawn.order.entity.WarrantyItem;
 import com.dawn.order.entity.enums.WarrantyClaimStatus;
 import com.dawn.order.event.SubOrderDeliveredEvent;
+import com.dawn.order.port.out.OrderRepository;
+import com.dawn.order.port.out.SubOrderRepository;
 import com.dawn.order.port.out.WarrantyClaimRepository;
 import com.dawn.order.port.out.WarrantyItemRepository;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +37,8 @@ public class WarrantyService {
 
     private final WarrantyItemRepository warrantyItemRepo;
     private final WarrantyClaimRepository warrantyClaimRepo;
+    private final SubOrderRepository subOrderRepo;
+    private final OrderRepository orderRepo;
 
     @Async
     @EventListener
@@ -60,10 +66,12 @@ public class WarrantyService {
     }
 
     @Transactional
-    public WarrantyClaimDto submitClaim(Long warrantyItemId, SubmitWarrantyClaimRequest req) {
+    public WarrantyClaimDto submitClaim(Long warrantyItemId, Long userId, SubmitWarrantyClaimRequest req) {
         WarrantyItem item = warrantyItemRepo.findById(warrantyItemId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         Message.format(Message.Order.WARRANTY_NOT_FOUND, warrantyItemId)));
+        assertSubOrderOwner(item.getSubOrderId(), userId,
+                Message.format(Message.Order.WARRANTY_NOT_FOUND, warrantyItemId));
 
         if (item.getExpiresAt() != null && Instant.now().isAfter(item.getExpiresAt())) {
             throw new InvalidRequestException(Message.Order.WARRANTY_EXPIRED);
@@ -100,14 +108,39 @@ public class WarrantyService {
         return toClaimDto(warrantyClaimRepo.save(claim));
     }
 
+    public List<WarrantyItemDto> getBySubOrderForUser(Long subOrderId, Long userId) {
+        assertSubOrderOwner(subOrderId, userId,
+                Message.format(Message.Order.SUB_ORDER_NOT_FOUND, subOrderId));
+        return getBySubOrder(subOrderId);
+    }
+
     public List<WarrantyItemDto> getBySubOrder(Long subOrderId) {
         return warrantyItemRepo.findBySubOrderId(subOrderId).stream()
                 .map(this::toItemDto).toList();
     }
 
+    public List<WarrantyClaimDto> getClaimsByItemForUser(Long warrantyItemId, Long userId) {
+        WarrantyItem item = warrantyItemRepo.findById(warrantyItemId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        Message.format(Message.Order.WARRANTY_NOT_FOUND, warrantyItemId)));
+        assertSubOrderOwner(item.getSubOrderId(), userId,
+                Message.format(Message.Order.WARRANTY_NOT_FOUND, warrantyItemId));
+        return getClaimsByItem(warrantyItemId);
+    }
+
     public List<WarrantyClaimDto> getClaimsByItem(Long warrantyItemId) {
         return warrantyClaimRepo.findByWarrantyItemId(warrantyItemId).stream()
                 .map(this::toClaimDto).toList();
+    }
+
+    private void assertSubOrderOwner(Long subOrderId, Long userId, String notFoundMessage) {
+        SubOrder subOrder = subOrderRepo.findById(subOrderId)
+                .orElseThrow(() -> new ResourceNotFoundException(notFoundMessage));
+        Order order = orderRepo.findById(subOrder.getOrderId())
+                .orElseThrow(() -> new ResourceNotFoundException(notFoundMessage));
+        if (order.getUserId() == null || !order.getUserId().equals(userId)) {
+            throw new ResourceNotFoundException(notFoundMessage);
+        }
     }
 
     private WarrantyItemDto toItemDto(WarrantyItem w) {

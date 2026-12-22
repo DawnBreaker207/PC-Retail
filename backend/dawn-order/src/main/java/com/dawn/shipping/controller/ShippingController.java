@@ -3,6 +3,7 @@ package com.dawn.shipping.controller;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.utils.SecurityUtils;
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.dawn.shipping.dto.CarrierWebhookRequest;
 import com.dawn.shipping.dto.ShippingOrderDto;
 import com.dawn.shipping.port.in.CreateShipmentUseCase;
@@ -21,8 +22,13 @@ public class ShippingController {
     private final QueryShipmentUseCase shippingQueryService;
 
     @GetMapping("/orders/{orderId}")
+    @PreAuthorize("isAuthenticated()")
     public ResponseObject<ShippingOrderDto> getByOrder(@PathVariable Long orderId) {
-        return ResponseObject.success(shippingQueryService.getByOrderId(orderId));
+        String role = SecurityUtils.getCurrentUserRole();
+        boolean privileged = "ROLE_ADMIN".equals(role) || "ROLE_STAFF".equals(role)
+                || "ADMIN".equals(role) || "STAFF".equals(role);
+        return ResponseObject.success(
+                shippingQueryService.getByOrderIdForUser(orderId, SecurityUtils.getCurrentUserId(), privileged));
     }
 
     @GetMapping("/my")

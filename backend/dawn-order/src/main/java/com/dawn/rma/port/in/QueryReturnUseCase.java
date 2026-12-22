@@ -8,6 +8,8 @@ public interface QueryReturnUseCase {
 
     ReturnRequest get(Long id);
 
+    ReturnRequest getForUser(Long id, Long userId, boolean privileged);
+
     ReturnRequest getBySubOrder(Long subOrderId, Long userId);
 
     List<ReturnRequest> staffList(String status);

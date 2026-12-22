@@ -53,6 +53,14 @@ public class ReturnRequestService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         Message.format(Message.Order.SUB_ORDER_NOT_FOUND, subOrderId)));
 
+        Order order = orderRepo.findById(subOrder.getOrderId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        Message.format(Message.Order.SUB_ORDER_NOT_FOUND, subOrderId)));
+        if (order.getUserId() == null || !order.getUserId().equals(userId)) {
+            throw new ResourceNotFoundException(
+                    Message.format(Message.Order.SUB_ORDER_NOT_FOUND, subOrderId));
+        }
+
         if (subOrder.getStatus() != SubOrderStatus.DELIVERED) {
             throw new InvalidRequestException(Message.Order.RETURN_ONLY_AFTER_DELIVERY);
         }
@@ -162,6 +170,15 @@ public class ReturnRequestService {
 
     public ReturnRequestDto getById(Long id) {
         return toDto(findOrThrow(id));
+    }
+
+    public ReturnRequestDto getByIdForUser(Long id, Long userId) {
+        ReturnRequest request = findOrThrow(id);
+        if (request.getRequestedBy() == null || !request.getRequestedBy().equals(userId)) {
+            throw new ResourceNotFoundException(
+                    Message.format(Message.Order.RETURN_REQUEST_NOT_FOUND, id));
+        }
+        return toDto(request);
     }
 
     public Refund getRefundByReturnRequest(Long returnRequestId) {
