@@ -1,5 +1,6 @@
 package com.dawn.media.service;
 
+import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.media.config.S3Config;
 import com.dawn.media.dto.PresignedUrlRequest;
 import com.dawn.media.dto.PresignedUrlResponse;
@@ -13,6 +14,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequ
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
 import java.time.Duration;
+import java.util.Set;
 import java.util.UUID;
 
 @Slf4j
@@ -21,6 +23,10 @@ import java.util.UUID;
 public class MediaQueryService {
 
     private static final Duration PRESIGN_TTL = Duration.ofMinutes(15);
+    private static final Set<String> ALLOWED_CONTENT_TYPES = Set.of(
+            "image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf");
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(
+            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf");
 
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
@@ -28,16 +34,25 @@ public class MediaQueryService {
 
     @Transactional(readOnly = true)
     public PresignedUrlResponse generatePresignedUrl(PresignedUrlRequest req) {
-        String extension = extractExtension(req.filename());
+        String contentType = req.contentType() != null ? req.contentType().trim().toLowerCase() : "";
+        if (!ALLOWED_CONTENT_TYPES.contains(contentType)) {
+            throw new InvalidRequestException("Unsupported media content type: " + contentType);
+        }
+
+        String extension = extractExtension(req.filename()).toLowerCase();
+        if (!extension.isEmpty() && !ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new InvalidRequestException("Unsupported file extension: " + extension);
+        }
+
         String objectKey;
         if (req.folderPath() != null && !req.folderPath().isBlank()) {
-            String cleanFolder = req.folderPath().replaceAll("^/+|/+$", "");
+            String cleanFolder = sanitizePathSegment(req.folderPath().replaceAll("^/+|/+$", ""));
             String filename = (req.filename() != null && !req.filename().isBlank())
-                    ? req.filename().replaceAll("^/+", "")
+                    ? sanitizePathSegment(req.filename().replaceAll("^/+", ""))
                     : UUID.randomUUID() + extension;
             objectKey = cleanFolder + "/" + filename;
         } else {
-            String purpose = req.purpose() != null ? req.purpose().toLowerCase() : "general";
+            String purpose = req.purpose() != null ? sanitizePathSegment(req.purpose().toLowerCase()) : "general";
             objectKey = purpose + "/" + UUID.randomUUID() + extension;
         }
 
@@ -46,7 +61,7 @@ public class MediaQueryService {
                 .putObjectRequest(r -> r
                         .bucket(s3Config.getBucket())
                         .key(objectKey)
-                        .contentType(req.contentType()))
+                        .contentType(contentType))
                 .build();
 
         PresignedPutObjectRequest presigned = s3Presigner.presignPutObject(presignRequest);
@@ -61,6 +76,13 @@ public class MediaQueryService {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    private static String sanitizePathSegment(String value) {
+        if (value == null || value.isBlank() || value.contains("..") || value.contains("\\")) {
+            throw new InvalidRequestException("Invalid media path");
+        }
+        return value;
     }
 
     private String extractExtension(String filename) {

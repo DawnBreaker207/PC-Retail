@@ -1,5 +1,6 @@
 package com.dawn.media.service;
 
+import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.media.config.S3Config;
 import com.dawn.media.dto.MediaUploadResult;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,7 @@ public class MediaCommandService {
 
     @Transactional
     public MediaUploadResult confirmUpload(String objectKey) {
+        validateObjectKey(objectKey);
         try {
             HeadObjectResponse head = s3Client.headObject(HeadObjectRequest.builder()
                     .bucket(s3Config.getBucket())
@@ -39,6 +41,7 @@ public class MediaCommandService {
 
     @Transactional
     public void deleteMedia(String objectKey) {
+        validateObjectKey(objectKey);
         try {
             s3Client.deleteObject(DeleteObjectRequest.builder()
                     .bucket(s3Config.getBucket())
@@ -48,6 +51,13 @@ public class MediaCommandService {
         } catch (Exception e) {
             log.error("Failed to delete objectKey={}", objectKey, e);
             throw new RuntimeException("Could not delete: " + objectKey, e);
+        }
+    }
+
+    private static void validateObjectKey(String objectKey) {
+        if (objectKey == null || objectKey.isBlank() || objectKey.startsWith("/")
+                || objectKey.contains("..") || objectKey.contains("\\")) {
+            throw new InvalidRequestException("Invalid object key");
         }
     }
 }
