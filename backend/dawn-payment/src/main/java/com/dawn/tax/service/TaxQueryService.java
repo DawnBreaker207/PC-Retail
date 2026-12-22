@@ -68,6 +68,12 @@ public class TaxQueryService {
     }
 
     @Transactional(readOnly = true)
+    public TaxInvoice getByIdForUser(Long invoiceId, Long userId) {
+        return taxInvoiceRepository.findByIdAndUserId(invoiceId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice not found: " + invoiceId));
+    }
+
+    @Transactional(readOnly = true)
     public Page<TaxInvoice> getByUserId(Long userId, Pageable pageable) {
         return taxInvoiceRepository.findByUserId(userId, pageable);
     }

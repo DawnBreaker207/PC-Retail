@@ -16,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mock.env.MockEnvironment;
 
 import java.math.BigDecimal;
 import java.util.HashMap;
@@ -42,7 +43,21 @@ class QueryPaymentStatusServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new QueryPaymentStatusService(paymentRepo, gatewayPort, orderClient, outboxPublisher);
+        service = new QueryPaymentStatusService(
+                paymentRepo, gatewayPort, orderClient, outboxPublisher, new MockEnvironment());
+    }
+
+    @Test
+    @DisplayName("handleWebhook rejects mock provider in prod profile")
+    void rejectsMockWebhookInProdProfile() {
+        MockEnvironment prodEnv = new MockEnvironment();
+        prodEnv.setActiveProfiles("prod");
+        QueryPaymentStatusService prodService = new QueryPaymentStatusService(
+                paymentRepo, gatewayPort, orderClient, outboxPublisher, prodEnv);
+
+        assertThatThrownBy(() -> prodService.handleWebhook("mock", Map.of("paymentId", "1", "result", "SUCCESS")))
+                .isInstanceOf(UnsupportedOperationException.class);
+        verifyNoInteractions(gatewayPort, paymentRepo);
     }
 
     private Payment payment(PaymentResultStatus status) {

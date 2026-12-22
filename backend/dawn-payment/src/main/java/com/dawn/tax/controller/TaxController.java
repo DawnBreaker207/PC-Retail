@@ -1,6 +1,5 @@
 package com.dawn.tax.controller;
 
-import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.utils.SecurityUtils;
@@ -32,13 +31,7 @@ public class TaxController {
     @GetMapping("/invoices/{invoiceId}")
     public ResponseObject<TaxInvoiceDto> getInvoice(@PathVariable Long invoiceId) {
         Long userId = SecurityUtils.getCurrentUserId();
-        var invoice = taxQueryService.getByUserId(userId,
-                PageRequest.of(0, 1))
-                .stream()
-                .filter(i -> i.getId().equals(invoiceId))
-                .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Invoice not found: " + invoiceId));
+        var invoice = taxQueryService.getByIdForUser(invoiceId, userId);
         return ResponseObject.success(TaxInvoiceDto.from(invoice));
     }
 }

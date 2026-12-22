@@ -21,6 +21,7 @@ import com.dawn.payment.port.out.PaymentGatewayPort;
 import com.dawn.payment.port.out.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.env.Environment;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -45,6 +46,7 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     private final PaymentGatewayPort gatewayPort;
     private final OrderClientPort orderClient;
     private final OutboxPublisher outboxPublisher;
+    private final Environment environment;
 
     @Override
     @Transactional
@@ -115,6 +117,10 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     @Transactional
     public PaymentDto handleWebhook(String provider, Map<String, String> payload) {
         if ("mock".equals(provider)) {
+            if (environment.matchesProfiles("prod")) {
+                log.warn("Rejected mock payment webhook in prod profile");
+                throw new UnsupportedOperationException(Message.Payment.WEBHOOK_NOT_SUPPORTED);
+            }
             // programs scenario from params then reuses sync flow, idempotent like VNPay
             String rawId = payload.get("paymentId");
             if (rawId == null) throw new InvalidRequestException("Mock webhook requires paymentId");

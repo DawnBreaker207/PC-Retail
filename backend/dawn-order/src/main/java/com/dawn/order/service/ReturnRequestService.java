@@ -131,7 +131,8 @@ public class ReturnRequestService {
             throw new ConflictException(Message.Order.RETURN_DISPUTE_NOT_ALLOWED);
         }
         if (!userId.equals(request.getRequestedBy())) {
-            throw new InvalidRequestException(Message.Auth.FORBIDDEN);
+            throw new ResourceNotFoundException(
+                    Message.format(Message.Order.RETURN_REQUEST_NOT_FOUND, returnRequestId));
         }
 
         request.setStatus(ReturnStatus.DISPUTED);

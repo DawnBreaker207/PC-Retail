@@ -9,5 +9,6 @@ import java.util.Optional;
 
 public interface TaxInvoiceRepository extends JpaRepository<TaxInvoice, Long> {
     Optional<TaxInvoice> findByOrderId(Long orderId);
+    Optional<TaxInvoice> findByIdAndUserId(Long id, Long userId);
     Page<TaxInvoice> findByUserId(Long userId, Pageable pageable);
 }
