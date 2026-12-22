@@ -200,7 +200,7 @@ interface PurchaseOrder {
                           <span
                             hlmBadge
                             variant="outline"
-                            class="px-2.5 py-0.5 rounded-full text-[11px] font-medium"
+                            class="px-2.5 py-0.5 rounded-full text-xs font-medium"
                             [ngClass]="{
                               'border-slate-300 bg-slate-50 text-slate-700 dark:bg-slate-900/40 dark:text-slate-400':
                                 o.status === 'DRAFT',

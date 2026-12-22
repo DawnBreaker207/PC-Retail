@@ -40,7 +40,7 @@ import { Sku } from '@core/models/common.model';
                 Xu hướng hôm nay
               </h2>
             </div>
-            <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">AI picks</span>
+            <span class="text-xs px-1.5 py-0.5 rounded-full bg-primary/10 text-primary font-bold">AI picks</span>
           </div>
           <a routerLink="/products" hlmBtn variant="ghost" size="sm" class="text-xs text-primary flex items-center gap-1 cursor-pointer">
             <span>Xem thêm</span>

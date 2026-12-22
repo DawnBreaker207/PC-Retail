@@ -197,7 +197,7 @@ interface LowStockRow {
                     <span
                       hlmBadge
                       variant="outline"
-                      class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"
+                      class="text-xs font-semibold px-2.5 py-0.5 rounded-full"
                       [ngClass]="{
                         'border-blue-400 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400': task.category === 'ORDER',
                         'border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400': task.category === 'RETURN',
@@ -209,13 +209,13 @@ interface LowStockRow {
                   </td>
                   <td hlmTableCell>
                     <div class="font-semibold text-ink dark:text-ink-dark">{{ task.title }}</div>
-                    <div class="text-[11px] text-muted dark:text-muted-dark mt-0.5">{{ task.subtitle }}</div>
+                    <div class="text-xs text-muted dark:text-muted-dark mt-0.5">{{ task.subtitle }}</div>
                   </td>
                   <td hlmTableCell class="text-center">
                     <span
                       hlmBadge
                       [variant]="task.priority === 'HIGH' ? 'destructive' : 'secondary'"
-                      class="text-[10px] font-bold"
+                      class="text-xs font-bold"
                       [class.text-white]="task.priority === 'HIGH'"
                     >
                       {{ task.priority === 'HIGH' ? 'Gấp' : 'Bình thường' }}

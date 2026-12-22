@@ -172,7 +172,7 @@ const echartsCore = { init };
             <lucide-icon [img]="TrendingUp" class="w-4 h-4 text-primary"></lucide-icon>
             <span>Biểu đồ xu hướng doanh thu</span>
           </h2>
-          <span class="text-[11px] font-mono text-muted dark:text-muted-dark">{{ revenue().length }} ngày ghi nhận</span>
+          <span class="text-xs font-mono text-muted dark:text-muted-dark">{{ revenue().length }} ngày ghi nhận</span>
         </div>
         @if (revenue().length === 0) {
           <div class="h-64 flex items-center justify-center text-xs text-muted dark:text-muted-dark italic">
@@ -189,7 +189,7 @@ const echartsCore = { init };
             <lucide-icon [img]="Award" class="w-4 h-4 text-amber-500"></lucide-icon>
             <span>Top sản phẩm đóng góp doanh thu</span>
           </h2>
-          <span class="text-[11px] font-mono text-muted dark:text-muted-dark">Top {{ top().length }}</span>
+          <span class="text-xs font-mono text-muted dark:text-muted-dark">Top {{ top().length }}</span>
         </div>
         @if (top().length === 0) {
           <div class="h-64 flex items-center justify-center text-xs text-muted dark:text-muted-dark italic">

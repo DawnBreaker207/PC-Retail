@@ -6,7 +6,6 @@ import { serverRoutes } from './app.routes.server';
 import { serverUrlInterceptor } from '@core/interceptors/server-url.interceptor';
 import { authInterceptor } from '@core/interceptors/auth.interceptor';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
-import { mockInterceptor } from '@core/interceptors/mock.interceptor';
 import { apiResInterceptor } from '@core/interceptors/api-res.interceptor';
 
 // Server HttpClient overrides the client one (last provider wins): server-url first, then the shared chain.
@@ -19,7 +18,6 @@ const serverConfig: ApplicationConfig = {
         serverUrlInterceptor,
         authInterceptor,
         errorInterceptor,
-        mockInterceptor,
         apiResInterceptor,
       ]),
     ),

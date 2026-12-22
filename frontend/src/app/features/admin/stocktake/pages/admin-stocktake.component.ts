@@ -203,7 +203,7 @@ interface VarianceRow {
                           <span
                             hlmBadge
                             variant="outline"
-                            class="border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 text-[11px] px-2.5 py-0.5 rounded-full font-medium"
+                            class="border-emerald-400 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 text-xs px-2.5 py-0.5 rounded-full font-medium"
                           >
                             Khớp (0)
                           </span>
@@ -211,7 +211,7 @@ interface VarianceRow {
                           <span
                             hlmBadge
                             variant="outline"
-                            class="border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 text-[11px] px-2.5 py-0.5 rounded-full font-medium"
+                            class="border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400 text-xs px-2.5 py-0.5 rounded-full font-medium"
                           >
                             Thừa (+{{ r.variance }})
                           </span>
@@ -219,7 +219,7 @@ interface VarianceRow {
                           <span
                             hlmBadge
                             variant="outline"
-                            class="border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 text-[11px] px-2.5 py-0.5 rounded-full font-medium"
+                            class="border-rose-400 bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400 text-xs px-2.5 py-0.5 rounded-full font-medium"
                           >
                             Thiếu ({{ r.variance }})
                           </span>
