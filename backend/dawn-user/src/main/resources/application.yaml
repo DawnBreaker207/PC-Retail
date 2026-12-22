@@ -73,7 +73,7 @@ app:
   internal:
     token: ${INTERNAL_TOKEN:dawn-internal-secret}
   otp:
-    debug: ${APP_OTP_DEBUG:true}
+    debug: ${APP_OTP_DEBUG:false}
   passwordResetExpirationMinutes: 15
   jwtCookieName: ${JWT_COOKIE_NAME}
   jwtRefreshCookieName: ${JWT_REFRESH_COOKIE_NAME}

@@ -174,6 +174,10 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
             }
             paymentId = Long.parseLong(params.get("vnp_TxnRef"));
         } else if ("mock".equals(provider)) {
+            if (environment.matchesProfiles("prod")) {
+                log.warn("Rejected mock payment callback in prod profile");
+                throw new InvalidRequestException(Message.format(Message.Payment.CALLBACK_PROVIDER_UNSUPPORTED, provider));
+            }
             if (!gatewayPort.verifyCallback(PaymentMethod.MOCK, params)) {
                 throw new InvalidRequestException("Mock callback requires paymentId");
             }

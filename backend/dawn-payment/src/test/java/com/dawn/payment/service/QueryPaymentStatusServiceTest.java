@@ -57,6 +57,8 @@ class QueryPaymentStatusServiceTest {
 
         assertThatThrownBy(() -> prodService.handleWebhook("mock", Map.of("paymentId", "1", "result", "SUCCESS")))
                 .isInstanceOf(UnsupportedOperationException.class);
+        assertThatThrownBy(() -> prodService.handleCallback("mock", Map.of("paymentId", "1", "result", "SUCCESS")))
+                .isInstanceOf(InvalidRequestException.class);
         verifyNoInteractions(gatewayPort, paymentRepo);
     }
 
