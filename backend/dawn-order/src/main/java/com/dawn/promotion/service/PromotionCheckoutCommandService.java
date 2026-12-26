@@ -71,6 +71,9 @@ public class PromotionCheckoutCommandService implements PromotionCheckoutPort {
 
         List<Voucher> vouchers = voucherRepo.findWithLockByCodeInAndDeletedAtIsNull(voucherCodes);
         for (Voucher voucher : vouchers) {
+            if (voucher.getRemainingQuantity() <= 0) {
+                throw new InvalidRequestException("Voucher exhausted: " + voucher.getCode());
+            }
             if (voucherUsageRepo.existsByVoucherIdAndUserId(voucher.getId(), userId)) {
                 throw new InvalidRequestException(Message.format(Message.Promotion.VOUCHER_ALREADY_USED, voucher.getCode()));
             }
@@ -101,7 +104,8 @@ public class PromotionCheckoutCommandService implements PromotionCheckoutPort {
                             || (v.getValidTo() != null && now.isAfter(v.getValidTo())))
                         return VoucherValidationResult.fail("Voucher expired or not yet active: " + code);
                     Integer remaining = cachePort.getVoucherRemaining(v.getCode());
-                    if (remaining != null && remaining <= 0)
+                    int effectiveRemaining = remaining != null ? remaining : v.getRemainingQuantity();
+                    if (effectiveRemaining <= 0)
                         return VoucherValidationResult.fail("Voucher exhausted: " + code);
                     if (orderTotal != null && v.getMinOrderValue() != null
                             && orderTotal.compareTo(v.getMinOrderValue()) < 0)
