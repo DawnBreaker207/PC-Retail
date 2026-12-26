@@ -24,6 +24,10 @@ spring:
       minimum-idle: 3
       connection-timeout: 5000
       idle-timeout: 300000
+      leak-detection-threshold: 5000
+      connection-init-sql: "SET statement_timeout = '10000ms'"
+      data-source-properties:
+        socketTimeout: 15
   jpa:
     hibernate:
       ddl-auto: validate

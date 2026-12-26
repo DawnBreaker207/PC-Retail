@@ -24,6 +24,9 @@ spring:
       connection-timeout: 3000
       idle-timeout: 300000
       leak-detection-threshold: 5000
+      connection-init-sql: "SET statement_timeout = '10000ms'"
+      data-source-properties:
+        socketTimeout: 15
     url: ${DB_URL}
     username: ${DB_USER}
     password: ${DB_PASS}
