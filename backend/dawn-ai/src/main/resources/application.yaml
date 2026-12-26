@@ -1,6 +1,9 @@
 server:
   port: ${SERVER_PORT:8087}
   shutdown: graceful
+  compression:
+    enabled: true
+    min-response-size: 1024
 
 spring:
   config:

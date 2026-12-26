@@ -4,6 +4,7 @@ import com.dawn.common.exception.wrapper.InvalidRequestException;
 import com.dawn.common.exception.wrapper.ResourceNotFoundException;
 import com.dawn.common.event.PaymentCompletedEvent;
 import com.dawn.common.event.PaymentFailedEvent;
+import com.dawn.common.lock.PostgresAdvisoryLockService;
 import com.dawn.common.message.Message;
 import com.dawn.common.outbox.OutboxPublisher;
 import com.dawn.common.util.AfterCommit;
@@ -22,6 +23,7 @@ import com.dawn.payment.port.out.PaymentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.env.Environment;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,6 +42,7 @@ import java.util.concurrent.ExecutionException;
 @Slf4j
 public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
 
+    private static final long PAYMENT_RESOLVE_LOCK_KEY = 7_402_023L;
     private static final Duration VNPAY_TIMEOUT = Duration.ofSeconds(5);
 
     private final PaymentRepository paymentRepo;
@@ -47,6 +50,12 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     private final OrderClientPort orderClient;
     private final OutboxPublisher outboxPublisher;
     private final Environment environment;
+    private PostgresAdvisoryLockService advisoryLockService;
+
+    @Autowired(required = false)
+    public void setAdvisoryLockService(PostgresAdvisoryLockService advisoryLockService) {
+        this.advisoryLockService = advisoryLockService;
+    }
 
     @Override
     @Transactional
@@ -199,10 +208,20 @@ public class QueryPaymentStatusService implements QueryPaymentStatusUseCase {
     }
 
     @Scheduled(fixedDelay = 120_000)
-    @Transactional
     public void resolveUnresolvedPayment() {
-        List<Payment> unknown = paymentRepo.findByStatus(PaymentResultStatus.UNKNOWN);
-        unknown.forEach(p -> queryAndSync(p.getId()));
+        Runnable task = () -> {
+            List<Payment> unknown = paymentRepo.findByStatus(PaymentResultStatus.UNKNOWN);
+            unknown.forEach(p -> queryAndSync(p.getId()));
+        };
+        if (advisoryLockService != null) {
+            boolean acquired = advisoryLockService.executeWithTryLock(PAYMENT_RESOLVE_LOCK_KEY, task);
+            if (!acquired) {
+                log.debug("Unresolved payment sweep skipped: advisory lock {} held by another instance",
+                        PAYMENT_RESOLVE_LOCK_KEY);
+            }
+            return;
+        }
+        task.run();
     }
 
     private VnpayQueryResult queryWithTimeout(Payment payment) {
