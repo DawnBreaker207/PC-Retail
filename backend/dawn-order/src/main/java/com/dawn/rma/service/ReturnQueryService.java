@@ -43,14 +43,15 @@ public class ReturnQueryService implements QueryReturnUseCase {
 
     @Transactional(readOnly = true)
     public List<ReturnRequest> staffList(String status) {
-        List<ReturnRequest> all = returnRepo.findAll();
-        if (status == null || status.isBlank()) return all;
+        if (status == null || status.isBlank()) {
+            return returnRepo.findAll();
+        }
         final ReturnStatus s;
         try {
             s = ReturnStatus.valueOf(status);
         } catch (IllegalArgumentException e) {
-            return all;
+            return returnRepo.findAll();
         }
-        return all.stream().filter(r -> r.getStatus() == s).toList();
+        return returnRepo.findByStatus(s);
     }
 }
