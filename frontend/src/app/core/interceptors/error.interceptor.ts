@@ -3,6 +3,7 @@ import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformServer } from '@angular/common';
 import { Router } from '@angular/router';
 import { ToastService } from '@core/services/toast.service';
+import { SKIP_ERROR_NOTIFICATION } from '@core/interceptors/http-context.tokens';
 import { catchError, throwError } from 'rxjs';
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -24,7 +25,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
           router.navigate(['/error/403']);
         } else if (error.status === 401) {
           // auth.interceptor lo silent refresh; không toast để tránh báo lỗi oan
-        } else if (error.error?.message && !isAuxiliary) {
+        } else if (error.error?.message && !isAuxiliary && !req.context.get(SKIP_ERROR_NOTIFICATION)) {
           toast.error(error.error.message);
         }
       }

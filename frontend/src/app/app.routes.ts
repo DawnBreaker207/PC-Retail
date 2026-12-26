@@ -33,11 +33,12 @@ export const routes: Routes = [
       {
         path: 'tra-cuu-don-hang',
         loadComponent: () => import('./features/orders/pages/order-lookup.component').then((m) => m.OrderLookupComponent),
+        data: { title: 'Tra cứu đơn hàng' },
       },
       {
         path: 'tra-cuu-bao-hanh',
         loadComponent: () => import('./features/orders/pages/order-lookup.component').then((m) => m.OrderLookupComponent),
-        data: { activeTab: 'warranty' },
+        data: { title: 'Tra cứu bảo hành', activeTab: 'warranty' },
       },
       {
         path: 'danh-muc',
