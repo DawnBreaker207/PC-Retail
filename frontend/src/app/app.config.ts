@@ -18,12 +18,13 @@ import {
   withHttpTransferCacheOptions,
   withNoIncrementalHydration,
 } from '@angular/platform-browser';
-import { provideAnimations } from '@angular/platform-browser/animations';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import vi from '@angular/common/locales/vi';
 import { routes } from './app.routes';
 import { SelectivePreloadStrategy } from '@core/router/selective-preload-strategy';
 import { GlobalErrorHandler } from '@core/errors/global-error-handler';
 import { authInterceptor } from '@core/interceptors/auth.interceptor';
+import { retryInterceptor } from '@core/interceptors/retry.interceptor';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { apiResInterceptor } from '@core/interceptors/api-res.interceptor';
 
@@ -54,9 +55,9 @@ export const appConfig: ApplicationConfig = {
     ),
     provideHttpClient(
       withFetch(),
-      withInterceptors([authInterceptor, errorInterceptor, apiResInterceptor]),
+      withInterceptors([authInterceptor, retryInterceptor, errorInterceptor, apiResInterceptor]),
     ),
-    provideAnimations(),
+    provideAnimationsAsync(),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
     { provide: LOCALE_ID, useValue: 'vi' },
   ],
