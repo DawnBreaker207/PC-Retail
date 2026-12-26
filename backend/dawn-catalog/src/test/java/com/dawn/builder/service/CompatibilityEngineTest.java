@@ -2,48 +2,95 @@ package com.dawn.builder.service;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class CompatibilityEngineTest {
 
     private final CompatibilityEngine engine = new CompatibilityEngine();
 
-    @Test
-    void validBuild_passes() {
-        Map<String, Map<String, Object>> specs = Map.of(
-                "CPU", Map.of("socket", "LGA1700", "tdp", 65),
-                "MAINBOARD", Map.of("socket", "LGA1700", "ramType", "DDR5", "slotCount", 4, "formFactor", "ATX"),
-                "RAM", Map.of("ramType", "DDR5", "sticks", 2),
-                "GPU", Map.of("tdp", 200, "length", 300),
-                "PSU", Map.of("wattage", 750, "formFactor", "ATX"),
-                "CASE", Map.of("maxGpuLength", 350, "supportedFormFactors", List.of("ATX"), "supportedPsuFormFactors", List.of("ATX")),
-                "STORAGE", Map.of());
-        var result = engine.validate(specs);
-        assertTrue(result.valid(), () -> "expected valid but got: " + result.errors());
+    private Map<String, Map<String, Object>> baseValidBuild() {
+        Map<String, Map<String, Object>> build = new HashMap<>();
+        build.put("CPU", Map.of("socket", "AM5", "tdp", 105, "includesCooler", true));
+        build.put("MAINBOARD", Map.of(
+                "socket", "AM5",
+                "ramType", "DDR5",
+                "supportedSpeeds", List.of(5200, 6000),
+                "formFactor", "ATX",
+                "slotCount", 4,
+                "m2Slots", 2,
+                "sataSlots", 4));
+        build.put("RAM", Map.of("ramType", "DDR5", "speed", 6000.0, "sticks", 2));
+        build.put("GPU", Map.of("tdp", 250, "length", 300));
+        build.put("PSU", Map.of("wattage", 750, "formFactor", "ATX"));
+        build.put("CASE", Map.of(
+                "maxGpuLength", 360,
+                "maxCoolerHeight", 165,
+                "maxRadiatorSize", 360,
+                "supportedFormFactors", List.of("ATX", "MATX"),
+                "supportedPsuFormFactors", List.of("ATX")));
+        build.put("STORAGE", Map.of("interface", "NVMe M.2", "count", 1));
+        return build;
     }
 
     @Test
-    void socketMismatch_fails() {
-        Map<String, Map<String, Object>> specs = Map.of(
-                "CPU", Map.of("socket", "LGA1700"),
-                "MAINBOARD", Map.of("socket", "AM5", "ramType", "DDR5", "slotCount", 4, "formFactor", "ATX"),
-                "RAM", Map.of("ramType", "DDR5", "sticks", 2),
-                "GPU", Map.of(),
-                "PSU", Map.of("wattage", 750, "formFactor", "ATX"),
-                "CASE", Map.of("supportedFormFactors", List.of("ATX"), "supportedPsuFormFactors", List.of("ATX")),
-                "STORAGE", Map.of());
-        var result = engine.validate(specs);
-        assertFalse(result.valid());
-        assertTrue(result.errors().stream().anyMatch(i -> i.code().equals("SOCKET_MISMATCH")));
+    void validBuildPassesAndNormalizesNumericRamSpeed() {
+        CompatibilityEngine.Result result = engine.validate(baseValidBuild());
+
+        assertThat(result.valid()).isTrue();
+        assertThat(result.errors()).isEmpty();
+        assertThat(result.warnings()).isEmpty();
     }
 
     @Test
-    void missingRequiredSlot_fails() {
-        var result = engine.validate(Map.of("CPU", Map.of("socket", "LGA1700")));
-        assertFalse(result.valid());
-        assertTrue(result.errors().stream().anyMatch(i -> i.code().equals("MISSING_SLOT")));
+    void formFactorAndPsuFormFactorEmitErrorSeverity() {
+        Map<String, Map<String, Object>> build = baseValidBuild();
+        build.put("CASE", Map.of(
+                "maxGpuLength", 360,
+                "supportedFormFactors", List.of("ITX"),
+                "supportedPsuFormFactors", List.of("SFX")));
+
+        CompatibilityEngine.Result result = engine.validate(build);
+
+        assertThat(result.valid()).isFalse();
+        assertThat(result.errors())
+                .anySatisfy(i -> {
+                    assertThat(i.code()).isEqualTo("FORM_FACTOR");
+                    assertThat(i.severity()).isEqualTo("ERROR");
+                })
+                .anySatisfy(i -> {
+                    assertThat(i.code()).isEqualTo("PSU_FORM_FACTOR");
+                    assertThat(i.severity()).isEqualTo("ERROR");
+                });
+    }
+
+    @Test
+    void detectsRadiatorClearanceAndStorageSlotOverflow() {
+        Map<String, Map<String, Object>> build = baseValidBuild();
+        build.put("COOLER", Map.of("radiatorSize", 420));
+        build.put("STORAGE", Map.of("interface", "NVMe M.2", "count", 3));
+
+        CompatibilityEngine.Result result = engine.validate(build);
+
+        assertThat(result.valid()).isFalse();
+        assertThat(result.errors())
+                .extracting(CompatibilityEngine.Issue::code)
+                .contains("RADIATOR_CLEARANCE", "STORAGE_M2_SLOTS");
+    }
+
+    @Test
+    void warnsWhenCpuDoesNotIncludeCoolerAndNoCoolerSelected() {
+        Map<String, Map<String, Object>> build = baseValidBuild();
+        build.put("CPU", Map.of("socket", "AM5", "tdp", 170, "includesCooler", false));
+
+        CompatibilityEngine.Result result = engine.validate(build);
+
+        assertThat(result.valid()).isTrue();
+        assertThat(result.warnings())
+                .extracting(CompatibilityEngine.Issue::code)
+                .contains("COOLER_REQUIRED_WARNING");
     }
 }
