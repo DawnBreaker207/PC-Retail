@@ -21,7 +21,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth/otp")
 @RequiredArgsConstructor
-public class AuthController {
+public class PhoneOtpController {
 
     private final PhoneOtpService phoneOtpService;
 
