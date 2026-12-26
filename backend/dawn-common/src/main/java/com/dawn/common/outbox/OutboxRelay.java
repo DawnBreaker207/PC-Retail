@@ -7,6 +7,7 @@ import jakarta.annotation.PreDestroy;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerConfig;
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.apache.kafka.clients.producer.RecordMetadata;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -17,8 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -64,23 +67,37 @@ public class OutboxRelay {
         if (pending.isEmpty()) {
             return;
         }
+        List<Future<RecordMetadata>> futures = new ArrayList<>(pending.size());
         for (OutboxEvent event : pending) {
+            futures.add(sendRecord(new ProducerRecord<>(
+                    event.getTopic(),
+                    event.getAggregateType() + ":" + event.getAggregateId(),
+                    event.getPayload())));
+        }
+
+        List<OutboxEvent> updated = new ArrayList<>(pending.size());
+        Instant now = Instant.now();
+        for (int i = 0; i < pending.size(); i++) {
+            OutboxEvent event = pending.get(i);
             try {
-                producer().send(new ProducerRecord<>(
-                        event.getTopic(),
-                        event.getAggregateType() + ":" + event.getAggregateId(),
-                        event.getPayload())).get(5, TimeUnit.SECONDS);
+                futures.get(i).get(5, TimeUnit.SECONDS);
+                event.setPublishedAt(now);
+                event.setAttempts(event.getAttempts() + 1);
+                updated.add(event);
             } catch (Exception e) {
                 event.setAttempts(event.getAttempts() + 1);
-                outboxRepository.save(event);
-                // stop batch to preserve order; retry on next run
+                updated.add(event);
                 log.warn("Outbox relay paused at id={}: {}", event.getId(), e.getMessage());
-                return;
+                break;
             }
-            event.setPublishedAt(Instant.now());
-            event.setAttempts(event.getAttempts() + 1);
-            outboxRepository.save(event);
         }
+        if (!updated.isEmpty()) {
+            outboxRepository.saveAll(updated);
+        }
+    }
+
+    protected Future<RecordMetadata> sendRecord(ProducerRecord<String, String> record) {
+        return producer().send(record);
     }
 
     @Transactional

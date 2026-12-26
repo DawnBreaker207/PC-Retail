@@ -1,5 +1,7 @@
 package com.dawn.common.auditlog;
 
+import com.dawn.common.lock.PostgresAdvisoryLockService;
+import com.dawn.common.persistence.ChunkedPurgeSupport;
 import com.dawn.common.response.ResponsePage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -22,12 +24,27 @@ import java.time.ZoneOffset;
 @RequiredArgsConstructor
 @Slf4j
 public class AuditLogService {
+    private static final long AUDIT_CLEANUP_LOCK_KEY = 7_402_002L;
+    private static final int AUDIT_RETENTION_DAYS = 180;
+    private static final int AUDIT_CLEANUP_BATCH_SIZE = 1000;
+    private static final int AUDIT_CLEANUP_MAX_BATCHES = 50;
+
     private final AuditLogRepository auditLogRepository;
     private final ObjectMapper objectMapper;
+    private ChunkedPurgeSupport chunkedPurgeSupport;
+    private PostgresAdvisoryLockService advisoryLockService;
 
     @Autowired
     @Lazy
     private AuditLogService self;
+
+    @Autowired(required = false)
+    public void setPersistenceUtilities(
+            ChunkedPurgeSupport chunkedPurgeSupport,
+            PostgresAdvisoryLockService advisoryLockService) {
+        this.chunkedPurgeSupport = chunkedPurgeSupport;
+        this.advisoryLockService = advisoryLockService;
+    }
 
     @Transactional(readOnly = true)
     public ResponsePage<AuditLog> searchLogs(
@@ -48,6 +65,29 @@ public class AuditLogService {
     @Transactional
     @Scheduled(cron = "0 0 3 * * ?")
     public void autoCleanLogs() {
+        if (chunkedPurgeSupport != null && advisoryLockService != null) {
+            boolean acquired = advisoryLockService.executeWithTryLock(AUDIT_CLEANUP_LOCK_KEY, () -> {
+                int totalDeleted = 0;
+                for (int i = 0; i < AUDIT_CLEANUP_MAX_BATCHES; i++) {
+                    int deleted = chunkedPurgeSupport.purgeOlderThanDays(
+                            "audit_logs", "id", "created_at",
+                            AUDIT_RETENTION_DAYS, AUDIT_CLEANUP_BATCH_SIZE);
+                    totalDeleted += deleted;
+                    if (deleted < AUDIT_CLEANUP_BATCH_SIZE) {
+                        break;
+                    }
+                }
+                if (totalDeleted > 0) {
+                    log.info("AuditLogService chunk-cleaned {} rows older than {} days",
+                            totalDeleted, AUDIT_RETENTION_DAYS);
+                }
+            });
+            if (!acquired) {
+                log.debug("Audit log cleanup skipped: advisory lock {} held by another instance",
+                        AUDIT_CLEANUP_LOCK_KEY);
+            }
+            return;
+        }
         LocalDateTime threshold = LocalDateTime.now().minusMonths(6);
         log.info("Starting clean audit log before: {}", threshold);
 
