@@ -78,7 +78,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
                   @for (col of cat.children; track col.title) {
                     <div>
-                      <p class="font-bold text-[11px] text-primary uppercase tracking-wider mb-3 pb-1 border-b border-primary/20">{{ col.title }}</p>
+                      <p class="font-bold text-xs text-primary uppercase tracking-wider mb-3 pb-1 border-b border-primary/20">{{ col.title }}</p>
                       <ul class="space-y-2">
                         @for (item of col.items; track item.label) {
                           <li>

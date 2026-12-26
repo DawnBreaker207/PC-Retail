@@ -16,7 +16,7 @@
         <lucide-angular [img]="Search" class="w-3.5 h-3.5 shrink-0" />
         <span class="truncate">Tìm nhanh trang, đơn hàng, SKU...</span>
       </span>
-      <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-semibold bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded text-ink/70 dark:text-ink-dark/70 shrink-0">
+      <kbd class="px-1.5 py-0.5 text-xs font-mono font-semibold bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark rounded text-ink/70 dark:text-ink-dark/70 shrink-0">
         Ctrl K
       </kbd>
     </button>
@@ -24,7 +24,7 @@
 
   <!-- RIGHT SIDE: Status - Notify - Theme - Profile -->
   <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
-    <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+    <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
       <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
       <span>Hệ thống Online</span>
     </div>
@@ -43,7 +43,7 @@
           <span
             hlmBadge
             variant="destructive"
-            class="absolute -top-1 -right-1 text-[10px] font-bold px-1.5 py-0 h-4.5 min-w-[18px] flex items-center justify-center rounded-full text-white"
+            class="absolute -top-1 -right-1 text-xs font-bold px-1.5 py-0 h-4.5 min-w-[18px] flex items-center justify-center rounded-full text-white"
           >
             {{ notificationCount() }}
           </span>
@@ -70,10 +70,10 @@
                 </div>
                 <div>
                   <div class="text-xs font-semibold text-ink dark:text-ink-dark">Đơn chờ thanh toán / duyệt</div>
-                  <div class="text-[11px] text-muted dark:text-muted-dark">Kiểm tra & xác nhận đơn</div>
+                  <div class="text-xs text-muted dark:text-muted-dark">Kiểm tra & xác nhận đơn</div>
                 </div>
               </div>
-              <span hlmBadge [variant]="ordersPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-[10px]" [class.text-white]="ordersPendingCount() > 0">
+              <span hlmBadge [variant]="ordersPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-xs" [class.text-white]="ordersPendingCount() > 0">
                 {{ ordersPendingCount() }}
               </span>
             </a>
@@ -89,10 +89,10 @@
                 </div>
                 <div>
                   <div class="text-xs font-semibold text-ink dark:text-ink-dark">Yêu cầu đổi trả (DOA)</div>
-                  <div class="text-[11px] text-muted dark:text-muted-dark">Duyệt & xử lý hậu mãi</div>
+                  <div class="text-xs text-muted dark:text-muted-dark">Duyệt & xử lý hậu mãi</div>
                 </div>
               </div>
-              <span hlmBadge [variant]="returnsPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-[10px]" [class.text-white]="returnsPendingCount() > 0">
+              <span hlmBadge [variant]="returnsPendingCount() > 0 ? 'destructive' : 'secondary'" class="font-mono text-xs" [class.text-white]="returnsPendingCount() > 0">
                 {{ returnsPendingCount() }}
               </span>
             </a>
@@ -108,7 +108,7 @@
                 </div>
                 <div>
                   <div class="text-xs font-semibold text-ink dark:text-ink-dark">Sơ đồ kho & Tồn kho</div>
-                  <div class="text-[11px] text-muted dark:text-muted-dark">Kiểm tra vị trí & kiểm kê</div>
+                  <div class="text-xs text-muted dark:text-muted-dark">Kiểm tra vị trí & kiểm kê</div>
                 </div>
               </div>
               <lucide-angular [img]="ArrowRight" class="w-3.5 h-3.5 text-muted" />
@@ -160,7 +160,7 @@
         </hlm-avatar>
         <div class="hidden sm:flex flex-col items-start leading-tight">
           <span class="text-xs font-bold text-ink dark:text-ink-dark">{{ userName }}</span>
-          <span class="text-[10px] font-semibold text-primary uppercase tracking-wider">{{ userRole }}</span>
+          <span class="text-xs font-semibold text-primary uppercase tracking-wider">{{ userRole }}</span>
         </div>
       </button>
 

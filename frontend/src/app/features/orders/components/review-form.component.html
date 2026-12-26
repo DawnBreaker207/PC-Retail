@@ -36,7 +36,8 @@
           (click)="setRating(star)"
           (mouseenter)="setHoverRating(star)"
           (mouseleave)="setHoverRating(0)"
-          class="p-1 focus:outline-none transition-transform hover:scale-115 active:scale-95"
+          class="p-1 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-transform hover:scale-115 active:scale-95"
+          [attr.aria-label]="'Đánh giá ' + star + ' sao'"
         >
           <lucide-angular
             [img]="Star"

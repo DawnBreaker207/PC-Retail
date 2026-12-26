@@ -110,6 +110,10 @@
   }
 }
 
+html {
+  scroll-padding-top: 5rem;
+}
+
 @layer base {
   body {
     font-family: var(--font-sans);

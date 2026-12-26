@@ -3,7 +3,7 @@
   <div class="hidden lg:block bg-surface dark:bg-surface-dark border-b border-border/70 dark:border-border-dark/70 transition-colors duration-200">
     <div class="max-w-screen-2xl mx-auto flex items-center justify-between h-8 px-4 text-xs min-w-0">
       <div class="flex items-center gap-2 min-w-0 overflow-hidden">
-        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold text-[11px] shrink-0">
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 font-semibold text-xs shrink-0">
           <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
           DAWN SPECIAL
         </span>
@@ -81,7 +81,7 @@
           >
             <lucide-angular [img]="Search" class="w-4 h-4" />
           </button>
-          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none hidden md:flex items-center gap-1 text-[11px] font-mono text-muted/60 dark:text-muted-dark/60 border border-border/80 dark:border-border-dark/80 rounded px-1.5 py-0.5 bg-surface dark:bg-surface-dark">
+          <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none hidden md:flex items-center gap-1 text-xs font-mono text-muted/60 dark:text-muted-dark/60 border border-border/80 dark:border-border-dark/80 rounded px-1.5 py-0.5 bg-surface dark:bg-surface-dark">
             ↵ Enter
           </div>
         </div>
@@ -115,7 +115,7 @@
               <!-- Search Results List -->
               <div class="divide-y divide-border/50 dark:divide-border-dark/50 max-h-[360px] overflow-y-auto">
                 @if (searchResults().length > 0) {
-                  <div class="px-4 py-2 bg-bg/50 dark:bg-bg-dark/50 text-[11px] font-semibold text-muted dark:text-muted-dark uppercase tracking-wider">
+                  <div class="px-4 py-2 bg-bg/50 dark:bg-bg-dark/50 text-xs font-semibold text-muted dark:text-muted-dark uppercase tracking-wider">
                     Sản phẩm gợi ý ({{ searchResults().length }})
                   </div>
                   @for (prod of searchResults(); track prod.id) {
@@ -134,7 +134,7 @@
                         <div class="flex items-baseline gap-2 mt-0.5">
                           <span class="text-xs font-bold text-primary">{{ prod.price | currencyFormat }}</span>
                           @if (prod.originalPrice && prod.originalPrice > prod.price) {
-                            <span class="text-[10px] text-muted line-through">{{ prod.originalPrice | currencyFormat }}</span>
+                            <span class="text-xs text-muted line-through">{{ prod.originalPrice | currencyFormat }}</span>
                           }
                         </div>
                       </div>
@@ -155,7 +155,7 @@
                 } @else {
                   <div class="p-6 text-center text-muted dark:text-muted-dark">
                     <p class="text-xs">Không tìm thấy sản phẩm phù hợp cho "{{ searchQuery() }}"</p>
-                    <p class="text-[11px] mt-1 text-muted/60 dark:text-muted-dark/60">Nhấn ↵ Enter để tìm kiếm mở rộng</p>
+                    <p class="text-xs mt-1 text-muted/60 dark:text-muted-dark/60">Nhấn ↵ Enter để tìm kiếm mở rộng</p>
                   </div>
                 }
               </div>
@@ -188,7 +188,7 @@
         >
           <lucide-angular [img]="Heart" class="w-4 h-4" />
           @if (wishlistCount() > 0) {
-            <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-xs ring-2 ring-surface dark:ring-surface-dark">
+            <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center shadow-xs ring-2 ring-surface dark:ring-surface-dark">
               {{ wishlistCount() > 99 ? '99+' : wishlistCount() }}
             </span>
           }
@@ -203,7 +203,7 @@
         >
           <lucide-angular [img]="ShoppingCart" class="w-4 h-4" />
           @if (cartCount() > 0) {
-            <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-xs ring-2 ring-surface dark:ring-surface-dark">
+            <span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-primary text-white text-xs font-bold rounded-full flex items-center justify-center shadow-xs ring-2 ring-surface dark:ring-surface-dark">
               {{ cartCount() > 99 ? '99+' : cartCount() }}
             </span>
           }
@@ -237,7 +237,7 @@
             <button
               type="button"
               (click)="toggleUserMenu()"
-              class="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full border border-border/80 dark:border-border-dark/80 hover:bg-bg dark:hover:bg-bg-dark transition-colors focus:outline-none"
+              class="flex items-center gap-2 p-1 pl-1.5 pr-2.5 rounded-full border border-border/80 dark:border-border-dark/80 hover:bg-bg dark:hover:bg-bg-dark transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="Menu tài khoản"
             >
               <hlm-avatar class="size-7 border border-primary/20">
@@ -252,7 +252,7 @@
               <div class="absolute right-0 mt-2 w-64 bg-surface dark:bg-surface-dark border border-border/80 dark:border-border-dark/80 rounded-2xl shadow-xl p-2 z-50 animate-scale-in text-ink dark:text-ink-dark">
                 <div class="p-3 bg-bg/60 dark:bg-bg-dark/60 rounded-xl mb-1.5 border border-border/50 dark:border-border-dark/50">
                   <p class="text-xs font-bold text-ink dark:text-ink-dark truncate">{{ userName }}</p>
-                  <p class="text-[11px] text-muted dark:text-muted-dark truncate mt-0.5">{{ userEmail }}</p>
+                  <p class="text-xs text-muted dark:text-muted-dark truncate mt-0.5">{{ userEmail }}</p>
                 </div>
 
                 <div class="space-y-0.5 text-xs font-medium">
@@ -394,7 +394,7 @@
           </div>
 
           <div class="px-3 pb-4 space-y-0.5">
-            <p class="px-3 text-[11px] font-bold text-muted dark:text-muted-dark uppercase tracking-wider mb-1.5">Danh mục phần cứng</p>
+            <p class="px-3 text-xs font-bold text-muted dark:text-muted-dark uppercase tracking-wider mb-1.5">Danh mục phần cứng</p>
             @for (cat of categories; track cat.slug) {
               <a
                 [routerLink]="['/products']"

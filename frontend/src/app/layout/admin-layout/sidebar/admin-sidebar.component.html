@@ -18,7 +18,7 @@
           <h1 class="text-sm font-black tracking-tight text-ink dark:text-white m-0">
             PC <span class="text-primary">ADMIN</span>
           </h1>
-          <p class="text-[10px] font-medium tracking-wider uppercase text-muted dark:text-slate-400 m-0">
+          <p class="text-xs font-medium tracking-wider uppercase text-muted dark:text-slate-400 m-0">
             Operations Console
           </p>
         </div>
@@ -31,7 +31,7 @@
     @for (section of navSections; track section.title) {
       <div class="space-y-1">
         @if (!isCollapsed()) {
-          <div class="px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-muted dark:text-slate-500">
+          <div class="px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-muted dark:text-slate-500">
             {{ section.title }}
           </div>
         } @else {
@@ -66,7 +66,7 @@
                 <span
                   hlmBadge
                   [variant]="isActive(item) ? 'default' : 'destructive'"
-                  class="ml-auto text-[10px] font-bold px-1.5 py-0 h-[18px] min-w-[18px] flex items-center justify-center rounded-full text-white"
+                  class="ml-auto text-xs font-bold px-1.5 py-0 h-[18px] min-w-[18px] flex items-center justify-center rounded-full text-white"
                 >
                   {{ badgeCount(item) }}
                 </span>
