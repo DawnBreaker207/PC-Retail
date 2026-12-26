@@ -20,6 +20,8 @@ public interface SubOrderRepository {
 
     List<SubOrder> findByOrderId(Long orderId);
 
+    List<SubOrder> findByOrderIdIn(List<Long> orderIds);
+
     Page<SubOrder> findByStatus(SubOrderStatus status, Pageable pageable);
 
     List<SubOrder> findByStatusAndCreatedAtBefore(SubOrderStatus status, Instant threshold);

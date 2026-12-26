@@ -2,6 +2,7 @@ package com.dawn.shipping.controller;
 
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
+import com.dawn.common.util.PageRequests;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.shipping.dto.CarrierWebhookRequest;
 import com.dawn.shipping.dto.ShippingOrderDto;
@@ -10,7 +11,6 @@ import com.dawn.shipping.port.in.QueryShipmentUseCase;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,7 +55,7 @@ public class ShippingController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
         Long userId = SecurityUtils.getCurrentUserId();
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequests.of(page, size);
         return ResponseObject.success(shippingQueryService.listByUser(userId, pageable));
     }
 

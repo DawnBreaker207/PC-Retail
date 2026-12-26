@@ -3,6 +3,7 @@ package com.dawn.promotion.controller;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.util.PageRequests;
 import com.dawn.promotion.controller.request.VoucherCreateRequest;
 import com.dawn.promotion.controller.request.VoucherValidateRequest;
 import com.dawn.promotion.dto.VoucherDto;
@@ -27,7 +28,8 @@ public class VoucherController {
     public ResponseObject<ResponsePage<VoucherDto>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseObject.success(promotionQueryService.getAll(page, size));
+        return ResponseObject.success(promotionQueryService.getAll(
+                PageRequests.clampPage(page), PageRequests.clampSize(size)));
     }
 
     @PostMapping("")

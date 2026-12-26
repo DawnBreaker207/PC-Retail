@@ -2,11 +2,11 @@ package com.dawn.tax.controller;
 
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
+import com.dawn.common.util.PageRequests;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.tax.dto.TaxInvoiceDto;
 import com.dawn.tax.service.TaxQueryService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,7 +22,7 @@ public class TaxController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         Long userId = SecurityUtils.getCurrentUserId();
-        var pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
+        var pageable = PageRequests.of(page, size, Sort.by("createdAt").descending());
         var result = taxQueryService.getByUserId(userId, pageable)
                 .map(TaxInvoiceDto::from);
         return ResponseObject.success(ResponsePage.of(result));

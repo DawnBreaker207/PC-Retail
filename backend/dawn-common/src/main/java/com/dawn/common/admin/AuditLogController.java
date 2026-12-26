@@ -4,6 +4,7 @@ import com.dawn.common.auditlog.AuditLog;
 import com.dawn.common.auditlog.AuditLogService;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.util.PageRequests;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -25,6 +26,6 @@ public class AuditLogController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime to,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return auditLogService.searchLogs(from, to, page, size);
+        return auditLogService.searchLogs(from, to, PageRequests.clampPage(page), PageRequests.clampSize(size));
     }
 }

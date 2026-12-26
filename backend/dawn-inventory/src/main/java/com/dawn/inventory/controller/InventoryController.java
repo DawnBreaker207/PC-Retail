@@ -3,6 +3,7 @@ package com.dawn.inventory.controller;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.util.PageRequests;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.inventory.controller.request.RestockRequest;
 import com.dawn.inventory.dto.InventoryDto;
@@ -28,7 +29,8 @@ public class InventoryController {
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) Long skuId,
             @RequestParam(defaultValue = "false") boolean lowStock) {
-        return ResponseObject.success(queryInventoryUseCase.getAll(page, size, skuId, lowStock));
+        return ResponseObject.success(queryInventoryUseCase.getAll(
+                PageRequests.clampPage(page), PageRequests.clampSize(size), skuId, lowStock));
     }
 
     @GetMapping("/{skuId}")
@@ -54,6 +56,7 @@ public class InventoryController {
             @PathVariable Long skuId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
-        return ResponseObject.success(queryInventoryUseCase.getTransactions(skuId, page, size));
+        return ResponseObject.success(queryInventoryUseCase.getTransactions(
+                skuId, PageRequests.clampPage(page), PageRequests.clampSize(size)));
     }
 }

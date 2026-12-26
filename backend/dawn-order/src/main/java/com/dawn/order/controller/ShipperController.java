@@ -2,6 +2,7 @@ package com.dawn.order.controller;
 
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.util.PageRequests;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.order.dto.SubOrderDto;
 import com.dawn.order.entity.enums.SubOrderStatus;
@@ -27,7 +28,11 @@ public class ShipperController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @RequestParam(required = false) SubOrderStatus status) {
-        return shipperOrderQueryService.myOrders(SecurityUtils.getCurrentUserId(), page, size, status);
+        return shipperOrderQueryService.myOrders(
+                SecurityUtils.getCurrentUserId(),
+                PageRequests.clampPage(page),
+                PageRequests.clampSize(size),
+                status);
     }
 
     /** Shipper picks up the order — READY_TO_SHIP → OUT_FOR_DELIVERY. */

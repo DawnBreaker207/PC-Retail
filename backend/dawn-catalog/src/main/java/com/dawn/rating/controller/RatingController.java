@@ -3,6 +3,7 @@ package com.dawn.rating.controller;
 import com.dawn.common.response.ResponseObject;
 import com.dawn.common.response.ResponsePage;
 import com.dawn.common.security.AuthorizationConstants;
+import com.dawn.common.util.PageRequests;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.rating.dto.RatingDto;
 import com.dawn.rating.dto.RatingRequest;
@@ -11,7 +12,6 @@ import com.dawn.rating.service.RatingCommandService;
 import com.dawn.rating.service.RatingQueryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -35,7 +35,7 @@ public class RatingController {
             @PathVariable Long skuId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequests.of(page, size);
         return ResponseObject.success(ratingQueryService.getSkuRatings(skuId, pageable));
     }
 
