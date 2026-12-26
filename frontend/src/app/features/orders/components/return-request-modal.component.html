@@ -170,7 +170,7 @@
         <div class="flex flex-wrap gap-2 pt-1">
           @for (img of images; track $index) {
             <div class="relative group size-16 rounded-lg overflow-hidden border border-border">
-              <img [src]="img" alt="Minh chứng" class="w-full h-full object-cover" />
+              <img [src]="img" alt="Minh chứng" loading="lazy" class="w-full h-full object-cover" />
               <button
                 type="button"
                 (click)="removeImage($index)"

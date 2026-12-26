@@ -79,7 +79,7 @@
     <div class="flex flex-wrap items-center gap-2">
       @for (img of uploadedImages(); track $index) {
         <div class="relative w-14 h-14 rounded-lg border border-border/80 overflow-hidden group">
-          <img [src]="img" alt="Upload preview" class="w-full h-full object-cover" />
+          <img [src]="img" alt="Upload preview" loading="lazy" class="w-full h-full object-cover" />
           <button
             hlmBtn
             variant="ghost"

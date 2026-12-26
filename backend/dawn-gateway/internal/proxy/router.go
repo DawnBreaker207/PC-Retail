@@ -3,10 +3,12 @@ package proxy
 import (
 	"encoding/json"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/http/httputil"
 	"net/url"
 	"strings"
+	"time"
 
 	"dawn-gateway/internal/config"
 	"dawn-gateway/internal/middleware"
@@ -141,6 +143,17 @@ func newProxy(rawURL string) http.Handler {
 		panic("invalid upstream URL: " + rawURL)
 	}
 	p := httputil.NewSingleHostReverseProxy(target)
+	p.Transport = &http.Transport{
+		Proxy: http.ProxyFromEnvironment,
+		DialContext: (&net.Dialer{
+			Timeout:   3 * time.Second,
+			KeepAlive: 30 * time.Second,
+		}).DialContext,
+		MaxIdleConns:          200,
+		MaxIdleConnsPerHost:   50,
+		IdleConnTimeout:       90 * time.Second,
+		ResponseHeaderTimeout: 15 * time.Second,
+	}
 
 	// Override director: preserve the original request path, only rewrite scheme+host.
 	// Also set Host header to match the upstream so Spring Boot doesn't reject mismatched hosts.
