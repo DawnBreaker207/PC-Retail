@@ -1,11 +1,13 @@
 package com.dawn.wishlist.controller;
 
 import com.dawn.common.response.ResponseObject;
+import com.dawn.common.security.AuthorizationConstants;
 import com.dawn.common.utils.SecurityUtils;
 import com.dawn.wishlist.dto.WishlistItemDto;
 import com.dawn.wishlist.service.WishlistCommandService;
 import com.dawn.wishlist.service.WishlistQueryService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,6 +16,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/wishlist")
 @RequiredArgsConstructor
+@PreAuthorize(AuthorizationConstants.CUSTOMER_ONLY)
 public class WishlistController {
 
     private final WishlistCommandService wishlistCommandService;
