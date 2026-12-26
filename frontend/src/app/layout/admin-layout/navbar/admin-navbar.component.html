@@ -10,7 +10,7 @@
     <button
       type="button"
       (click)="openCommandPalette()"
-      class="hidden sm:flex items-center justify-between gap-3 h-9 w-64 lg:w-80 px-3 rounded-xl border border-border/80 dark:border-border-dark bg-[#f3f5f8] dark:bg-bg-dark/70 hover:border-primary/40 hover:bg-surface dark:hover:bg-surface-dark text-xs text-muted dark:text-muted-dark transition-all cursor-pointer"
+      class="hidden sm:flex items-center justify-between gap-3 h-9 w-64 lg:w-80 px-3 rounded-xl border border-border/80 dark:border-border-dark bg-secondary dark:bg-bg-dark/70 hover:border-primary/40 hover:bg-surface dark:hover:bg-surface-dark text-xs text-muted dark:text-muted-dark transition-all cursor-pointer"
     >
       <span class="flex items-center gap-2 truncate">
         <lucide-angular [img]="Search" class="w-3.5 h-3.5 shrink-0" />
@@ -34,7 +34,7 @@
       <button
         type="button"
         (click)="toggleNotifyMenu()"
-        class="relative w-9 h-9 rounded-xl bg-[#f3f5f8] dark:bg-bg-dark border border-border/80 dark:border-border-dark flex items-center justify-center cursor-pointer text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary hover:bg-primary-light/40 dark:hover:bg-white/10 transition-colors"
+        class="relative w-9 h-9 rounded-xl bg-secondary dark:bg-bg-dark border border-border/80 dark:border-border-dark flex items-center justify-center cursor-pointer text-muted dark:text-muted-dark hover:text-primary dark:hover:text-primary hover:bg-primary-light/40 dark:hover:bg-white/10 transition-colors"
         aria-label="Thông báo & việc cần xử lý"
         [hlmTooltip]="'Thông báo & việc cần xử lý'"
       >
@@ -138,7 +138,7 @@
       (click)="toggleTheme()"
       aria-label="Chuyển giao diện sáng/tối"
       [hlmTooltip]="isDark() ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'"
-      class="w-9 h-9 rounded-xl bg-[#f3f5f8] dark:bg-bg-dark border border-border/80 dark:border-border-dark text-muted dark:text-muted-dark hover:text-primary cursor-pointer"
+      class="w-9 h-9 rounded-xl bg-secondary dark:bg-bg-dark border border-border/80 dark:border-border-dark text-muted dark:text-muted-dark hover:text-primary cursor-pointer"
     >
       <lucide-angular [img]="isDark() ? Sun : Moon" class="w-4 h-4" />
     </button>
@@ -153,7 +153,7 @@
         variant="ghost"
         type="button"
         (click)="toggleUserMenu()"
-        class="flex items-center gap-2.5 px-2 py-1 h-auto rounded-xl hover:bg-[#f3f5f8] dark:hover:bg-bg-dark transition-colors"
+        class="flex items-center gap-2.5 px-2 py-1 h-auto rounded-xl hover:bg-secondary dark:hover:bg-bg-dark transition-colors"
       >
         <hlm-avatar class="size-8 border border-primary/25">
           <span hlmAvatarFallback class="bg-primary/10 text-primary font-bold text-xs">{{ userInitials }}</span>

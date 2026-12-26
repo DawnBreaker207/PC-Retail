@@ -409,7 +409,7 @@
 
         <!-- Warehouse Zones Blueprint Grid (cdkDropListGroup cho phép kéo-thả xuyên kệ / xuyên phân khu) -->
         <div
-          class="flex-1 p-5 space-y-6 bg-[#f8fafc] dark:bg-[#0b1120] bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px]"
+          class="flex-1 p-5 space-y-6 bg-surface-card dark:bg-bg-dark bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:18px_18px]"
           cdkDropListGroup
         >
           <div
@@ -469,7 +469,7 @@
                 <!-- Shelves within Zone -->
                 <div class="space-y-4">
                   @for (shelf of zone.shelves; track shelf.shelfCode) {
-                    <div class="bg-[#f8fafc] dark:bg-bg-dark/70 border border-border/80 dark:border-border-dark/80 border-t-2 border-t-slate-300 dark:border-t-slate-700 rounded-xl p-3.5 space-y-3">
+                    <div class="bg-surface-card dark:bg-bg-dark/70 border border-border/80 dark:border-border-dark/80 border-t-2 border-t-slate-300 dark:border-t-slate-700 rounded-xl p-3.5 space-y-3">
                       <div class="flex items-center justify-between">
                         <button
                           type="button"
